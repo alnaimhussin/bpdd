@@ -1,0 +1,17 @@
+CI_ENVIRONMENT = development
+app.baseURL = 'http://localhost/bpdd/'
+app.forceGlobalSecureRequests = false
+
+database.default.hostname = localhost
+database.default.database = bpdd
+database.default.username = root
+database.default.password =
+database.default.DBDriver = MySQLi
+database.default.port = 3306
+database.default.charset = utf8mb4
+database.default.DBCollat = utf8mb4_unicode_ci
+
+encryption.key =
+session.cookieSecure = false
+session.cookieHTTPOnly = true
+session.cookieSameSite = 'Lax'

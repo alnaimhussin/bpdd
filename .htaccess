@@ -1,0 +1,19 @@
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # The application is served from this folder on local WAMP. Keep private
+    # source, runtime, configuration, and uploaded/exported data out of the web.
+    RewriteRule ^(app|system|vendor|writable|exports|docs|tools|\.git)(/|$) - [F,L,NC]
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+    RewriteRule ^(public)(/|$) - [F,L,NC]
+    RewriteRule ^(\.env($|\.)|env($|\.)|spark$|composer\.(json|lock)$|README\.md$) - [F,L,NC]
+
+    # Serve real public assets directly. Route all other requests through BPDD.
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+    RewriteRule ^ index.php [L,QSA]
+</IfModule>

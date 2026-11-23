@@ -1,0 +1,30 @@
+<?php
+
+namespace Config;
+
+use CodeIgniter\Config\Filters as BaseFilters;
+
+class Filters extends BaseFilters
+{
+    public array $aliases = [
+        'csrf' => \CodeIgniter\Filters\CSRF::class,
+        'toolbar' => \CodeIgniter\Filters\DebugToolbar::class,
+        'honeypot' => \CodeIgniter\Filters\Honeypot::class,
+        'invalidchars' => \CodeIgniter\Filters\InvalidChars::class,
+        'secureheaders' => \CodeIgniter\Filters\SecureHeaders::class,
+        'cors' => \CodeIgniter\Filters\Cors::class,
+        'forcehttps' => \CodeIgniter\Filters\ForceHTTPS::class,
+        'pagecache' => \CodeIgniter\Filters\PageCache::class,
+        'performance' => \CodeIgniter\Filters\PerformanceMetrics::class,
+        'auth' => \App\Filters\AuthenticationFilter::class,
+        'role' => \App\Filters\RoleFilter::class,
+    ];
+
+    public array $globals = [
+        'before' => ['csrf'],
+        'after' => ['secureheaders'],
+    ];
+
+    public array $methods = [];
+    public array $filters = [];
+}

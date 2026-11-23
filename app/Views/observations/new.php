@@ -1,0 +1,18 @@
+<?= $this->extend('layout') ?>
+<?= $this->section('content') ?>
+<div class="page-heading"><div><div class="eyebrow">DATA COLLECTION</div><h1><?= esc($title) ?></h1><p class="muted">Record one indicator for one reporting period and geographic unit.</p></div><a class="button secondary" href="<?= site_url('observations') ?>">Back to observations</a></div>
+<form class="panel form-panel" method="post" action="<?= !empty($row['id']) ? site_url('observations/'.$row['id'].'/update') : site_url('observations') ?>">
+<?= csrf_field() ?>
+<div class="form-grid"><label class="span-2">Assigned indicator<select name="indicator_id" <?= !empty($row['id']) ? 'disabled' : '' ?> required><option value="">Select an indicator</option><?php foreach ($indicators as $item): ?><option value="<?= $item['id'] ?>" <?= old('indicator_id', $row['indicator_id'] ?? '') == $item['id'] ? 'selected' : '' ?>><?= esc($item['code'].' · '.$item['name'].' ('.$item['unit'].')') ?></option><?php endforeach ?></select></label>
+<label>Reporting period<select name="period_id" <?= !empty($row['id']) ? 'disabled' : '' ?> required><option value="">Select a period</option><?php foreach ($periods as $period): ?><option value="<?= $period['id'] ?>" <?= old('period_id', $row['period_id'] ?? '') == $period['id'] ? 'selected' : '' ?>><?= esc($period['label']) ?> · <?= esc($period['period_type']) ?></option><?php endforeach ?></select></label>
+<label>Geographic unit<select name="geographic_unit_id" <?= !empty($row['id']) ? 'disabled' : '' ?> required><option value="">Select a geographic unit</option><?php foreach ($geographies as $geo): ?><option value="<?= $geo['id'] ?>" <?= old('geographic_unit_id', $row['geographic_unit_id'] ?? '') == $geo['id'] ? 'selected' : '' ?>><?= esc($geo['name'].' · '.$geo['level']) ?></option><?php endforeach ?></select></label>
+<label>Observation date<input type="date" name="observed_on" value="<?= esc(old('observed_on', $row['observed_on'] ?? '')) ?>"></label>
+<label>Data state<select name="value_state" required><?php foreach (['reported','estimated','provisional','not_applicable','not_reported','suppressed','restricted'] as $state): ?><option value="<?= $state ?>" <?= old('value_state', $row['value_state'] ?? 'reported') === $state ? 'selected' : '' ?>><?= esc(ucwords(str_replace('_',' ',$state))) ?></option><?php endforeach ?></select></label>
+<label>Numeric value<input name="numeric_value" inputmode="decimal" value="<?= esc(old('numeric_value', $row['numeric_value'] ?? '')) ?>" placeholder="For example, 123.45"></label>
+<label class="span-2">Source title / agency / publication<input name="source_name" maxlength="255" value="<?= esc(old('source_name', $row['source_name'] ?? '')) ?>" required placeholder="e.g., PSA Provincial Product Accounts 2025"></label>
+<label class="span-2">Source URL, if available<input type="url" name="source_url" maxlength="1000" value="<?= esc(old('source_url', $row['source_url'] ?? '')) ?>" placeholder="https://"></label>
+<label class="span-2">Data quality or confidence note<textarea name="quality_note" rows="3"><?= esc(old('quality_note', $row['quality_note'] ?? '')) ?></textarea></label>
+<?php if (!empty($row['id'])): ?><label class="span-2">Reason for correction<input name="change_reason" maxlength="500" value="<?= esc(old('change_reason')) ?>" placeholder="Explain the update"></label><?php endif ?></div>
+<div class="form-actions"><button class="button primary" type="submit">Save <?= !empty($row['id']) ? 'revision' : 'draft' ?></button><a href="<?= site_url('observations') ?>" class="button secondary">Cancel</a></div>
+</form>
+<?= $this->endSection() ?>

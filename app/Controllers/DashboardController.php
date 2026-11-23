@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Controllers;
+
+class DashboardController extends BaseController
+{
+    public function index()
+    {
+        if (! session()->get('bpdd_user')) {
+            return redirect()->to(site_url('login'));
+        }
+        $db = db_connect();
+        $role = $this->currentUser()['role'] ?? '';
+        if (in_array($role, ['system_administrator', 'data_protection_officer'], true)) {
+            $restrictedCount = $db->table('indicator_observations')->where('classification', 'restricted')->countAllResults();
+            if ($restrictedCount > 0) {
+                $this->audit('dashboard_restricted_summary', 'indicator_observation', null, ['record_count' => $restrictedCount]);
+            }
+        }
+        $counts = [
+            'sectors' => $db->table('sectors')->where('is_active', 1)->countAllResults(),
+            'indicators' => $db->table('indicators')->where('is_active', 1)->countAllResults(),
+            'observations' => $this->visibleObservationQuery($db, $role)->countAllResults(),
+            'awaiting_review' => in_array($role, ['system_administrator', 'ppdo_administrator', 'ppdo_reviewer', 'ppdo_approver'], true)
+                ? $db->table('indicator_observations')->whereIn('classification', ['public', 'internal', 'confidential'])->whereIn('workflow_status', ['submitted', 'returned_for_correction'])->countAllResults()
+                : 0,
+        ];
+        $observationJoin = 'o.indicator_id = i.id';
+        if ($role === 'public_viewer') {
+            $observationJoin .= " AND o.classification = 'public' AND o.workflow_status = 'published'";
+        } elseif ($role === 'executive_read_only') {
+            $observationJoin .= " AND o.classification IN ('public','internal') AND o.workflow_status = 'published'";
+        } elseif (! in_array($role, ['system_administrator', 'data_protection_officer'], true)) {
+            $observationJoin .= " AND o.classification IN ('public','internal','confidential')";
+        }
+        if (in_array($role, ['office_data_steward', 'office_submitter'], true)) {
+            $observationJoin .= ' AND o.office_id = ' . (int) ($this->currentUser()['office_id'] ?? 0);
+        }
+        $indicatorCount = $role === 'public_viewer' ? 'COUNT(DISTINCT CASE WHEN o.id IS NOT NULL THEN i.id END)' : 'COUNT(DISTINCT i.id)';
+        $sectors = $db->table('sectors s')->select("s.id, s.code, s.name, $indicatorCount AS indicator_count, COUNT(DISTINCT o.id) AS observation_count", false)
+            ->join('indicators i', 'i.sector_id = s.id', 'left')->join('indicator_observations o', $observationJoin, 'left')
+            ->where('s.is_active', 1)->groupBy('s.id')->orderBy('s.sort_order')->get()->getResultArray();
+        return view('dashboard', ['title' => 'Planning overview', 'user' => $this->currentUser(), 'counts' => $counts, 'sectors' => $sectors]);
+    }
+
+    private function visibleObservationQuery($db, string $role)
+    {
+        $query = $db->table('indicator_observations');
+        if (in_array($role, ['system_administrator', 'data_protection_officer'], true)) {
+            return $query;
+        }
+        if (in_array($role, ['ppdo_administrator', 'ppdo_reviewer', 'ppdo_approver'], true)) {
+            return $query->whereIn('classification', ['public', 'internal', 'confidential']);
+        }
+        if ($role === 'executive_read_only') {
+            return $query->whereIn('classification', ['public', 'internal'])->where('workflow_status', 'published');
+        }
+        if ($role === 'public_viewer') {
+            return $query->where('classification', 'public')->where('workflow_status', 'published');
+        }
+        return $query->where('office_id', $this->currentUser()['office_id'] ?? 0)->whereIn('classification', ['public', 'internal', 'confidential']);
+    }
+}

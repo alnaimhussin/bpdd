@@ -1,0 +1,8 @@
+<?= $this->extend('layout') ?>
+<?= $this->section('content') ?>
+<div class="page-heading"><div><div class="eyebrow">DATA CATALOG</div><h1>Indicator observations</h1><p class="muted">Latest records visible to your assigned role and office.</p></div><?php if (in_array($user['role'], ['system_administrator', 'ppdo_administrator', 'office_submitter', 'office_data_steward'], true)): ?><a class="button primary" href="<?= site_url('observations/new') ?>">＋ Enter observation</a><?php endif ?></div>
+<section class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>Indicator</th><th>Sector</th><th>Period</th><th>Geography</th><th>Value / state</th><th>Submitting office</th><th>Status</th></tr></thead><tbody>
+<?php if (!$rows): ?><tr><td colspan="7" class="empty">No observations are available for your access scope.</td></tr><?php endif ?>
+<?php foreach ($rows as $row): ?><tr><td><a class="table-link" href="<?= site_url('observations/'.$row['id']) ?>"><?= esc($row['indicator_name']) ?></a><small><?= esc($row['indicator_code']) ?></small></td><td><?= esc($row['sector_name']) ?></td><td><?= esc($row['period_label']) ?></td><td><?= esc($row['geography']) ?></td><td><?= $row['numeric_value'] === null ? esc(ucwords(str_replace('_',' ',$row['value_state']))) : esc($row['numeric_value'].' '.$row['value_state']) ?></td><td><?= esc($row['office_name']) ?></td><td><span class="status status-<?= esc($row['workflow_status']) ?>"><?= esc(ucwords(str_replace('_',' ',$row['workflow_status']))) ?></span></td></tr><?php endforeach ?>
+</tbody></table></div></section>
+<?= $this->endSection() ?>

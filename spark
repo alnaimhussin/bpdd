@@ -1,0 +1,17 @@
+#!/usr/bin/env php
+<?php
+
+use CodeIgniter\Boot;
+use Config\Paths;
+
+if (str_starts_with(PHP_SAPI, 'cgi')) {
+    exit("The CLI tool requires PHP CLI.\n");
+}
+
+define('FCPATH', __DIR__ . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR);
+chdir(__DIR__);
+require FCPATH . '../vendor/autoload.php';
+require FCPATH . '../app/Config/Paths.php';
+$paths = new Paths();
+require $paths->systemDirectory . '/Boot.php';
+exit(Boot::bootSpark($paths));

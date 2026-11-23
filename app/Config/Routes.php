@@ -1,0 +1,51 @@
+<?php
+
+namespace Config;
+
+use CodeIgniter\Config\Services;
+use CodeIgniter\Router\RouteCollection;
+
+$routes = Services::routes();
+$routes->setDefaultNamespace('App\\Controllers');
+$routes->setDefaultController('DashboardController');
+$routes->setDefaultMethod('index');
+$routes->setTranslateURIDashes(false);
+$routes->set404Override();
+$routes->setAutoRoute(false);
+
+$routes->get('/', static fn () => redirect()->to(site_url('dashboard')));
+$routes->get('health', static fn () => service('response')->setJSON(['status' => 'ok', 'app' => 'BPDD']));
+$routes->get('login', 'AuthController::login');
+$routes->post('login', 'AuthController::attempt');
+$routes->group('', ['filter' => 'auth'], static function (RouteCollection $routes): void {
+    $routes->post('logout', 'AuthController::logout');
+    $routes->get('dashboard', 'DashboardController::index');
+    $routes->get('account/password', 'AuthController::changePassword');
+    $routes->post('account/password', 'AuthController::savePassword');
+    $routes->get('observations', 'ObservationsController::index');
+    $routes->get('data', 'DataController::index');
+    $routes->get('data/template.csv', 'DataController::template');
+    $routes->post('data/import', 'DataController::importCsv');
+    $routes->get('data/import/results', 'DataController::importResults');
+    $routes->get('data/import/errors.csv', 'DataController::errorsCsv');
+    $routes->get('data/export.csv', 'DataController::exportCsv');
+    $submitRoles = 'role:system_administrator,ppdo_administrator,office_submitter,office_data_steward';
+    $routes->get('observations/new', 'ObservationsController::new', ['filter' => $submitRoles]);
+    $routes->post('observations', 'ObservationsController::create', ['filter' => $submitRoles]);
+    $routes->get('observations/(:num)/edit', 'ObservationsController::edit/$1', ['filter' => $submitRoles]);
+    $routes->post('observations/(:num)/update', 'ObservationsController::update/$1', ['filter' => $submitRoles]);
+    $routes->get('observations/(:num)', 'ObservationsController::show/$1');
+    $routes->post('observations/(:num)/submit', 'ObservationsController::submit/$1');
+    $routes->post('observations/(:num)/review', 'ObservationsController::review/$1', ['filter' => 'role:system_administrator,ppdo_administrator,ppdo_reviewer']);
+    $routes->post('observations/(:num)/approve', 'ObservationsController::approve/$1', ['filter' => 'role:system_administrator,ppdo_administrator,ppdo_approver']);
+    $routes->get('admin/catalog', 'CatalogController::index', ['filter' => 'role:system_administrator,ppdo_administrator']);
+    $routes->post('admin/offices', 'CatalogController::createOffice', ['filter' => 'role:system_administrator,ppdo_administrator']);
+    $routes->post('admin/indicators', 'CatalogController::createIndicator', ['filter' => 'role:system_administrator,ppdo_administrator']);
+    $routes->post('admin/sub-sectors', 'CatalogController::createSubSector', ['filter' => 'role:system_administrator,ppdo_administrator']);
+    $routes->post('admin/assignments', 'CatalogController::assignIndicator', ['filter' => 'role:system_administrator,ppdo_administrator']);
+    $routes->post('admin/periods', 'CatalogController::createPeriod', ['filter' => 'role:system_administrator,ppdo_administrator']);
+    $routes->post('admin/geographies', 'CatalogController::createGeography', ['filter' => 'role:system_administrator,ppdo_administrator']);
+    $routes->post('admin/users', 'CatalogController::createUser', ['filter' => 'role:system_administrator,ppdo_administrator']);
+    $routes->post('admin/users/(:num)/update', 'CatalogController::updateUser/$1', ['filter' => 'role:system_administrator,ppdo_administrator']);
+    $routes->post('admin/users/(:num)/toggle', 'CatalogController::toggleUser/$1', ['filter' => 'role:system_administrator,ppdo_administrator']);
+});

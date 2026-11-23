@@ -1,0 +1,77 @@
+# Basilan Provincial Development Data Bank (BPDD)
+
+**PPDO Socio-Economic Profile and Planning Information System**
+
+BPDD is a planning data repository for validated, source-attributed provincial development information. It is not a replacement for PSA, CBMS, DILG, national-agency, procurement, budgeting, accounting, or project-management systems.
+
+## Current implementation
+
+The initial increment provides a CodeIgniter 4.7.4 application shell, environment-driven MySQL/MariaDB connection, core catalogs and observation schema, six sector and cross-cutting tag records, a PPDO office and province-level geography placeholder without an invented PSGC code, first administrator bootstrap command, catalog/user administration with editable roles and office assignments, office-scoped observation entry, revision snapshots, review/return/validation/publication actions, role and data-classification checks, sign-in throttling, audit events, framework error pages, and CSV template/import/export with row-level validation and error reports.
+
+The work is a foundation for user acceptance review, not a complete production deployment. Excel workbook support, custom spreadsheet mapping, PDF/report builder, GIS file ingestion and map views, cross-cutting tag administration, source file upload, export approvals, privacy-reviewed restricted-data storage, reminders, and backup/restore operations remain to be implemented.
+
+## Requirements
+
+- PHP 8.2 or later with `intl`, `mbstring`, and `mysqli` enabled;
+- Composer 2;
+- MySQL 8.0+ or a compatible MariaDB release with InnoDB and `utf8mb4`;
+- HTTPS for any shared or production deployment.
+
+For production, set `app.forceGlobalSecureRequests = true` and `session.cookieSecure = true` in `.env` after HTTPS has been configured.
+
+## Local setup
+
+1. Install dependencies in this directory with `composer install`.
+2. Copy `env` to `.env`; set `app.baseURL` and the database host, database name, username, and password. Generate an application encryption key with `php spark key:generate`. Do not commit `.env`.
+3. Create an empty database and grant the BPDD database user only the permissions needed for that database.
+4. Ensure `writable/` and its cache, log, session, and upload directories are writable by the web-server account.
+5. Run the schema migration with `php spark migrate`.
+6. Set `BPDD_ADMIN_EMAIL`, `BPDD_ADMIN_NAME`, and a one-time `BPDD_ADMIN_PASSWORD` of at least 14 characters in the process environment, then run `php spark bpdd:create-admin`. Remove the password variable after the command succeeds.
+7. For local WAMP access under `http://localhost/bpdd/`, the project-root front controller and `.htaccess` route requests into CodeIgniter and block direct access to private folders. Apache `mod_rewrite` and `AllowOverride All` must be enabled. For production, point the web server document root directly to `public/` and set `app.baseURL` to the production URL.
+
+On Windows PowerShell, the initial password can be entered through a secure credential prompt for the current shell only:
+
+```powershell
+$credential = Get-Credential -Message 'Enter the initial BPDD administrator credentials'
+$env:BPDD_ADMIN_EMAIL = $credential.UserName
+$env:BPDD_ADMIN_NAME = Read-Host 'Administrator full name'
+$env:BPDD_ADMIN_PASSWORD = $credential.GetNetworkCredential().Password
+php spark bpdd:create-admin
+Remove-Item Env:BPDD_ADMIN_PASSWORD
+Remove-Item Env:BPDD_ADMIN_EMAIL
+Remove-Item Env:BPDD_ADMIN_NAME
+```
+
+No default account or sample statistical values are seeded. The migration creates the PPDO office and a province-level Basilan geography entry without an invented PSGC code. An administrator can configure offices, geographic units, indicators, sub-sectors, reporting periods, office-indicator assignments, and user accounts from the catalog screens.
+
+## Testing
+
+Install the development dependencies once, then run the suite from the project root:
+
+```bash
+composer install
+vendor/bin/phpunit
+```
+
+The tests in `tests/` cover unauthenticated routing, the sign-in page, CSRF field
+rendering, redirect protection, and the presence of the framework error views.
+They do not require a database. The GitHub Actions workflow in
+`.github/workflows/ci.yml` runs the PHP linter over `app/` and the test suite.
+
+## Initial roles
+
+The code recognizes `system_administrator`, `ppdo_administrator`, `ppdo_reviewer`, `ppdo_approver`, `office_data_steward`, `office_submitter`, `executive_read_only`, `public_viewer`, and `data_protection_officer`. Route filters and observation queries enforce server-side role and office scope. Production use requires a formally approved role assignment process.
+
+## Data and security notes
+
+- A numeric zero is stored separately from states such as not reported, not applicable, suppressed, or restricted.
+- Published records retain source, period, geography, classification, and workflow status.
+- Revisions are stored as JSON snapshots and are not overwritten by correction actions.
+- Restricted values are access-filtered in this increment but do not yet have a separate restricted-data store. Do not load household-level CBMS records, personal data, or sensitive security information until the approved privacy architecture and separate storage controls are implemented.
+- Source URLs can be recorded; uploaded source documents are not yet implemented.
+- `env.example` is a sample configuration. Use the root `env` template and a local `.env` file for deployment-specific values.
+- Front-end assets exist twice: `public/assets` and `public/img` are used when the document root is `public/`, while the project-root `assets/` and `img/` copies serve the `/bpdd/` local WAMP URL. Update both copies when changing CSS, JavaScript, fonts, or images.
+
+## Design and discovery
+
+See [docs/discovery-and-design.md](docs/discovery-and-design.md) for the discovery report, initial data model, workflow, and decisions requiring Provincial confirmation. See [docs/data-dictionary.md](docs/data-dictionary.md) for initial table meanings and data-state/classification behavior.

@@ -1,0 +1,6 @@
+<?= $this->extend('layout') ?>
+<?= $this->section('content') ?>
+<div class="page-heading"><div><div class="eyebrow">CSV VALIDATION</div><h1><?= esc($title) ?></h1><p class="muted">CSV files are validated as a complete set before any observation is created.</p></div><a class="button secondary" href="<?= site_url('data') ?>">Back to import / export</a></div>
+<?php if ($imported > 0): ?><div class="callout"><strong><?= number_format($imported) ?> drafts saved</strong><span>All imported observations are marked as drafts. Review source citations, then submit them through the normal PPDO workflow.</span></div><?php endif ?>
+<?php if ($errors): ?><div class="panel"><div class="section-head"><div><h2>Row errors</h2><p class="muted">No records from this upload were saved.</p></div><a class="button secondary" href="<?= site_url('data/import/errors.csv') ?>">Download error report</a></div><div class="table-scroll"><table><thead><tr><th>Row</th><th>Indicator code</th><th>Issue</th></tr></thead><tbody><?php foreach ($errors as $error): ?><tr><td><?= number_format($error['row']) ?></td><td><?= esc($error['indicator_code']) ?></td><td><?= esc($error['error']) ?></td></tr><?php endforeach ?></tbody></table></div></div><?php endif ?>
+<?= $this->endSection() ?>
