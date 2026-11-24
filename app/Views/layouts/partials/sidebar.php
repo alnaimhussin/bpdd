@@ -59,6 +59,7 @@ if ($isAdmin) {
 
 if ($sbRole === 'system_administrator') {
     $menu['Administration']['admin/backups'] = ['Backups', 'fa-database'];
+    $menu['Administration']['admin/mail'] = ['Mail queue', 'fa-envelope'];
 }
 
 if ($isDataProtection) {
@@ -111,6 +112,10 @@ $isActiveFor = static function (string $path) use ($currentPath): string {
         return str_starts_with($currentPath, 'restricted-data') ? 'active' : '';
     }
 
+    if ($path === 'admin/mail') {
+        return str_starts_with($currentPath, 'admin/mail') ? 'active' : '';
+    }
+
     if ($path === 'admin/audit') {
         return str_starts_with($currentPath, 'admin/audit') ? 'active' : '';
     }
@@ -128,7 +133,7 @@ $isActiveFor = static function (string $path) use ($currentPath): string {
     }
 
     if ($path === 'admin/catalog') {
-        return str_starts_with($currentPath, 'admin/') && ! str_starts_with($currentPath, 'admin/data-forms') && ! str_starts_with($currentPath, 'admin/tags') && ! str_starts_with($currentPath, 'admin/geo-map') && ! str_starts_with($currentPath, 'admin/backups') && ! str_starts_with($currentPath, 'admin/audit') ? 'active' : '';
+        return str_starts_with($currentPath, 'admin/') && ! str_starts_with($currentPath, 'admin/data-forms') && ! str_starts_with($currentPath, 'admin/tags') && ! str_starts_with($currentPath, 'admin/geo-map') && ! str_starts_with($currentPath, 'admin/backups') && ! str_starts_with($currentPath, 'admin/audit') && ! str_starts_with($currentPath, 'admin/mail') ? 'active' : '';
     }
 
     return $currentPath === $path ? 'active' : '';

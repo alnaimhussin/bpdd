@@ -6,9 +6,9 @@ BPDD is a planning data repository for validated, source-attributed provincial d
 
 ## Current implementation
 
-The initial increment provides a CodeIgniter 4.7.4 application shell, environment-driven MySQL/MariaDB connection, core catalogs and observation schema, six sector and cross-cutting tag records, a PPDO office and province-level geography placeholder without an invented PSGC code, first administrator bootstrap command, catalog/user administration with editable roles and office assignments, cross-cutting tag administration with indicator assignment, dashboard reminders for closing periods, unsent required tables and ageing reviews, printable PDF reports for published tables and observations, a restricted-data register limited to the administrator and data protection officer with audited exports, geography import (CSV or GeoJSON) and a boundary map, database and upload backups with a guarded CLI restore, export approvals for confidential and restricted downloads, an audit-log viewer, a project register with source documents, anonymous pages for published observations, tag filters on the observation list, office-scoped observation entry, revision snapshots, review/return/validation/publication actions, role and data-classification checks, sign-in throttling, audit events, framework error pages, CSV and Excel template/import/export with row-level validation and error reports, and a data-table module of administrator-defined questions with submission, review and publication.
+The initial increment provides a CodeIgniter 4.7.4 application shell, environment-driven MySQL/MariaDB connection, core catalogs and observation schema, six sector and cross-cutting tag records, a PPDO office and province-level geography placeholder without an invented PSGC code, first administrator bootstrap command, catalog/user administration with editable roles and office assignments, cross-cutting tag administration with indicator assignment, dashboard reminders for closing periods, unsent required tables and ageing reviews, printable PDF reports for published tables and observations, a restricted-data register limited to the administrator and data protection officer with audited exports, geography import (CSV or GeoJSON) and a boundary map, database and upload backups with a guarded CLI restore, export approvals for confidential and restricted downloads, an audit-log viewer, an email notification outbox, a project register with source documents, anonymous pages for published observations, tag filters on the observation list, office-scoped observation entry, revision snapshots, review/return/validation/publication actions, role and data-classification checks, sign-in throttling, audit events, framework error pages, CSV and Excel template/import/export with row-level validation and error reports, and a data-table module of administrator-defined questions with submission, review and publication.
 
-The work is ready for deployment preparation. Remaining before go-live: production configuration, scheduled off-server backups and CI activation (see the deployment checklist below). Optional field-level encryption of restricted values is the only deferred data feature.
+The work is ready for deployment preparation. Remaining before go-live: production configuration, scheduled off-server backups and CI activation (see the deployment checklist below). Optional field-level encryption of restricted values remains the only deferred data feature; it needs a key-management and rotation decision before implementation.
 
 ## Data tables
 
@@ -120,6 +120,45 @@ A safety backup is taken automatically before the chosen archive is applied, and
 uploads are merged back into `writable/uploads`. Backups contain sensitive data:
 keep the folder out of the web root, protect it like the database, and copy it
 off the server (for example with a nightly scheduled task or cron job).
+## Notifications and geography imports
+
+### Email notifications
+
+Every notification is written to the `mail_outbox` table first. Configure SMTP in
+`.env`:
+
+```
+email.SMTPHost = smtp.example.com
+email.SMTPPort = 587
+email.SMTPUser = ...
+email.SMTPPass = ...
+email.SMTPCrypto = tls
+email.fromEmail = no-reply@bpdd.example
+email.fromName = BPDD
+```
+
+Then schedule:
+
+```bash
+php spark bpdd:remind   # queue closing-period, missing-table, review-ageing and pending-approval reminders
+php spark bpdd:mail     # try sending queued messages (default 50)
+```
+
+Without SMTP, messages stay queued with an error note; **Administration → Mail queue**
+shows them and can retry individual messages. Export requests notify the
+administrator/data protection officer, and decisions notify the requester.
+
+### PSGC geography
+
+The map importer accepts CSV/GeoJSON in the browser, or from the command line:
+
+```bash
+php spark bpdd:geography path/to/psgc.csv
+```
+
+Use the official PSA PSGC file (`psgc_code,name,level,parent_psgc`); no codes are
+invented by BPDD. The province and its 13 cities/municipalities are enough for
+provincial reporting; barangays can be added with the same file.
 ## Deployment checklist
 
 1. **Configuration** — copy `env` to `.env`, set `CI_ENVIRONMENT = production`,

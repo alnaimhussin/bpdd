@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Libraries\DataFormAccess;
 use App\Libraries\ExportApprovals;
+use App\Libraries\Mailer;
 
 /**
  * Request and decide approvals for exporting confidential or restricted data.
@@ -76,6 +77,19 @@ class ExportApprovalController extends BaseController
         $id = (new ExportApprovals())->request((int) $user['id'], $dataset, $resourceId, $justification);
         $this->audit('request_export', 'export_approval', $id, ['dataset' => $dataset, 'resource_id' => $resourceId]);
 
+        $mailer = new Mailer();
+        $approvers = db_connect()->table('users')->select('email')->where('is_active', 1)
+            ->whereIn('role', ['system_administrator', 'data_protection_officer'])->get()->getResultArray();
+        foreach ($approvers as $approver) {
+            $mailer->queue(
+                (string) $approver['email'],
+                'BPDD: export approval requested',
+                ($user['name'] ?? 'An account') . ' requested a ' . str_replace('_', ' ', $dataset)
+                . ' export' . ($resourceId ? ' (table ' . $resourceId . ')' : '') . ".\n\nJustification: "
+                . $justification . "\n\nDecide it under Export approvals in BPDD.\n"
+            );
+        }
+
         return redirect()->to(site_url('export-approvals'))->with('message', 'Export request submitted for approval.');
     }
 
@@ -106,6 +120,16 @@ class ExportApprovalController extends BaseController
         }
 
         $this->audit($approve ? 'approve_export' : 'reject_export', 'export_approval', $id, ['note' => $note]);
+
+        $requester = db_connect()->table('users')->select('email')->where('id', (int) $request['requester_id'])->get()->getRowArray();
+        if ($requester) {
+            (new Mailer())->queue(
+                (string) $requester['email'],
+                'BPDD: export request ' . ($approve ? 'approved' : 'rejected'),
+                'Your export request was ' . ($approve ? 'approved for seven days' : 'rejected')
+                . ($note !== '' ? ".\n\nNote: " . $note : '.') . "\n"
+            );
+        }
 
         return redirect()->to(site_url('export-approvals'))->with('message', $approve ? 'Export approved for seven days.' : 'Export request rejected.');
     }
