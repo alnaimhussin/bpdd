@@ -25,7 +25,7 @@ This describes the initial schema in `app/Database/Migrations/2026_11_23_000001_
 | `audit_logs` | Sign-in/out, record, publication, access, and administration events. |
 | `source_documents` | Private file/URL metadata attached to observations or projects. The table exists; upload/download screens are not implemented. |
 
-`value_state` recognizes `reported`, `estimated`, `provisional`, `not_applicable`, `not_reported`, `suppressed`, and `restricted`. Numeric zero remains a valid numeric value. Non-numeric states require a null numeric field. `source_method` is set to `manual` by the form and `imported_csv` by the CSV import. API methods are reserved for later integrations.
+`value_state` recognizes `reported`, `estimated`, `provisional`, `not_applicable`, `not_reported`, `suppressed`, and `restricted`. Numeric zero remains a valid numeric value. Non-numeric states require a null numeric field. `source_method` is set to `manual` by the form, `imported_csv` by the CSV or Excel import, and `form_table` when a linked data-table question produces a draft observation. API methods are reserved for later integrations.
 
 `workflow_status` currently uses `draft`, `submitted`, `returned_for_correction`, `validated`, and `published`. Published state alone does not make a record public: classification must also be `public`. Executive accounts see published public/internal records; public-viewer accounts see published public records; office contributors are scoped to their office; restricted records are limited to system administrators and the data protection officer role.
 

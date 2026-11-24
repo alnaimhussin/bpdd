@@ -2,6 +2,8 @@
 
 namespace App\Controllers;
 
+use App\Libraries\Spreadsheet;
+
 class DataController extends BaseController
 {
     private const HEADERS = ['indicator_code', 'period_label', 'period_type', 'geographic_level', 'geographic_code', 'geographic_name', 'value_state', 'numeric_value', 'observed_on', 'source_name', 'source_url', 'quality_note'];
@@ -25,9 +27,19 @@ class DataController extends BaseController
 
     public function template()
     {
+        $example = ['EXAMPLE_ONLY', '2026 Annual', 'annual', 'province', '', 'Basilan', 'reported', '0', '2026-12-31', 'EXAMPLE ONLY - replace with an official source', '', 'Illustration only; not a Basilan statistic'];
+        $format  = strtolower((string) ($this->request->getGet('format') ?? 'csv'));
+
+        if ($format === 'xlsx') {
+            return $this->response
+                ->setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+                ->setHeader('Content-Disposition', 'attachment; filename="bpdd-observation-template.xlsx"')
+                ->setBody(Spreadsheet::xlsxFromRows([self::HEADERS, $example]));
+        }
+
         $stream = fopen('php://temp', 'r+');
         fputcsv($stream, self::HEADERS);
-        fputcsv($stream, ['EXAMPLE_ONLY', '2026 Annual', 'annual', 'province', '', 'Basilan', 'reported', '0', '2026-12-31', 'EXAMPLE ONLY - replace with an official source', '', 'Illustration only; not a Basilan statistic']);
+        fputcsv($stream, $example);
         rewind($stream);
         $csv = stream_get_contents($stream);
         fclose($stream);
@@ -41,8 +53,9 @@ class DataController extends BaseController
             return service('response')->setStatusCode(403)->setBody('Your account cannot import data.');
         }
         $file = $this->request->getFile('csv_file');
-        if (! $file || ! $file->isValid() || $file->hasMoved() || strtolower($file->getClientExtension()) !== 'csv' || $file->getSizeByUnit('mb') > 5) {
-            return redirect()->back()->with('error', 'Choose a valid CSV file no larger than 5 MB.');
+        $extension = $file ? strtolower((string) $file->getClientExtension()) : '';
+        if (! $file || ! $file->isValid() || $file->hasMoved() || ! in_array($extension, Spreadsheet::EXTENSIONS, true) || $file->getSizeByUnit('mb') > 5) {
+            return redirect()->back()->with('error', 'Choose a valid CSV or Excel file no larger than 5 MB.');
         }
         $officeId = (int) ($user['office_id'] ?? 0);
         if (in_array($user['role'], ['system_administrator', 'ppdo_administrator'], true)) {
@@ -51,26 +64,36 @@ class DataController extends BaseController
         if ($officeId < 1 || ! db_connect()->table('offices')->where('id', $officeId)->where('is_active', 1)->countAllResults()) {
             return redirect()->back()->with('error', 'Choose an active submitting office.');
         }
-        $stream = fopen($file->getTempName(), 'rb');
-        if (! $stream) {
-            return redirect()->back()->with('error', 'The uploaded CSV could not be opened.');
+
+        try {
+            $sheetRows = $extension === 'csv'
+                ? $this->readCsvRows($file->getTempName())
+                : Spreadsheet::read($file->getTempName(), $extension);
+        } catch (\Throwable $e) {
+            return redirect()->back()->with('error', 'The spreadsheet could not be read: ' . $e->getMessage());
         }
-        $header = fgetcsv($stream);
+        if ($sheetRows === []) {
+            return redirect()->back()->with('error', 'The file is empty, or has no header row.');
+        }
+
+        $header = $sheetRows[0];
         if (isset($header[0])) {
             $header[0] = preg_replace('/^\xEF\xBB\xBF/', '', (string) $header[0]);
         }
-        if (! $header || array_map(static fn ($value) => trim((string) $value), $header) !== self::HEADERS) {
-            fclose($stream);
-            return redirect()->back()->with('error', 'The CSV columns do not match the downloadable BPDD template.');
+        $header = array_map(static fn ($value) => trim((string) $value), $header);
+        if ($header !== self::HEADERS) {
+            return redirect()->back()->with('error', 'The columns do not match the downloadable BPDD template.');
         }
+
         $db = db_connect();
         $rows = [];
         $errors = [];
-        $rowNo = 1;
         $seen = [];
-        while (($values = fgetcsv($stream)) !== false) {
-            $rowNo++;
-            if ($values === [null] || $values === []) {
+        foreach (array_slice($sheetRows, 1) as $offset => $values) {
+            $rowNo = $offset + 2;
+            $values = array_map(static fn ($value) => is_string($value) ? trim($value) : $value, $values);
+
+            if (array_filter($values, static fn ($value) => trim((string) $value) !== '') === []) {
                 continue;
             }
             if ($rowNo > 501) {
@@ -90,7 +113,6 @@ class DataController extends BaseController
                 $errors[] = ['row' => $rowNo, 'indicator_code' => $record['indicator_code'], 'error' => $issue];
             }
         }
-        fclose($stream);
         if (! $errors && ! $rows) {
             $errors[] = ['row' => 2, 'indicator_code' => '', 'error' => 'No importable rows were found. Replace the example row with at least one authorized observation.'];
         }
@@ -154,6 +176,27 @@ class DataController extends BaseController
             }
         }
         $rows = $query->orderBy('p.starts_on', 'DESC')->orderBy('i.code')->orderBy('g.name')->limit(20000)->get()->getResultArray();
+        $headers = array_keys($rows[0] ?? ['sector_code' => '', 'sector_name' => '', 'indicator_code' => '', 'indicator_name' => '', 'definition' => '', 'unit' => '', 'period_label' => '', 'period_type' => '', 'geographic_level' => '', 'geographic_code' => '', 'geographic_name' => '', 'value_state' => '', 'numeric_value' => '', 'observed_on' => '', 'source_name' => '', 'source_url' => '', 'source_method' => '', 'classification' => '', 'workflow_status' => '', 'quality_note' => '', 'office_name' => '']);
+
+        if (strtolower((string) ($this->request->getGet('format') ?? 'csv')) === 'xlsx') {
+            $numericIndex = array_search('numeric_value', $headers, true);
+            $data = [$headers];
+            foreach ($rows as $row) {
+                $line = [];
+                foreach ($headers as $field) {
+                    $line[] = $row[$field] ?? '';
+                }
+                $data[] = $line;
+            }
+
+            $this->audit('csv_export', 'indicator_observation', null, ['rows' => count($rows), 'format' => 'xlsx']);
+
+            return $this->response
+                ->setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+                ->setHeader('Content-Disposition', 'attachment; filename="bpdd-observations-' . date('Ymd-His') . '.xlsx"')
+                ->setBody(Spreadsheet::xlsxFromRows($data, $numericIndex === false ? [] : [$numericIndex]));
+        }
+
         $stream = fopen('php://temp', 'r+');
         $headers = array_keys($rows[0] ?? ['sector_code' => '', 'sector_name' => '', 'indicator_code' => '', 'indicator_name' => '', 'definition' => '', 'unit' => '', 'period_label' => '', 'period_type' => '', 'geographic_level' => '', 'geographic_code' => '', 'geographic_name' => '', 'value_state' => '', 'numeric_value' => '', 'observed_on' => '', 'source_name' => '', 'source_url' => '', 'source_method' => '', 'classification' => '', 'workflow_status' => '', 'quality_note' => '', 'office_name' => '']);
         fputcsv($stream, $headers);
@@ -188,6 +231,23 @@ class DataController extends BaseController
         $csv = stream_get_contents($stream);
         fclose($stream);
         return $this->response->setHeader('Content-Type', 'text/csv; charset=UTF-8')->setHeader('Content-Disposition', 'attachment; filename="bpdd-import-errors.csv"')->setBody($csv);
+    }
+
+    /** Raw CSV rows, so the same import loop serves CSV and Excel. */
+    private function readCsvRows(string $path): array
+    {
+        $handle = fopen($path, 'rb');
+        if ($handle === false) {
+            return [];
+        }
+
+        $rows = [];
+        while (($line = fgetcsv($handle)) !== false) {
+            $rows[] = $line;
+        }
+        fclose($handle);
+
+        return $rows;
     }
 
     public function csvSafeCell($value): string
