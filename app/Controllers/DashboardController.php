@@ -2,6 +2,8 @@
 
 namespace App\Controllers;
 
+use App\Libraries\Reminders;
+
 class DashboardController extends BaseController
 {
     public function index()
@@ -43,7 +45,7 @@ class DashboardController extends BaseController
         $sectors = $db->table('sectors s')->select("s.id, s.code, s.name, $indicatorCount AS indicator_count, COUNT(DISTINCT o.id) AS observation_count", false)
             ->join('indicators i', 'i.sector_id = s.id', 'left')->join('indicator_observations o', $observationJoin, 'left')
             ->where('s.is_active', 1)->groupBy('s.id')->orderBy('s.sort_order')->get()->getResultArray();
-        return view('dashboard', ['title' => 'Planning overview', 'user' => $this->currentUser(), 'counts' => $counts, 'sectors' => $sectors]);
+        return view('dashboard', ['title' => 'Planning overview', 'user' => $this->currentUser(), 'counts' => $counts, 'sectors' => $sectors, 'reminders' => (new Reminders())->forUser($this->currentUser())]);
     }
 
     private function visibleObservationQuery($db, string $role)

@@ -7,6 +7,15 @@
     <article class="metric"><span>Observations</span><strong><?= number_format($counts['observations']) ?></strong><small>Submitted and draft records</small></article>
     <article class="metric"><span>Needs PPDO review</span><strong><?= number_format($counts['awaiting_review']) ?></strong><small><?= number_format($counts['awaiting_review']) ?> observation(s) · <?= number_format($counts['awaiting_tables']) ?> table(s)</small></article>
 </section>
+<?php if (! empty($reminders)): ?>
+<section class="section-head"><div><h2>Reminders</h2><p class="muted">What needs attention now.</p></div></section>
+<div class="data-grid">
+<?php foreach ($reminders as $reminder): ?>
+    <section class="callout"><strong><?= esc($reminder['title']) ?></strong><span><?= esc($reminder['detail']) ?> <?php if (! empty($reminder['url'])): ?><a href="<?= esc($reminder['url'], 'attr') ?>">Open &rarr;</a><?php endif ?></span></section>
+<?php endforeach ?>
+</div>
+<?php endif ?>
+
 <section class="section-head"><div><h2>Development sectors</h2><p class="muted">Indicator and observation counts from the BPDD catalog.</p></div><a href="<?= site_url('observations') ?>">View observations →</a></section>
 <div class="sector-grid">
 <?php foreach ($sectors as $sector): ?><article class="sector-card"><div class="sector-code"><?= esc($sector['code']) ?></div><h3><?= esc($sector['name']) ?></h3><div class="sector-stats"><span><strong><?= number_format($sector['indicator_count']) ?></strong> indicators</span><span><strong><?= number_format($sector['observation_count']) ?></strong> observations</span></div><a href="<?= site_url('observations') ?>">Open sector data →</a></article><?php endforeach ?>
