@@ -55,5 +55,18 @@ class Database extends Config
         $this->default['database'] = env('database.default.database', 'bpdd');
         $this->default['port'] = (int) env('database.default.port', 3306);
         $this->default['DBDebug'] = ENVIRONMENT !== 'production';
+
+        // Tests can run against a real MySQL schema (bpdd_test) instead of the
+        // in-memory SQLite default, because the BPDD migrations use MySQL
+        // features. tests/bootstrap.php sets this flag before CodeIgniter boots.
+        if (ENVIRONMENT === 'testing' && env('BPDD_TEST_DB', '') === 'mysql') {
+            $this->tests = array_merge($this->default, [
+                'DBDriver' => 'MySQLi',
+                'database' => env('database.default.database', 'bpdd_test'),
+                'DBPrefix' => 'bpdd_',
+                'pConnect' => false,
+                'DBDebug'  => true,
+            ]);
+        }
     }
 }

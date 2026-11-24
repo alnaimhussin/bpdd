@@ -285,7 +285,7 @@ final class FormUploader
                     if ($why === null && $type === 'GEOGRAPHY') {
                         $geo   = $this->resolveGeography((string) $value);
                         $why   = $geo === null ? 'The column "' . $heading . '" does not match a city, municipality or barangay in the geographic catalog: "' . $value . '".' : null;
-                        $geoId = $geo['id'] ?? $geoId;
+                        $geoId = (int) $geo['id'];
                     }
 
                     if ($why !== null) {

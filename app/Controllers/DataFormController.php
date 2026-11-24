@@ -497,7 +497,7 @@ class DataFormController extends BaseController
                 if ($why === null && $column['data_type'] === 'GEOGRAPHY') {
                     $geo = $this->uploader->resolveGeography($value);
                     $why = $geo === null ? 'The answer to "' . $column['heading'] . '" does not match a city, municipality or barangay in the geographic catalog.' : null;
-                    $geoId = $geo['id'] ?? $geoId;
+                    $geoId = (int) $geo['id'];
                 }
 
                 if ($why !== null) {

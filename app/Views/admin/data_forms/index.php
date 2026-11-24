@@ -9,6 +9,12 @@
     <a class="button primary" href="<?= site_url('admin/data-forms/new') ?>">＋ Add a table</a>
 </div>
 
+<form method="get" action="<?= site_url('admin/data-forms') ?>" class="form-actions" style="margin:0 0 14px;justify-content:flex-start">
+    <input type="search" name="q" value="<?= esc($search) ?>" placeholder="Search code or title" style="max-width:280px">
+    <button class="button secondary compact">Search</button>
+    <?php if ($search !== ''): ?><a class="button secondary compact" href="<?= site_url('admin/data-forms') ?>">Clear</a><?php endif ?>
+</form>
+
 <section class="panel table-panel">
     <div class="table-scroll">
         <table>
@@ -40,5 +46,6 @@
             </tbody>
         </table>
     </div>
+    <?= $this->include('partials/pager') ?>
 </section>
 <?= $this->endSection() ?>

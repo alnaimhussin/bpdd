@@ -23,13 +23,21 @@ class DataFormAdminController extends BaseController
 
     public function index()
     {
-        $search = trim((string) $this->request->getGet('q'));
+        $search  = trim((string) $this->request->getGet('q'));
+        $perPage = 20;
+        $total   = $this->forms->countForms($search);
+        $pages   = max(1, (int) ceil($total / $perPage));
+        $page    = min(max(1, (int) ($this->request->getGet('page') ?? 1)), $pages);
 
         return view('admin/data_forms/index', [
             'title' => 'Table register',
             'user'  => $this->currentUser(),
-            'forms' => $this->forms->withCounts($search),
+            'forms' => $this->forms->withCounts($search, $perPage, ($page - 1) * $perPage),
             'search' => $search,
+            'page' => $page,
+            'pages' => $pages,
+            'total' => $total,
+            'pagerBase' => site_url('admin/data-forms') . '?' . ($search !== '' ? 'q=' . rawurlencode($search) . '&' : '') . 'page=',
         ]);
     }
 

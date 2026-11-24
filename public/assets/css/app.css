@@ -12,3 +12,6 @@
 .inline-assignment{display:flex;gap:6px;align-items:center;margin:0}
 .inline-assignment select{min-height:30px;padding:5px 8px;font-size:12px;border-radius:7px;border:1px solid #cfdbe3;background:#fff;color:var(--ink)}
 .inline-assignment .button{flex:none}
+
+.pager{display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:12px 20px;border-top:1px solid #edf1f4;flex-wrap:wrap}
+.pager .disabled{opacity:.45;pointer-events:none}

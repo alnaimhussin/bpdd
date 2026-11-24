@@ -23,7 +23,7 @@ This describes the initial schema in `app/Database/Migrations/2026_11_23_000001_
 | `observation_revisions` | Append-only JSON snapshots with revision number, actor, reason, and timestamp. |
 | `workflow_events` | Append-only create/submit/return/validate/publish events and comments. |
 | `audit_logs` | Sign-in/out, record, publication, access, and administration events. |
-| `source_documents` | Private file/URL metadata attached to observations or projects. The table exists; upload/download screens are not implemented. |
+| `source_documents` | Private source files and links attached to observations: title, agency, URL, stored file name/mime/size, classification, uploader. Files live under `writable/uploads/source-documents` and are served through a permission-checked download route. |
 
 `value_state` recognizes `reported`, `estimated`, `provisional`, `not_applicable`, `not_reported`, `suppressed`, and `restricted`. Numeric zero remains a valid numeric value. Non-numeric states require a null numeric field. `source_method` is set to `manual` by the form, `imported_csv` by the CSV or Excel import, and `form_table` when a linked data-table question produces a draft observation. API methods are reserved for later integrations.
 

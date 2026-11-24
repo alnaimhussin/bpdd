@@ -8,7 +8,7 @@ BPDD is a planning data repository for validated, source-attributed provincial d
 
 The initial increment provides a CodeIgniter 4.7.4 application shell, environment-driven MySQL/MariaDB connection, core catalogs and observation schema, six sector and cross-cutting tag records, a PPDO office and province-level geography placeholder without an invented PSGC code, first administrator bootstrap command, catalog/user administration with editable roles and office assignments, office-scoped observation entry, revision snapshots, review/return/validation/publication actions, role and data-classification checks, sign-in throttling, audit events, framework error pages, CSV and Excel template/import/export with row-level validation and error reports, and a data-table module of administrator-defined questions with submission, review and publication.
 
-The work is a foundation for user acceptance review, not a complete production deployment. Custom spreadsheet mapping, PDF/report builder, GIS file ingestion and map views, cross-cutting tag administration, source file upload, export approvals, privacy-reviewed restricted-data storage, reminders, and backup/restore operations remain to be implemented.
+The work is a foundation for user acceptance review, not a complete production deployment. Custom spreadsheet mapping, PDF/report builder, GIS file ingestion and map views, cross-cutting tag administration, export approvals, privacy-reviewed restricted-data storage, reminders, and backup/restore operations remain to be implemented.
 
 ## Data tables
 
@@ -19,7 +19,7 @@ Beyond single-value indicators, BPDD can hold matrix-shaped data: a table whose 
 3. **Office: Data tables → open the table** — choose the reporting period, download the template (CSV or Excel), upload the filled sheet, then **Check the sheet** before anything is saved. The check matches headings forgivingly, refuses unknown or missing required columns, validates every value against its type, and writes nothing unless the whole file passes. Rows can also be typed one at a time on the same screen.
 4. Saved data can be exported as CSV or Excel, cleared, and is recorded with an upload history. The table must cite its source (name, optional link and notes) before it can be sent; sending it to PPDO locks the rows.
 5. **Data reviews** — a reviewer validates or returns the table with a note; an approver publishes it. A submitter cannot validate its own table, and a validator cannot publish its own validation unless it is the system administrator. Each submission keeps a JSON snapshot of the rows it was reviewed on.
-6. **Published tables** — under *Data services → Published tables*, published tables are readable by the permitted audience (public viewers see public; executives see public and internal; PPDO sees published tables at every classification).
+6. **Published tables** — under *Data services → Published tables*, published tables are readable by the permitted audience (public viewers see public; executives see public and internal; PPDO sees published tables at every classification). Tables published as `public` are also readable anonymously at `/published-tables`, with a CSV download and search.
 
 Changing a table's questions after it has submissions creates a **new version**, so earlier submissions stay readable against the shape they were filled with. A question can be linked to an indicator: when the table is published, each numeric value in that column becomes a **draft observation** for the linked indicator, which then goes through the normal observation review. Values are skipped when the indicator is not assigned to the office, the row has no geography, or the observation already exists.
 
@@ -66,9 +66,18 @@ composer install
 vendor/bin/phpunit
 ```
 
-The tests in `tests/` cover unauthenticated routing, the sign-in page, CSRF field
-rendering, redirect protection, and the presence of the framework error views.
-They do not require a database. The GitHub Actions workflow in
+The suite has two parts. The unit and route tests run anywhere and need no
+database. The integration tests in `tests/Integration` exercise the data-table
+import/check/commit pipeline and shape versioning against a real MySQL schema:
+
+```sql
+CREATE DATABASE bpdd_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+GRANT ALL PRIVILEGES ON bpdd_test.* TO 'bpdd_app'@'localhost';
+```
+
+`tests/bootstrap.php` points the test connection at `bpdd_test`. When that
+database is not reachable the integration tests are skipped and the rest of
+the suite still runs. The GitHub Actions workflow in
 `.github/workflows/ci.yml` runs the PHP linter over `app/` and the test suite.
 
 ## Initial roles
@@ -84,7 +93,7 @@ The code recognizes `system_administrator`, `ppdo_administrator`, `ppdo_reviewer
 - Source URLs can be recorded; uploaded source documents are not yet implemented.
 - `env.example` is a sample configuration. Use the root `env` template and a local `.env` file for deployment-specific values.
 - Sign-in accepts either the account's username or its e-mail address. Accounts created from the catalog without a username sign in with their e-mail address.
-- Front-end assets exist twice: `public/assets` and `public/img` are used when the document root is `public/`, while the project-root `assets/` and `img/` copies serve the `/bpdd/` local WAMP URL. Update both copies when changing CSS, JavaScript, fonts, or images.
+- Source documents for an observation are stored under writable/uploads/source-documents (outside the web root) and downloaded through a permission-checked route; allowed types are PDF, Word, Excel, CSV and images up to 10 MB.\n- Front-end assets exist twice: `public/assets` and `public/img` are used when the document root is `public/`, while the project-root `assets/` and `img/` copies serve the `/bpdd/` local WAMP URL. Update both copies when changing CSS, JavaScript, fonts, or images.
 
 ## Design and discovery
 

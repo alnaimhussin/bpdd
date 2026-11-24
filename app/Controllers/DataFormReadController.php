@@ -24,10 +24,22 @@ class DataFormReadController extends BaseController
 
     public function index()
     {
+        $search  = trim((string) $this->request->getGet('q'));
+        $perPage = 20;
+        $allowed = $this->allowedClassifications();
+        $total   = $this->submissions->countPublishedFor($allowed, $search);
+        $pages   = max(1, (int) ceil($total / $perPage));
+        $page    = min(max(1, (int) ($this->request->getGet('page') ?? 1)), $pages);
+
         return view('data_tables/index', [
             'title' => 'Published tables',
             'user'  => $this->currentUser(),
-            'submissions' => $this->submissions->publishedFor($this->allowedClassifications()),
+            'submissions' => $this->submissions->publishedFor($allowed, $perPage, ($page - 1) * $perPage, $search),
+            'search' => $search,
+            'page' => $page,
+            'pages' => $pages,
+            'total' => $total,
+            'pagerBase' => site_url('data-tables') . '?' . ($search !== '' ? 'q=' . rawurlencode($search) . '&' : '') . 'page=',
         ]);
     }
 

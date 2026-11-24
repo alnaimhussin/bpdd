@@ -44,13 +44,31 @@ class FormSubmissionModel extends Model
     }
 
     /** Published tables a reader may see, filtered by classification. */
-    public function publishedFor(array $classifications, int $limit = 200): array
+    public function publishedFor(array $classifications, int $limit = 200, int $offset = 0, string $search = ''): array
     {
         if ($classifications === []) {
             return [];
         }
 
-        return $this->db->table('form_submissions s')
+        return $this->publishedBuilder($classifications, $search)
+            ->orderBy('p.starts_on', 'DESC')
+            ->orderBy('f.title', 'ASC')
+            ->limit($limit, $offset)
+            ->get()->getResultArray();
+    }
+
+    public function countPublishedFor(array $classifications, string $search = ''): int
+    {
+        if ($classifications === []) {
+            return 0;
+        }
+
+        return $this->publishedBuilder($classifications, $search)->countAllResults();
+    }
+
+    private function publishedBuilder(array $classifications, string $search)
+    {
+        $builder = $this->db->table('form_submissions s')
             ->select('s.*, f.code AS form_code, f.title AS form_title, sec.name AS sector_name, p.label AS period_label, o.name AS office_name, '
                 . '(SELECT COUNT(*) FROM ' . $this->db->DBPrefix . 'form_rows r WHERE r.submission_id = s.id) AS row_count')
             ->join('data_forms f', 'f.id = s.form_id')
@@ -58,27 +76,57 @@ class FormSubmissionModel extends Model
             ->join('reporting_periods p', 'p.id = s.period_id', 'left')
             ->join('offices o', 'o.id = s.office_id', 'left')
             ->where('s.workflow_status', 'published')
-            ->whereIn('s.classification', $classifications)
-            ->orderBy('p.starts_on', 'DESC')
-            ->orderBy('f.title', 'ASC')
-            ->limit($limit)
-            ->get()->getResultArray();
+            ->whereIn('s.classification', $classifications);
+
+        $this->applySearch($builder, $search);
+
+        return $builder;
     }
 
     /** The review queue: submissions waiting to be validated, then validated ones waiting to be published. */
-    public function reviewQueue(int $limit = 100): array
+    public function reviewQueue(int $limit = 100, int $offset = 0, string $search = ''): array
     {
-        return $this->db->table('form_submissions s')
+        return $this->reviewBuilder($search)
+            ->orderBy('s.submitted_at', 'ASC')
+            ->orderBy('s.id', 'ASC')
+            ->limit($limit, $offset)
+            ->get()->getResultArray();
+    }
+
+    public function countReviewQueue(string $search = ''): int
+    {
+        return $this->reviewBuilder($search)->countAllResults();
+    }
+
+    private function reviewBuilder(string $search)
+    {
+        $builder = $this->db->table('form_submissions s')
             ->select('s.*, f.code AS form_code, f.title AS form_title, p.label AS period_label, o.name AS office_name, '
                 . '(SELECT COUNT(*) FROM ' . $this->db->DBPrefix . 'form_rows r WHERE r.submission_id = s.id) AS row_count')
             ->join('data_forms f', 'f.id = s.form_id')
             ->join('reporting_periods p', 'p.id = s.period_id', 'left')
             ->join('offices o', 'o.id = s.office_id', 'left')
-            ->whereIn('s.workflow_status', ['submitted', 'validated'])
-            ->orderBy('s.submitted_at', 'ASC')
-            ->orderBy('s.id', 'ASC')
-            ->limit($limit)
-            ->get()->getResultArray();
+            ->whereIn('s.workflow_status', ['submitted', 'validated']);
+
+        $this->applySearch($builder, $search);
+
+        return $builder;
+    }
+
+    /** Free-text search shared by the queue and the published list. */
+    private function applySearch($builder, string $search): void
+    {
+        $search = trim($search);
+        if ($search === '') {
+            return;
+        }
+
+        $builder->groupStart()
+            ->like('f.title', $search)
+            ->orLike('f.code', $search)
+            ->orLike('o.name', $search)
+            ->orLike('p.label', $search)
+            ->groupEnd();
     }
 
     /** One submission with its table, period and office resolved. */

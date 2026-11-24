@@ -17,6 +17,11 @@ $routes->get('/', static fn () => redirect()->to(site_url('dashboard')));
 $routes->get('health', static fn () => service('response')->setJSON(['status' => 'ok', 'app' => 'BPDD']));
 $routes->get('login', 'AuthController::login');
 $routes->post('login', 'AuthController::attempt');
+// Public, anonymous access to tables published as public
+$routes->get('published-tables', 'PublicTablesController::index');
+$routes->get('published-tables/(:num)', 'PublicTablesController::show/$1');
+$routes->get('published-tables/(:num)/download.csv', 'PublicTablesController::download/$1');
+
 $routes->group('', ['filter' => 'auth'], static function (RouteCollection $routes): void {
     $routes->post('logout', 'AuthController::logout');
     $routes->get('dashboard', 'DashboardController::index');
@@ -38,6 +43,9 @@ $routes->group('', ['filter' => 'auth'], static function (RouteCollection $route
     $routes->post('observations/(:num)/submit', 'ObservationsController::submit/$1');
     $routes->post('observations/(:num)/review', 'ObservationsController::review/$1', ['filter' => 'role:system_administrator,ppdo_administrator,ppdo_reviewer']);
     $routes->post('observations/(:num)/approve', 'ObservationsController::approve/$1', ['filter' => 'role:system_administrator,ppdo_administrator,ppdo_approver']);
+    $routes->post('observations/(:num)/documents', 'SourceDocumentController::upload/$1');
+    $routes->get('documents/(:num)/download', 'SourceDocumentController::download/$1');
+    $routes->post('documents/(:num)/delete', 'SourceDocumentController::delete/$1');
     $routes->get('admin/catalog', 'CatalogController::index', ['filter' => 'role:system_administrator,ppdo_administrator']);
     $routes->post('admin/offices', 'CatalogController::createOffice', ['filter' => 'role:system_administrator,ppdo_administrator']);
     $routes->post('admin/indicators', 'CatalogController::createIndicator', ['filter' => 'role:system_administrator,ppdo_administrator']);

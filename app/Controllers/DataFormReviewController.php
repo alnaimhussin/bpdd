@@ -24,10 +24,21 @@ class DataFormReviewController extends BaseController
 
     public function index()
     {
+        $search  = trim((string) $this->request->getGet('q'));
+        $perPage = 20;
+        $total   = $this->submissions->countReviewQueue($search);
+        $pages   = max(1, (int) ceil($total / $perPage));
+        $page    = min(max(1, (int) ($this->request->getGet('page') ?? 1)), $pages);
+
         return view('data_forms/review_index', [
             'title' => 'Data reviews',
             'user'  => $this->currentUser(),
-            'submissions' => $this->submissions->reviewQueue(),
+            'submissions' => $this->submissions->reviewQueue($perPage, ($page - 1) * $perPage, $search),
+            'search' => $search,
+            'page' => $page,
+            'pages' => $pages,
+            'total' => $total,
+            'pagerBase' => site_url('data-forms/review') . '?' . ($search !== '' ? 'q=' . rawurlencode($search) . '&' : '') . 'page=',
         ]);
     }
 

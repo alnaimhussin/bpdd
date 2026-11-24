@@ -31,7 +31,7 @@ class DataFormModel extends Model
     // =====================================================================
 
     /** Every form, with the counts the list and the state badge need. */
-    public function withCounts(string $search = ''): array
+    public function withCounts(string $search = '', ?int $limit = null, int $offset = 0): array
     {
         $p = $this->db->DBPrefix;
 
@@ -50,13 +50,29 @@ class DataFormModel extends Model
                 ->groupEnd();
         }
 
-        $rows = $builder->orderBy('f.sort_order', 'ASC')->orderBy('f.title', 'ASC')->get()->getResultArray();
+        $builder->orderBy('f.sort_order', 'ASC')->orderBy('f.title', 'ASC');
+        if ($limit !== null) {
+            $builder->limit($limit, $offset);
+        }
+
+        $rows = $builder->get()->getResultArray();
 
         foreach ($rows as &$row) {
             $row['state'] = $this->state($row);
         }
 
         return $rows;
+    }
+
+    /** How many forms match the register search. */
+    public function countForms(string $search = ''): int
+    {
+        $builder = $this->db->table('data_forms f');
+        if (trim($search) !== '') {
+            $builder->groupStart()->like('f.title', trim($search))->orLike('f.code', trim($search))->groupEnd();
+        }
+
+        return $builder->countAllResults();
     }
 
     /** One form with its sector and office names. */

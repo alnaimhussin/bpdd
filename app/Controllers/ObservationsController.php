@@ -2,6 +2,8 @@
 
 namespace App\Controllers;
 
+use App\Libraries\ObservationAccess;
+
 class ObservationsController extends BaseController
 {
     public function index()
@@ -219,7 +221,23 @@ class ObservationsController extends BaseController
             unset($revision['snapshot_json']);
         }
         unset($revision);
-        return view('observations/show', ['title' => $row['indicator_name'], 'user' => $this->currentUser(), 'row' => $row, 'events' => $events, 'revisions' => $revisions]);
+
+        $documents = db_connect()->table('source_documents')
+            ->where('observation_id', $id)
+            ->orderBy('id', 'DESC')
+            ->get()->getResultArray();
+
+        $user = $this->currentUser();
+        $canAttach = $this->mayView($row) && in_array($user['role'] ?? '', [
+            'system_administrator', 'ppdo_administrator', 'ppdo_reviewer', 'ppdo_approver',
+            'office_submitter', 'office_data_steward',
+        ], true);
+
+        return view('observations/show', [
+            'title' => $row['indicator_name'], 'user' => $user, 'row' => $row,
+            'events' => $events, 'revisions' => $revisions,
+            'documents' => $documents, 'canAttach' => $canAttach,
+        ]);
     }
 
     public function submit(int $id)
@@ -288,38 +306,14 @@ class ObservationsController extends BaseController
 
     private function mayView(array $row): bool
     {
-        $user = $this->currentUser();
-        $role = $user['role'] ?? '';
-        $classification = $row['classification'] ?? 'internal';
-        if (in_array($role, ['executive_read_only', 'public_viewer'], true) && $row['workflow_status'] !== 'published') {
-            return false;
-        }
-        if ($role === 'public_viewer' && $classification !== 'public') {
-            return false;
-        }
-        if ($classification === 'restricted') {
-            return in_array($role, ['system_administrator', 'data_protection_officer'], true);
-        }
-        if ($classification === 'confidential' && ! in_array($role, ['system_administrator', 'data_protection_officer', 'ppdo_administrator', 'ppdo_reviewer', 'ppdo_approver'], true)) {
-            return (int) $row['office_id'] === (int) ($user['office_id'] ?? 0);
-        }
-        return in_array($role, ['system_administrator', 'data_protection_officer', 'ppdo_administrator', 'ppdo_reviewer', 'ppdo_approver', 'executive_read_only', 'public_viewer'], true)
-            || (int) $row['office_id'] === (int) ($user['office_id'] ?? 0);
+        return ObservationAccess::canView($row, $this->currentUser());
     }
 
     private function mayEdit(array $row): bool
     {
         // An editable record must first be visible to the account. Restricted
         // records stay closed to office users even inside their own office.
-        if (! $this->mayView($row)) {
-            return false;
-        }
-        $user = $this->currentUser();
-        if (($user['role'] ?? '') === 'system_administrator') {
-            return true;
-        }
-        return in_array($user['role'] ?? '', ['ppdo_administrator', 'office_submitter', 'office_data_steward'], true)
-            && (int) $row['office_id'] === (int) ($user['office_id'] ?? 0);
+        return ObservationAccess::canEdit($row, $this->currentUser());
     }
 
     private function snapshot(int $id, int $userId, string $reason): void

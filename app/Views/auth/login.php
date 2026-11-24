@@ -262,6 +262,7 @@ $assetUrl = static function (string $relative): string {
 
     <div class="panel-footer">
       Provincial Government of Basilan &middot; BPDD<br>
+      <a href="<?= site_url('published-tables') ?>">Browse published data tables</a><br>
       <span style="font-size:0.72rem;">Contact your BPDD administrator if you cannot sign in.</span>
     </div>
   </div>
