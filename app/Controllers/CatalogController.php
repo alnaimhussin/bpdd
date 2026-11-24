@@ -39,7 +39,7 @@ class CatalogController extends BaseController
         $db->table('offices')->insert(['name' => $name, 'acronym' => trim((string) $this->request->getPost('acronym')) ?: null, 'office_type' => $this->request->getPost('office_type'), 'contact_email' => trim((string) $this->request->getPost('contact_email')) ?: null, 'is_active' => 1, 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')]);
         $id = (int) $db->insertID();
         $this->audit('create', 'office', $id);
-        return redirect()->to(site_url('admin/catalog'))->with('message', 'Office added.');
+        return redirect()->to(site_url('admin/catalog#offices'))->with('message', 'Office added.');
     }
 
     public function createSubSector()
@@ -62,7 +62,7 @@ class CatalogController extends BaseController
         $db->table('sub_sectors')->insert(['sector_id' => $sectorId, 'name' => $name, 'code' => $code, 'is_active' => 1, 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')]);
         $id = (int) $db->insertID();
         $this->audit('create', 'sub_sector', $id, ['code' => $code]);
-        return redirect()->to(site_url('admin/catalog'))->with('message', 'Sub-sector added with the generated code ' . $code . '.');
+        return redirect()->to(site_url('admin/catalog#sectors'))->with('message', 'Sub-sector added with the generated code ' . $code . '.');
     }
 
     public function createIndicator()
@@ -112,7 +112,7 @@ class CatalogController extends BaseController
         ]);
         $this->audit('create', 'indicator', $id, ['code' => $code]);
         $db->transComplete();
-        return redirect()->to(site_url('admin/catalog'))->with('message', 'Indicator added and assigned to the selected office.');
+        return redirect()->to(site_url('admin/catalog#indicators'))->with('message', 'Indicator added and assigned to the selected office.');
     }
 
     public function assignIndicator()
@@ -154,7 +154,7 @@ class CatalogController extends BaseController
             $action = 'create_assignment';
         }
         $this->audit($action, 'indicator_office_assignment', $id, ['indicator_id' => $indicatorId, 'office_id' => $officeId]);
-        return redirect()->to(site_url('admin/catalog'))->with('message', 'Indicator office assignment saved.');
+        return redirect()->to(site_url('admin/catalog#indicators'))->with('message', 'Indicator office assignment saved.');
     }
 
     public function createPeriod()
@@ -175,7 +175,7 @@ class CatalogController extends BaseController
         $db->table('reporting_periods')->insert(['label' => trim((string) $this->request->getPost('label')), 'period_type' => $this->request->getPost('period_type'), 'starts_on' => $start, 'ends_on' => $end, 'due_on' => $this->request->getPost('due_on') ?: null, 'is_open' => 1, 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')]);
         $id = (int) $db->insertID();
         $this->audit('create', 'reporting_period', $id);
-        return redirect()->to(site_url('admin/catalog'))->with('message', 'Reporting period added.');
+        return redirect()->to(site_url('admin/catalog#periods'))->with('message', 'Reporting period added.');
     }
 
     public function createGeography()
@@ -195,7 +195,7 @@ class CatalogController extends BaseController
         $db->table('geographic_units')->insert(['parent_id' => $parent, 'psgc_code' => $code, 'name' => trim((string) $this->request->getPost('name')), 'level' => $this->request->getPost('level'), 'is_active' => 1, 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')]);
         $id = (int) $db->insertID();
         $this->audit('create', 'geographic_unit', $id);
-        return redirect()->to(site_url('admin/catalog'))->with('message', 'Geographic unit added.');
+        return redirect()->to(site_url('admin/catalog#geography'))->with('message', 'Geographic unit added.');
     }
 
     public function createUser()
@@ -222,7 +222,7 @@ class CatalogController extends BaseController
         }
         $id = $users->insert(['office_id' => $officeId, 'full_name' => trim((string) $this->request->getPost('full_name')), 'email' => $email, 'password_hash' => password_hash((string) $this->request->getPost('password'), PASSWORD_DEFAULT), 'role' => $this->request->getPost('role'), 'is_active' => 1, 'must_change_password' => 1]);
         $this->audit('create', 'user', (int) $id, ['email' => $email, 'role' => $this->request->getPost('role')]);
-        return redirect()->to(site_url('admin/catalog'))->with('message', 'Account created. The user must set a new password at first sign-in.');
+        return redirect()->to(site_url('admin/catalog#users'))->with('message', 'Account created. The user must set a new password at first sign-in.');
     }
 
     public function updateUser(int $id)
@@ -264,7 +264,7 @@ class CatalogController extends BaseController
             'role' => $role, 'office_id' => $officeId === null ? null : (int) $officeId, 'updated_at' => date('Y-m-d H:i:s'),
         ]);
         $this->audit('update', 'user', $id, ['email' => $account['email'], 'role' => $role, 'office_id' => $officeId]);
-        return redirect()->to(site_url('admin/catalog'))->with('message', 'Account role and office updated.');
+        return redirect()->to(site_url('admin/catalog#users'))->with('message', 'Account role and office updated.');
     }
 
     public function toggleUser(int $id)
