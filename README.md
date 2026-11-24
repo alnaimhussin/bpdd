@@ -201,6 +201,21 @@ rows. Each payload records its key id; rotating the key currently means sealing
 with the new key and re-encrypting decrypted rows — plan that as a maintenance
 window. Source-document files live outside the database and are not covered by
 this field encryption.
+## PDPFP table templates
+
+The table structures of a PDPFP can be registered as draft forms without data:
+
+```bash
+pdftotext -layout pdpfp.pdf pdpfp.txt
+php spark bpdd:pdpfp-tables pdpfp.txt            # list what was found
+php spark bpdd:pdpfp-tables pdpfp.txt --apply    # register as draft templates
+```
+
+Each `Table N` caption becomes a `PDPFP-T-NN` form in the **Table register**
+(status `draft`, no submission). Columns are detected from the extracted header
+line and are TEXT by default, so an administrator should review the questions
+before activating a template. The command skips codes that already exist, and
+Table 1 is already registered with Basilan data as `PDPFP-DF-01`.
 ## Sample data for demos and checks
 
 ```bash
