@@ -34,7 +34,8 @@
                 <span><small>Provincial Government of Basilan</small><strong>BPDD &middot; Published data</strong></span>
             </a>
             <nav>
-                <a href="<?= site_url('published-tables') ?>">Tables</a>`n                <a href="<?= site_url('published-observations') ?>">Observations</a>
+                <a href="<?= site_url('published-tables') ?>">Tables</a>
+                <a href="<?= site_url('published-observations') ?>">Observations</a>
                 <a href="<?= site_url('login') ?>">Staff sign in</a>
             </nav>
         </div>

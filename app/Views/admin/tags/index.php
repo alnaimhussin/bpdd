@@ -23,7 +23,8 @@
     .tag-check input[type=checkbox]{width:16px;height:16px;min-height:0;padding:0;margin:0;flex:none}
 </style>
 
-<?php $activeTab = $selectedId > 0 ? 'tagging' : 'tags'; ?>`n<div class="tag-tabs" role="tablist">
+<?php $activeTab = $selectedId > 0 ? 'tagging' : 'tags'; ?>
+<div class="tag-tabs" role="tablist">
     <button type="button" class="tag-tab <?= $activeTab === 'tags' ? 'active' : '' ?>" data-tab="tags" role="tab">Tags</button>
     <button type="button" class="tag-tab <?= $activeTab === 'tagging' ? 'active' : '' ?>" data-tab="tagging" role="tab">Indicator tagging</button>
 </div>
