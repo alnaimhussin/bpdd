@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Libraries\RestrictedVault;
 use App\Libraries\Spreadsheet;
 
 class DataController extends BaseController
@@ -123,10 +124,10 @@ class DataController extends BaseController
         }
         $db->transStart();
         foreach ($rows as $record) {
-            $db->table('indicator_observations')->insert($record['observation']);
+            $db->table('indicator_observations')->insert((new RestrictedVault())->sealObservation($record['observation']));
             $id = (int) $db->insertID();
             $snapshot = $db->table('indicator_observations')->where('id', $id)->get()->getRowArray();
-            $db->table('observation_revisions')->insert(['observation_id' => $id, 'revision_no' => 1, 'snapshot_json' => json_encode($snapshot, JSON_UNESCAPED_UNICODE), 'changed_by' => $user['id'], 'change_reason' => 'Initial CSV import', 'created_at' => date('Y-m-d H:i:s')]);
+            $db->table('observation_revisions')->insert(['observation_id' => $id, 'revision_no' => 1, 'snapshot_json' => (new RestrictedVault())->sealSnapshot($snapshot, (string) ($snapshot['classification'] ?? 'internal')), 'changed_by' => $user['id'], 'change_reason' => 'Initial CSV import', 'created_at' => date('Y-m-d H:i:s')]);
             $db->table('workflow_events')->insert(['observation_id' => $id, 'actor_id' => $user['id'], 'action' => 'imported', 'from_status' => null, 'to_status' => 'draft', 'comment' => 'Imported from CSV template', 'created_at' => date('Y-m-d H:i:s')]);
         }
         $this->audit('csv_import', 'indicator_observation', null, ['office_id' => $officeId, 'rows' => count($rows)]);

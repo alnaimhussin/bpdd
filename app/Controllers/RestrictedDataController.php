@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\ExportApprovals;
+use App\Libraries\RestrictedVault;
 
 /**
  * The restricted-data register. Only the system administrator and the data
@@ -35,6 +36,10 @@ class RestrictedDataController extends BaseController
             ->orderBy('s.id', 'DESC')
             ->limit(200)
             ->get()->getResultArray();
+
+        $vault = new RestrictedVault();
+        foreach ($observations as &$restrictedRow) { $restrictedRow = $vault->revealRow($restrictedRow); }
+        unset($restrictedRow);
 
         $this->audit('view_restricted_store', 'restricted_data', null, [
             'observations' => count($observations),
@@ -69,6 +74,9 @@ class RestrictedDataController extends BaseController
             ->get()->getResultArray();
 
         $headers = ['indicator_code', 'indicator_name', 'period_label', 'geography', 'office_name', 'value_state', 'numeric_value', 'observed_on', 'source_name', 'source_url', 'quality_note', 'workflow_status'];
+        $vault = new RestrictedVault();
+        foreach ($rows as &$restrictedRow) { $restrictedRow = $vault->revealRow($restrictedRow); }
+        unset($restrictedRow);
         $stream = fopen('php://temp', 'r+');
         fputcsv($stream, $headers);
         foreach ($rows as $row) {

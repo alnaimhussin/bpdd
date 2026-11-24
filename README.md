@@ -8,7 +8,7 @@ BPDD is a planning data repository for validated, source-attributed provincial d
 
 The initial increment provides a CodeIgniter 4.7.4 application shell, environment-driven MySQL/MariaDB connection, core catalogs and observation schema, six sector and cross-cutting tag records, a PPDO office and province-level geography placeholder without an invented PSGC code, first administrator bootstrap command, catalog/user administration with editable roles and office assignments, cross-cutting tag administration with indicator assignment, dashboard reminders for closing periods, unsent required tables and ageing reviews, printable PDF reports for published tables and observations, a restricted-data register limited to the administrator and data protection officer with audited exports, geography import (CSV or GeoJSON) and a boundary map, database and upload backups with a guarded CLI restore, export approvals for confidential and restricted downloads, an audit-log viewer, an email notification outbox, a project register with source documents, anonymous pages for published observations, tag filters on the observation list, office-scoped observation entry, revision snapshots, review/return/validation/publication actions, role and data-classification checks, sign-in throttling, audit events, framework error pages, CSV and Excel template/import/export with row-level validation and error reports, and a data-table module of administrator-defined questions with submission, review and publication.
 
-The work is ready for deployment preparation. Remaining before go-live: production configuration, scheduled off-server backups and CI activation (see the deployment checklist below). Optional field-level encryption of restricted values remains the only deferred data feature; it needs a key-management and rotation decision before implementation.
+The work is ready for deployment preparation. Remaining before go-live: production configuration, scheduled off-server backups and CI activation (see the deployment checklist below). Restricted-field encryption is available as an opt-in; key custody and rotation remain operational decisions.
 
 ## Data tables
 
@@ -159,6 +159,33 @@ php spark bpdd:geography path/to/psgc.csv
 Use the official PSA PSGC file (`psgc_code,name,level,parent_psgc`); no codes are
 invented by BPDD. The province and its 13 cities/municipalities are enough for
 provincial reporting; barangays can be added with the same file.
+### Restricted-field encryption (opt-in)
+
+Set in `.env`:
+
+```
+restricted.encrypt = true
+restricted.key = <base64 of 32 random bytes>
+restricted.keyId = k1
+```
+
+Generate the key with `php -r "echo base64_encode(random_bytes(32));"`. Store it
+**outside the repository and off the server**: without it the sealed values are
+unreadable. Encrypting existing rows is a separate, deliberate step:
+
+```bash
+php spark bpdd:encrypt-restricted          # report what would be sealed
+php spark bpdd:encrypt-restricted --apply  # takes a backup, then seals values and revision snapshots
+```
+
+When enabled, restricted observations keep `numeric_value`, `source_name`,
+`source_url` and `quality_note` in an AES-256-GCM payload; the plaintext columns
+are cleared, and revision snapshots are sealed too. The administrator and data
+protection officer see the decrypted values; everyone else never receives the
+rows. Each payload records its key id; rotating the key currently means sealing
+with the new key and re-encrypting decrypted rows — plan that as a maintenance
+window. Source-document files live outside the database and are not covered by
+this field encryption.
 ## Deployment checklist
 
 1. **Configuration** — copy `env` to `.env`, set `CI_ENVIRONMENT = production`,

@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\DataFormAccess;
+use App\Libraries\RestrictedVault;
 
 use App\Models\DataFormModel;
 use App\Models\FormSubmissionModel;
@@ -233,7 +234,7 @@ class DataFormReviewController extends BaseController
                     continue;
                 }
 
-                $db->table('indicator_observations')->insert([
+                $linked = [
                     'indicator_id' => $indicatorId,
                     'period_id' => $periodId,
                     'geographic_unit_id' => $geographyId,
@@ -252,7 +253,8 @@ class DataFormReviewController extends BaseController
                     'submitted_by' => null,
                     'created_at' => date('Y-m-d H:i:s'),
                     'updated_at' => date('Y-m-d H:i:s'),
-                ]);
+                ];
+                $db->table('indicator_observations')->insert((new RestrictedVault())->sealObservation($linked));
                 $created++;
             }
         }

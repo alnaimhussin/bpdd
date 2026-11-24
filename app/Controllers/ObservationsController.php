@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Libraries\ObservationAccess;
 use App\Libraries\PdfReport;
+use App\Libraries\RestrictedVault;
 
 class ObservationsController extends BaseController
 {
@@ -11,7 +12,7 @@ class ObservationsController extends BaseController
     {
         $db = db_connect();
         $builder = $db->table('indicator_observations o')
-            ->select('o.*, i.code AS indicator_code, i.name AS indicator_name, p.label AS period_label, g.name AS geography, f.name AS sector_name, office.name AS office_name', false)
+            ->select('o.*, i.code AS indicator_code, i.name AS indicator_name, i.unit, p.label AS period_label, g.name AS geography, f.name AS sector_name, office.name AS office_name', false)
             ->select('(SELECT GROUP_CONCAT(t.name ORDER BY t.name SEPARATOR ", ") FROM ' . $db->DBPrefix . 'indicator_tags it JOIN ' . $db->DBPrefix . 'cross_cutting_tags t ON t.id = it.tag_id WHERE it.indicator_id = o.indicator_id) AS tag_names', false)
             ->join('indicators i', 'i.id = o.indicator_id')->join('sectors f', 'f.id = i.sector_id')
             ->join('reporting_periods p', 'p.id = o.period_id')->join('geographic_units g', 'g.id = o.geographic_unit_id')->join('offices office', 'office.id = o.office_id');
@@ -71,6 +72,9 @@ class ObservationsController extends BaseController
         $page = min(max(1, (int) ($this->request->getGet('page') ?? 1)), $pages);
 
         $rows = $builder->orderBy('updated_at', 'DESC', false)->limit($perPage, ($page - 1) * $perPage)->get()->getResultArray();
+        $vault = new RestrictedVault();
+        foreach ($rows as &$listed) { $listed = $vault->revealRow($listed); }
+        unset($listed);
 
         if (in_array($user['role'], ['system_administrator', 'data_protection_officer'], true) && array_filter($rows, static fn ($row) => $row['classification'] === 'restricted')) {
             $this->audit('list_restricted', 'indicator_observation', null, ['visible_rows' => count($rows)]);
@@ -185,7 +189,7 @@ class ObservationsController extends BaseController
             return redirect()->back()->withInput()->with('error', 'An observation already exists for this indicator, period, geography, and office. Edit the existing record instead.');
         }
         $db->transStart();
-        $db->table('indicator_observations')->insert([
+        $record = [
             'indicator_id' => $indicatorId, 'period_id' => (int) $this->request->getPost('period_id'),
             'geographic_unit_id' => (int) $this->request->getPost('geographic_unit_id'), 'office_id' => $officeId,
             'observed_on' => $observedOn, 'received_at' => date('Y-m-d H:i:s'),
@@ -195,7 +199,8 @@ class ObservationsController extends BaseController
             'source_url' => $sourceUrl ?: null,
             'quality_note' => trim((string) $this->request->getPost('quality_note')) ?: null,
             'workflow_status' => 'draft', 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s'),
-        ]);
+        ];
+        $db->table('indicator_observations')->insert((new RestrictedVault())->sealObservation($record));
         $id = (int) $db->insertID();
         $this->snapshot($id, $user['id'], 'Initial entry');
         $this->event($id, $user['id'], 'created', null, 'draft', 'Observation created');
@@ -241,19 +246,20 @@ class ObservationsController extends BaseController
             return redirect()->back()->withInput()->with('error', 'The observation date must fall within the selected reporting period.');
         }
         $db->transStart();
-        $db->table('indicator_observations')->where('id', $id)->update([
+        $update = [
             'observed_on' => $observedOn, 'numeric_value' => $rawValue === '' ? null : $rawValue, 'value_state' => $state,
             'classification' => $state === 'restricted' ? 'restricted' : $row['classification'],
             'source_name' => trim((string) $this->request->getPost('source_name')),
             'source_url' => $sourceUrl ?: null,
             'quality_note' => trim((string) $this->request->getPost('quality_note')) ?: null,
             'updated_at' => date('Y-m-d H:i:s'),
-        ]);
+        ];
+        $db->table('indicator_observations')->where('id', $id)->update((new RestrictedVault())->sealObservation($update));
         $revision = $db->table('observation_revisions')->selectMax('revision_no', 'max_revision')->where('observation_id', $id)->get()->getRowArray();
         $record = $db->table('indicator_observations')->where('id', $id)->get()->getRowArray();
         $db->table('observation_revisions')->insert([
             'observation_id' => $id, 'revision_no' => (int) ($revision['max_revision'] ?? 1) + 1,
-            'snapshot_json' => json_encode($record, JSON_UNESCAPED_UNICODE), 'changed_by' => $user['id'],
+            'snapshot_json' => (new RestrictedVault())->sealSnapshot($record, (string) $record['classification']), 'changed_by' => $user['id'],
             'change_reason' => trim((string) $this->request->getPost('change_reason')) ?: 'Correction to observation',
             'created_at' => date('Y-m-d H:i:s'),
         ]);
@@ -275,10 +281,11 @@ class ObservationsController extends BaseController
         if ($row['classification'] === 'restricted') {
             $this->audit('view_restricted', 'indicator_observation', $id);
         }
+        $row = (new RestrictedVault())->revealRow($row);
         $events = $db->table('workflow_events')->where('observation_id', $id)->orderBy('created_at')->get()->getResultArray();
         $revisions = $db->table('observation_revisions r')->select('r.revision_no, r.snapshot_json, r.change_reason, r.created_at, u.full_name AS changed_by_name')->join('users u', 'u.id = r.changed_by', 'left')->where('r.observation_id', $id)->orderBy('r.revision_no', 'DESC')->get()->getResultArray();
         foreach ($revisions as &$revision) {
-            $revision['snapshot'] = json_decode($revision['snapshot_json'], true) ?: [];
+            $revision['snapshot'] = (new RestrictedVault())->revealSnapshotJson((string) $revision['snapshot_json']);
             unset($revision['snapshot_json']);
         }
         unset($revision);
@@ -314,6 +321,7 @@ class ObservationsController extends BaseController
         if ($row['classification'] === 'restricted') {
             $this->audit('view_restricted', 'indicator_observation', $id);
         }
+        $row = (new RestrictedVault())->revealRow($row);
 
         return $this->response
             ->setHeader('Content-Type', 'application/pdf')
@@ -401,7 +409,7 @@ class ObservationsController extends BaseController
     {
         $db = db_connect();
         $record = $db->table('indicator_observations')->where('id', $id)->get()->getRowArray();
-        $db->table('observation_revisions')->insert(['observation_id' => $id, 'revision_no' => 1, 'snapshot_json' => json_encode($record), 'changed_by' => $userId, 'change_reason' => $reason, 'created_at' => date('Y-m-d H:i:s')]);
+        $db->table('observation_revisions')->insert(['observation_id' => $id, 'revision_no' => 1, 'snapshot_json' => (new RestrictedVault())->sealSnapshot($record, (string) ($record['classification'] ?? 'internal')), 'changed_by' => $userId, 'change_reason' => $reason, 'created_at' => date('Y-m-d H:i:s')]);
     }
 
     private function event(int $id, int $userId, string $action, ?string $from, string $to, ?string $comment): void
