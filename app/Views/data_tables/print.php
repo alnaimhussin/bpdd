@@ -15,9 +15,8 @@
         .doc-head .republic { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
         .doc-head h1 { font-size: 15px; margin: 3px 0 1px; }
         .doc-head h2 { font-size: 13px; margin: 2px 0; }
-        .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 20px; margin: 10px 0 12px; font-size: 10px; }
-        .meta div { border-bottom: 1px dotted #d4dde5; padding: 3px 0; }
-        .meta strong { color: var(--muted); font-weight: 600; }
+        .source-line { margin: 10px 0 12px; padding: 6px 0; border-bottom: 1px dotted #d4dde5; font-size: 10px; }
+        .source-line strong { color: var(--muted); font-weight: 600; }
         table { width: 100%; border-collapse: collapse; table-layout: auto; }
         th, td { border: 1px solid var(--line); padding: 5px 6px; vertical-align: top; text-align: left; }
         thead th { background: #eef2f5; font-size: 10px; text-transform: uppercase; letter-spacing: .03em; }
@@ -46,16 +45,12 @@
     <div class="republic">Republic of the Philippines · Provincial Government of Basilan</div>
     <h1>Basilan Provincial Development Data Bank</h1>
     <h2><?= esc($submission['form_title']) ?></h2>
-    <div><?= esc($submission['form_code']) ?> · <?= esc(ucfirst($submission['classification'])) ?></div>
+    <div><?= esc($submission['form_code']) ?></div>
 </div>
 
-<div class="meta">
-    <div><strong>Reporting period:</strong> <?= esc($submission['period_label'] ?? '—') ?></div>
-    <div><strong>Supplying office:</strong> <?= esc($submission['office_name'] ?? '—') ?></div>
-    <div><strong>Version:</strong> <?= (int) $submission['version_no'] ?></div>
-    <div><strong>Published:</strong> <?= esc($submission['published_at'] ?? '—') ?></div>
-    <div><strong>Source:</strong> <?= esc($submission['source_name'] ?? '—') ?></div>
-    <div><strong>Rows:</strong> <?= number_format((int) $rowCount) ?></div>
+<div class="source-line">
+    <strong>Source:</strong> <?= esc($submission['source_name'] ?? '—') ?>
+    <?php if (! empty($submission['source_url'])): ?> · <?= esc($submission['source_url']) ?><?php endif ?>
 </div>
 
 <table>
@@ -80,18 +75,7 @@
     </tbody>
 </table>
 
-<?php if ($rowCount > count($rows)): ?>
-    <p class="note">Showing the first <?= number_format(count($rows)) ?> of <?= number_format($rowCount) ?> rows.</p>
-<?php endif ?>
-<?php if (! empty($submission['notes'])): ?>
-    <p class="note"><strong>Notes:</strong> <?= esc($submission['notes']) ?></p>
-<?php endif ?>
 
-<div class="signatures">
-    <div>Prepared by<span><?= esc($submission['office_name'] ?? '') ?></span></div>
-    <div>Reviewed by<span>Provincial Planning and Development Office</span></div>
-    <div>Approved by<span>Provincial Governor / Authorized Representative</span></div>
-</div>
 
 <?php if (! empty($_GET['auto'])): ?>
 <script>window.addEventListener('load', function () { window.print(); });</script>
