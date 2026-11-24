@@ -8,7 +8,7 @@ BPDD is a planning data repository for validated, source-attributed provincial d
 
 The initial increment provides a CodeIgniter 4.7.4 application shell, environment-driven MySQL/MariaDB connection, core catalogs and observation schema, six sector and cross-cutting tag records, a PPDO office and province-level geography placeholder without an invented PSGC code, first administrator bootstrap command, catalog/user administration with editable roles and office assignments, cross-cutting tag administration with indicator assignment, dashboard reminders for closing periods, unsent required tables and ageing reviews, printable PDF reports for published tables and observations, a restricted-data register limited to the administrator and data protection officer with audited exports, geography import (CSV or GeoJSON) and a boundary map, database and upload backups with a guarded CLI restore, office-scoped observation entry, revision snapshots, review/return/validation/publication actions, role and data-classification checks, sign-in throttling, audit events, framework error pages, CSV and Excel template/import/export with row-level validation and error reports, and a data-table module of administrator-defined questions with submission, review and publication.
 
-The work is a foundation for user acceptance review, not a complete production deployment. Custom spreadsheet mapping, export approvals, privacy-reviewed restricted-data storage remains to be implemented.
+The work is a foundation for user acceptance review, not a complete production deployment. Export approvals, privacy-reviewed restricted-data storage remains to be implemented.
 
 ## Data tables
 
@@ -16,7 +16,7 @@ Beyond single-value indicators, BPDD can hold matrix-shaped data: a table whose 
 
 1. **Administration → Table register → Add a table** — title, sector, supplying office, classification.
 2. **Questions** — add columns one by one, or paste the headings from a document or spreadsheet and let the types be guessed. Each question has a heading, key, type, unit, required/total flags, optional bounds, list options, and help text.
-3. **Office: Data tables → open the table** — choose the reporting period, download the template (CSV or Excel), upload the filled sheet, then **Check the sheet** before anything is saved. The check matches headings forgivingly, refuses unknown or missing required columns, validates every value against its type, and writes nothing unless the whole file passes. Rows can also be typed one at a time on the same screen.
+3. **Office: Data tables → open the table** — choose the reporting period, download the template (CSV or Excel), upload the filled sheet, then **Check the sheet** before anything is saved. If the sheet's headings do not match the questions, a mapping screen lets each column be assigned to a question (required questions must be mapped) before the check runs. The check matches headings forgivingly, refuses unknown or missing required columns, validates every value against its type, and writes nothing unless the whole file passes. Rows can also be typed one at a time on the same screen.
 4. Saved data can be exported as CSV or Excel, cleared, and is recorded with an upload history; supporting documents (PDF, Word, Excel, CSV, images) can be attached to the submission as evidence. The table must cite its source (name, optional link and notes) before it can be sent; sending it to PPDO locks the rows.
 5. **Data reviews** — a reviewer validates or returns the table with a note; an approver publishes it. A submitter cannot validate its own table, and a validator cannot publish its own validation unless it is the system administrator. Each submission keeps a JSON snapshot of the rows it was reviewed on.
 6. **Published tables** — under *Data services → Published tables*, published tables are readable by the permitted audience (public viewers see public; executives see public and internal; PPDO sees published tables at every classification). Tables published as `public` are also readable anonymously at `/published-tables`, with a CSV download and search.
@@ -67,8 +67,9 @@ vendor/bin/phpunit
 ```
 
 The suite has two parts. The unit and route tests run anywhere and need no
-database. The integration tests in `tests/Integration` exercise the data-table
-import/check/commit pipeline and shape versioning against a real MySQL schema:
+database. The integration and feature tests exercise the data-table pipeline,
+shape versioning, tag administration, geography import, restricted access and
+backups against a real MySQL schema:
 
 ```sql
 CREATE DATABASE bpdd_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -76,9 +77,9 @@ GRANT ALL PRIVILEGES ON bpdd_test.* TO 'bpdd_app'@'localhost';
 ```
 
 `tests/bootstrap.php` points the test connection at `bpdd_test`. When that
-database is not reachable the integration tests are skipped and the rest of
-the suite still runs. The GitHub Actions workflow in
-`.github/workflows/ci.yml` runs the PHP linter over `app/` and the test suite.
+database is not reachable the database-backed tests are skipped and the rest
+of the suite still runs. The GitHub Actions workflow starts a MySQL 8 service,
+creates `bpdd_test`, and runs the whole suite against it.
 
 ## Initial roles
 

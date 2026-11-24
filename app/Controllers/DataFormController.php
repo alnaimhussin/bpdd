@@ -107,6 +107,119 @@ class DataFormController extends BaseController
         ]);
     }
 
+    /** Show the column-mapping screen for an upload whose headings did not match. */
+    public function mapForm(int $id)
+    {
+        $context = $this->context($id);
+        if (is_string($context)) {
+            return redirect()->to(site_url('data-forms'))->with('error', $context);
+        }
+        [$form, $officeId] = $context;
+
+        $periodId = (int) ($this->request->getGet('period_id') ?? 0);
+        if ($periodId < 1 || ! $this->periodIsOpen($periodId)) {
+            return redirect()->to(site_url('data-forms/' . $id))->with('error', 'Choose an open reporting period.');
+        }
+
+        $raw = $this->getRawStash($id, $periodId, $officeId);
+        if ($raw === null) {
+            return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))
+                ->with('error', 'Upload the sheet again so its columns can be mapped.');
+        }
+
+        $version = (int) $form['current_version'];
+        $headings = array_keys($raw['rows'][0] ?? []);
+        $match = $this->uploader->matchColumns($id, $headings, $version);
+
+        return view('data_forms/map', [
+            'title' => 'Map columns — ' . $form['title'],
+            'user' => $this->currentUser(),
+            'form' => $form,
+            'periodId' => $periodId,
+            'columns' => $this->forms->columns($id, $version),
+            'headings' => $headings,
+            'matched' => $match['matched'],
+            'sample' => array_slice($raw['rows'], 0, 3),
+            'fileName' => $raw['file_name'] ?? 'upload',
+        ]);
+    }
+
+    /** Apply the chosen mapping and check the sheet. */
+    public function mapSave(int $id)
+    {
+        $context = $this->context($id);
+        if (is_string($context)) {
+            return redirect()->to(site_url('data-forms'))->with('error', $context);
+        }
+        [$form, $officeId] = $context;
+
+        $periodId = (int) $this->request->getPost('period_id');
+        if ($periodId < 1 || ! $this->periodIsOpen($periodId)) {
+            return redirect()->back()->with('error', 'Choose an open reporting period.');
+        }
+
+        $current = $this->submissions->findFor($id, $periodId, $officeId);
+        if ($current && FormSubmissionModel::isLocked((string) $current['workflow_status'])) {
+            return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))
+                ->with('error', 'This submission has been sent for review, so its rows cannot be changed unless it is returned for correction.');
+        }
+
+        $raw = $this->getRawStash($id, $periodId, $officeId);
+        if ($raw === null) {
+            return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))
+                ->with('error', 'Upload the sheet again so its columns can be mapped.');
+        }
+
+        $version = (int) $form['current_version'];
+        $columns = $this->forms->columns($id, $version);
+        $allowed = array_column($columns, 'column_key');
+
+        $mapping = [];
+        foreach ((array) $this->request->getPost('map') as $heading => $key) {
+            $key = (string) $key;
+            if ($key !== '' && in_array($key, $allowed, true)) {
+                $mapping[$heading] = $key;
+            }
+        }
+
+        $mapped = array_values(array_unique(array_values($mapping)));
+        $missing = [];
+        foreach ($columns as $column) {
+            if ((int) $column['is_required'] === 1 && ! in_array((string) $column['column_key'], $mapped, true)) {
+                $missing[] = (string) $column['heading'];
+            }
+        }
+        if ($missing !== []) {
+            return redirect()->to(site_url('data-forms/' . $id . '/map?period_id=' . $periodId))
+                ->with('error', 'Map a sheet column to each required question: ' . implode(', ', $missing) . '.');
+        }
+
+        $checked = $this->uploader->check($id, $version, $this->uploader->remapRows($raw['rows'], $mapping));
+        $this->putStash($id, $periodId, $officeId, $checked, (string) ($raw['file_name'] ?? 'upload'));
+        $this->removeRawStash($id, $periodId, $officeId);
+
+        $existing = 0;
+        $submission = $this->submissions->findFor($id, $periodId, $officeId);
+        if ($submission) {
+            $existing = $this->submissions->countRows((int) $submission['id']);
+        }
+
+        session()->setFlashdata('form_preview', [
+            'file_name' => (string) ($raw['file_name'] ?? 'upload'),
+            'period_id' => $periodId,
+            'version' => $version,
+            'ready' => count($checked['rows']),
+            'problems' => array_slice($checked['problems'], 0, 200),
+            'problem_count' => count($checked['problems']),
+            'matched' => $checked['matched'],
+            'unmatched' => $checked['unmatched'],
+            'missing' => $checked['missing'],
+            'sample' => array_slice($checked['rows'], 0, 5),
+            'existing' => $existing,
+        ]);
+
+        return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId));
+    }
     /** The blank template generated from the form's questions. */
     public function template(int $id)
     {
@@ -178,6 +291,13 @@ class DataFormController extends BaseController
 
         $version = (int) $form['current_version'];
         $checked = $this->uploader->check($id, $version, $sheetRows);
+
+        if ($checked['unmatched'] !== [] || $checked['missing'] !== []) {
+            $this->putRawStash($id, $periodId, $officeId, $sheetRows, $file->getClientName());
+
+            return redirect()->to(site_url('data-forms/' . $id . '/map?period_id=' . $periodId))
+                ->with('message', 'Some headings did not match this table. Map the columns, then check the sheet again.');
+        }
 
         $this->putStash($id, $periodId, $officeId, $checked, $file->getClientName());
 
@@ -633,6 +753,37 @@ class DataFormController extends BaseController
         return $periods === [] ? 0 : (int) $periods[0]['id'];
     }
 
+    private function rawStashPath(int $formId, int $periodId, int $officeId): string
+    {
+        return $this->stashPath($formId, $periodId, $officeId) . '-raw';
+    }
+
+    private function putRawStash(int $formId, int $periodId, int $officeId, array $rows, string $fileName): void
+    {
+        file_put_contents($this->rawStashPath($formId, $periodId, $officeId), json_encode([
+            'rows' => $rows,
+            'file_name' => $fileName,
+        ], JSON_UNESCAPED_UNICODE));
+    }
+
+    private function getRawStash(int $formId, int $periodId, int $officeId): ?array
+    {
+        $path = $this->rawStashPath($formId, $periodId, $officeId);
+        if (! is_file($path)) {
+            return null;
+        }
+        $data = json_decode((string) file_get_contents($path), true);
+
+        return is_array($data) && isset($data['rows']) && is_array($data['rows']) ? $data : null;
+    }
+
+    private function removeRawStash(int $formId, int $periodId, int $officeId): void
+    {
+        $path = $this->rawStashPath($formId, $periodId, $officeId);
+        if (is_file($path)) {
+            @unlink($path);
+        }
+    }
     private function stashPath(int $formId, int $periodId, int $officeId): string
     {
         $dir = WRITEPATH . 'uploads' . DIRECTORY_SEPARATOR . 'imports';

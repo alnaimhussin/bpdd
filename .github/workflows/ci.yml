@@ -7,6 +7,21 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: bpdd_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -15,8 +30,20 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: intl, mbstring, mysqli
+          extensions: intl, mbstring, mysqli, zip, gd, dom, xml
           coverage: none
+
+      - name: Configure the test database
+        run: |
+          cat > .env <<'EOF'
+          CI_ENVIRONMENT = testing
+          database.default.hostname = 127.0.0.1
+          database.default.username = root
+          database.default.password = root
+          database.default.database = bpdd_test
+          database.default.DBDriver = MySQLi
+          database.default.DBPrefix = bpdd_
+          EOF
 
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --no-progress

@@ -151,7 +151,32 @@ final class FormUploader
         return $rows;
     }
 
-    /**
+        /**
+     * Re-key sheet rows by question column keys using an explicit mapping of
+     * sheet heading => column key. An empty key ignores that column.
+     *
+     * @param list<array<string, mixed>> $sheetRows
+     * @param array<string, string>      $mapping
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function remapRows(array $sheetRows, array $mapping): array
+    {
+        $rows = [];
+        foreach ($sheetRows as $row) {
+            $mappedRow = [];
+            foreach ($mapping as $heading => $key) {
+                if ((string) $key === '') {
+                    continue;
+                }
+                $mappedRow[$key] = $row[$heading] ?? '';
+            }
+            $rows[] = $mappedRow;
+        }
+
+        return $rows;
+    }
+/**
      * Match a sheet's headings to the form's questions, forgiving about case,
      * spaces, punctuation and order — but never guessing.
      *
