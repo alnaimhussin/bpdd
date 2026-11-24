@@ -17,8 +17,8 @@
 
 <section class="panel table-panel">
     <div class="table-scroll">
-        <table>
-            <thead><tr><th>Code</th><th>Table</th><th>Sector</th><th>Supplied by</th><th>Questions</th><th>Submissions</th><th>Rows</th><th>State</th><th></th></tr></thead>
+        <table class="register-table">
+            <thead><tr><th>Code</th><th>Table</th><th>Sector</th><th>Supplied by</th><th>Questions</th><th>Submissions</th><th>Rows</th><th>State</th><th>Actions</th></tr></thead>
             <tbody>
             <?php if (! $forms): ?>
                 <tr><td colspan="9" class="empty">No tables yet. Add one, then give it its questions.</td></tr>
@@ -40,12 +40,17 @@
                     <td><?= number_format((int) $f['submission_count']) ?></td>
                     <td><?= number_format((int) $f['row_count']) ?></td>
                     <td><span class="status <?= $stateClass ?>"><?= esc(\App\Models\DataFormModel::stateLabel($f['state'])) ?></span></td>
-                    <td><a class="table-link" href="<?= site_url('admin/data-forms/' . $f['id'] . '/questions') ?>">Questions →</a></td>
+                    <td><div class="table-actions"><a class="table-link" href="<?= site_url('admin/data-forms/' . $f['id'] . '/edit') ?>">Edit</a><a class="table-link" href="<?= site_url('admin/data-forms/' . $f['id'] . '/questions') ?>">Questions →</a></div></td>
                 </tr>
             <?php endforeach ?>
             </tbody>
         </table>
     </div>
     <?= $this->include('partials/pager') ?>
+    <style>
+        .table-actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+        .register-table td{vertical-align:middle}
+        .register-table th:last-child,.register-table td:last-child{width:150px}
+    </style>
 </section>
 <?= $this->endSection() ?>
