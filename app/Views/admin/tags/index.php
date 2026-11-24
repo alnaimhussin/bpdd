@@ -18,6 +18,9 @@
     .tag-layout{display:block}
     .tag-layout .panel{margin:0}
     .tag-layout .panel + .panel{margin-top:16px}
+    .tag-checklist{display:flex;flex-direction:column;gap:6px;margin:14px 0 4px;flex:1 1 100%}
+    .tag-check{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;flex:0 0 auto!important;font-weight:400;min-height:0;margin:0}
+    .tag-check input[type=checkbox]{width:16px;height:16px;min-height:0;padding:0;margin:0;flex:none}
 </style>
 
 <?php $activeTab = $selectedId > 0 ? 'tagging' : 'tags'; ?>`n<div class="tag-tabs" role="tablist">
@@ -101,9 +104,9 @@
                 <form method="post" action="<?= site_url('admin/tags/assign') ?>" class="admin-form" style="margin-top:14px;grid-template-columns:1fr">
                     <?= csrf_field() ?>
                     <input type="hidden" name="indicator_id" value="<?= $selectedId ?>">
-                    <div style="display:flex;flex-direction:column;gap:9px;">
+                    <div class="tag-checklist">
                         <?php foreach ($tags as $tag): ?>
-                            <label style="display:flex;align-items:center;gap:7px;margin:0;font-weight:400;">
+                            <label class="tag-check">
                                 <input type="checkbox" name="tag_ids[]" value="<?= (int) $tag['id'] ?>" <?= in_array((int) $tag['id'], $selectedTags, true) ? 'checked' : '' ?>>
                                 <?= esc($tag['name']) ?>
                             </label>
