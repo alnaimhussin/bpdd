@@ -2,6 +2,8 @@
 
 namespace App\Controllers;
 
+use App\Libraries\CodeGenerator;
+
 class CatalogController extends BaseController
 {
     private const ROLES = ['system_administrator', 'ppdo_administrator', 'ppdo_reviewer', 'ppdo_approver', 'office_data_steward', 'office_submitter', 'executive_read_only', 'public_viewer', 'data_protection_officer'];
@@ -42,22 +44,25 @@ class CatalogController extends BaseController
 
     public function createSubSector()
     {
-        if (! $this->validate(['sector_id' => 'required|is_natural_no_zero', 'name' => 'required|max_length[120]', 'code' => 'required|max_length[40]'])) {
+        if (! $this->validate(['sector_id' => 'required|is_natural_no_zero', 'name' => 'required|max_length[120]'])) {
             return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()));
         }
         $db = db_connect();
         $sectorId = (int) $this->request->getPost('sector_id');
-        $code = strtoupper(trim((string) $this->request->getPost('code')));
-        if (! $db->table('sectors')->where('id', $sectorId)->where('is_active', 1)->countAllResults()) {
+        $sector = $db->table('sectors')->where('id', $sectorId)->where('is_active', 1)->get()->getRowArray();
+        if (! $sector) {
             return redirect()->back()->with('error', 'Choose an active sector.');
         }
+        $name = trim((string) $this->request->getPost('name'));
+        $code = CodeGenerator::subSector((string) $sector['code'], $name);
+
         if ($db->table('sub_sectors')->where('sector_id', $sectorId)->where('code', $code)->countAllResults()) {
-            return redirect()->back()->with('error', 'That sub-sector code already exists in the selected sector.');
+            return redirect()->back()->with('error', 'The generated code ' . $code . ' already exists in ' . $sector['name'] . '. Use a more specific name.');
         }
-        $db->table('sub_sectors')->insert(['sector_id' => $sectorId, 'name' => trim((string) $this->request->getPost('name')), 'code' => $code, 'is_active' => 1, 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')]);
+        $db->table('sub_sectors')->insert(['sector_id' => $sectorId, 'name' => $name, 'code' => $code, 'is_active' => 1, 'created_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')]);
         $id = (int) $db->insertID();
-        $this->audit('create', 'sub_sector', $id);
-        return redirect()->to(site_url('admin/catalog'))->with('message', 'Sub-sector added.');
+        $this->audit('create', 'sub_sector', $id, ['code' => $code]);
+        return redirect()->to(site_url('admin/catalog'))->with('message', 'Sub-sector added with the generated code ' . $code . '.');
     }
 
     public function createIndicator()
