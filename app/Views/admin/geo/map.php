@@ -29,6 +29,39 @@
 </section>
 
 <section class="panel">
+    <h2>Add a city or municipality</h2>
+    <p class="muted small-note">Use this for a single unit. For a whole province, import the official PSGC CSV or GeoJSON above; adding the same PSGC code twice is refused.</p>
+    <form method="post" action="<?= site_url('admin/geo-map/units') ?>" class="admin-form">
+        <?= csrf_field() ?>
+        <label>Name
+            <input type="text" name="name" maxlength="160" required placeholder="Isabela City">
+        </label>
+        <label>Level
+            <select name="level" required>
+                <option value="city">City</option>
+                <option value="municipality">Municipality</option>
+                <option value="barangay">Barangay</option>
+                <option value="province">Province</option>
+            </select>
+        </label>
+        <label>PSGC code (optional)
+            <input type="text" name="psgc_code" maxlength="20" placeholder="150701000">
+        </label>
+        <label>Parent unit
+            <select name="parent_id">
+                <option value="">No parent</option>
+                <?php foreach ($units as $unit): ?>
+                    <option value="<?= (int) $unit['id'] ?>"><?= esc($unit['name'] . ' · ' . $unit['level']) ?></option>
+                <?php endforeach ?>
+            </select>
+        </label>
+        <div class="form-actions">
+            <button class="button primary">Add geographic unit</button>
+        </div>
+    </form>
+</section>
+
+<section class="panel">
     <h2>Boundaries <small><?= number_format($withGeometry) ?> of <?= number_format(count($units)) ?> units drawn</small></h2>
     <?php if ($withGeometry === 0): ?>
         <p class="muted">No unit has a boundary yet. Import a GeoJSON file to draw the map.</p>

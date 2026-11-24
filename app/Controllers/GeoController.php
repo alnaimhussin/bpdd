@@ -35,6 +35,46 @@ class GeoController extends BaseController
         ]);
     }
 
+    /** Add one city, municipality or barangay by hand. */
+    public function create()
+    {
+        $rules = [
+            'name' => 'required|max_length[160]',
+            'level' => 'required|in_list[province,city,municipality,barangay]',
+            'psgc_code' => 'permit_empty|max_length[20]',
+            'parent_id' => 'permit_empty|is_natural_no_zero',
+        ];
+        if (! $this->validate($rules)) {
+            return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()));
+        }
+
+        $db = db_connect();
+        $name = trim((string) $this->request->getPost('name'));
+        $level = (string) $this->request->getPost('level');
+        $code = trim((string) $this->request->getPost('psgc_code')) ?: null;
+        $parentId = (int) ($this->request->getPost('parent_id') ?? 0) ?: null;
+
+        if ($parentId !== null && ! $db->table('geographic_units')->where('id', $parentId)->where('is_active', 1)->countAllResults()) {
+            return redirect()->back()->withInput()->with('error', 'Choose an active parent unit.');
+        }
+        if ($code !== null && $db->table('geographic_units')->where('psgc_code', $code)->countAllResults() > 0) {
+            return redirect()->back()->withInput()->with('error', 'That PSGC code is already in the catalog.');
+        }
+
+        $db->table('geographic_units')->insert([
+            'parent_id' => $parentId,
+            'psgc_code' => $code,
+            'name' => $name,
+            'level' => $level,
+            'is_active' => 1,
+            'created_at' => date('Y-m-d H:i:s'),
+            'updated_at' => date('Y-m-d H:i:s'),
+        ]);
+        $id = (int) $db->insertID();
+        $this->audit('create', 'geographic_unit', $id, ['name' => $name, 'level' => $level]);
+
+        return redirect()->to(site_url('admin/geo-map'))->with('message', ucfirst($level) . ' "' . $name . '" added.');
+    }
     public function unitsGeoJson()
     {
         $db = db_connect();

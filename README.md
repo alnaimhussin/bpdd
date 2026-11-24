@@ -152,7 +152,10 @@ administrator/data protection officer, and decisions notify the requester.
 
 ### PSGC geography
 
-The map importer accepts CSV/GeoJSON in the browser, or from the command line:
+A single **city, municipality or barangay** can be added at
+**Administration → Geography map → Add a city or municipality** (or under
+Catalogs and offices). The map importer accepts CSV/GeoJSON in the browser, or
+from the command line:
 
 ```bash
 php spark bpdd:geography path/to/psgc.csv
