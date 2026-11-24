@@ -81,6 +81,16 @@ database is not reachable the database-backed tests are skipped and the rest
 of the suite still runs. The GitHub Actions workflow starts a MySQL 8 service,
 creates `bpdd_test`, and runs the whole suite against it.
 
+## User accounts
+
+Create accounts at **Administration → User accounts**: full name, email, optional
+username, role, office (required for office submitter/steward), and a temporary
+password of at least 14 characters. The page shows what each role can reach and
+lets an administrator change the role/office, reset the temporary password, or
+deactivate an account. PPDO administrators cannot create or change system
+administrator, PPDO administrator or data protection officer accounts — only the
+system administrator can.
+
 ## Initial roles
 
 The code recognizes `system_administrator`, `ppdo_administrator`, `ppdo_reviewer`, `ppdo_approver`, `office_data_steward`, `office_submitter`, `executive_read_only`, `public_viewer`, and `data_protection_officer`. Route filters and observation queries enforce server-side role and office scope. Production use requires a formally approved role assignment process.

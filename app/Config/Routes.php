@@ -91,9 +91,11 @@ $routes->group('', ['filter' => 'auth'], static function (RouteCollection $route
     $routes->post('admin/assignments', 'CatalogController::assignIndicator', ['filter' => 'role:system_administrator,ppdo_administrator']);
     $routes->post('admin/periods', 'CatalogController::createPeriod', ['filter' => 'role:system_administrator,ppdo_administrator']);
     $routes->post('admin/geographies', 'CatalogController::createGeography', ['filter' => 'role:system_administrator,ppdo_administrator']);
-    $routes->post('admin/users', 'CatalogController::createUser', ['filter' => 'role:system_administrator,ppdo_administrator']);
-    $routes->post('admin/users/(:num)/update', 'CatalogController::updateUser/$1', ['filter' => 'role:system_administrator,ppdo_administrator']);
-    $routes->post('admin/users/(:num)/toggle', 'CatalogController::toggleUser/$1', ['filter' => 'role:system_administrator,ppdo_administrator']);
+    $routes->get('admin/users', 'UserController::index', ['filter' => 'role:system_administrator,ppdo_administrator']);
+    $routes->post('admin/users', 'UserController::store', ['filter' => 'role:system_administrator,ppdo_administrator']);
+    $routes->post('admin/users/(:num)/password', 'UserController::password/$1', ['filter' => 'role:system_administrator,ppdo_administrator']);
+    $routes->post('admin/users/(:num)/update', 'UserController::update/$1', ['filter' => 'role:system_administrator,ppdo_administrator']);
+    $routes->post('admin/users/(:num)/toggle', 'UserController::toggle/$1', ['filter' => 'role:system_administrator,ppdo_administrator']);
 
     // Data tables that offices fill (CSV template -> check -> save)
     $routes->get('data-forms', 'DataFormController::index', ['filter' => $submitRoles]);

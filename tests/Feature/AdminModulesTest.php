@@ -46,6 +46,7 @@ final class AdminModulesTest extends DataTablesDatabaseCase
         $this->db->table('indicators')->like('code', 'TST_FEAT_', 'after')->delete();
         $this->db->table('reporting_periods')->where('label', 'Feature Test Period')->delete();
         $this->db->table('users')->whereIn('username', ['tst_feature_admin', 'tst_feature_reviewer'])->delete();
+        $this->db->table('users')->where('email', 'tst_users@example.test')->delete();
         $this->db->table('audit_logs')->whereIn('action', ['create_tag', 'update_tag', 'delete_tag', 'assign_tags', 'create_backup', 'download_backup', 'delete_backup', 'view_restricted_store'])->delete();
 
         parent::tearDown();
@@ -106,6 +107,28 @@ final class AdminModulesTest extends DataTablesDatabaseCase
         return (int) $this->db->insertID();
     }
 
+    public function testUserAccountsPageCreatesAnAccountWithRoleAndOffice(): void
+    {
+        $page = $this->get('admin/users');
+        $page->assertStatus(200);
+        $page->assertSee('Create a user account');
+
+        $this->post('admin/users', [
+            'csrf_test_name' => $this->csrf,
+            'full_name' => 'User From Test',
+            'email' => 'tst_users@example.test',
+            'username' => 'tst_users',
+            'role' => 'office_submitter',
+            'office_id' => 1,
+            'password' => 'Temp-pass-123456',
+        ])->assertRedirect();
+
+        $account = $this->db->table('users')->where('email', 'tst_users@example.test')->get()->getRowArray();
+        $this->assertNotNull($account);
+        $this->assertSame('office_submitter', $account['role']);
+        $this->assertSame(1, (int) $account['office_id']);
+        $this->assertSame(1, (int) $account['must_change_password']);
+    }
     public function testAuditPageOpensForAdministrator(): void
     {
         $page = $this->get('admin/audit');
