@@ -22,12 +22,22 @@ $routes->get('published-tables', 'PublicTablesController::index');
 $routes->get('published-tables/(:num)', 'PublicTablesController::show/$1');
 $routes->get('published-tables/(:num)/download.csv', 'PublicTablesController::download/$1');
 $routes->get('published-tables/(:num)/report.pdf', 'PublicTablesController::report/$1');
+$routes->get('published-observations', 'PublicObservationsController::index');
+$routes->get('published-observations/(:num)', 'PublicObservationsController::show/$1');
 
 $routes->group('', ['filter' => 'auth'], static function (RouteCollection $routes): void {
     $routes->post('logout', 'AuthController::logout');
     $routes->get('dashboard', 'DashboardController::index');
     $routes->get('account/password', 'AuthController::changePassword');
     $routes->post('account/password', 'AuthController::savePassword');
+    $routes->get('projects', 'ProjectController::index');
+    $routes->get('projects/new', 'ProjectController::create');
+    $routes->post('projects', 'ProjectController::store');
+    $routes->get('projects/(:num)', 'ProjectController::show/$1');
+    $routes->get('projects/(:num)/edit', 'ProjectController::edit/$1');
+    $routes->post('projects/(:num)/update', 'ProjectController::update/$1');
+    $routes->post('projects/(:num)/documents', 'SourceDocumentController::uploadForProject/$1');
+
     $routes->get('observations', 'ObservationsController::index');
     $routes->get('data', 'DataController::index');
     $routes->get('data/template.csv', 'DataController::template');
@@ -56,6 +66,7 @@ $routes->group('', ['filter' => 'auth'], static function (RouteCollection $route
     $routes->get('admin/geo-map/units.geojson', 'GeoController::unitsGeoJson', ['filter' => 'role:system_administrator,ppdo_administrator']);
     $routes->get('admin/geo-map/template.csv', 'GeoController::template', ['filter' => 'role:system_administrator,ppdo_administrator']);
     $routes->get('restricted-data', 'RestrictedDataController::index', ['filter' => 'role:system_administrator,data_protection_officer']);
+    $routes->get('admin/audit', 'AuditController::index', ['filter' => 'role:system_administrator,data_protection_officer']);
     $routes->get('admin/backups', 'BackupController::index', ['filter' => 'role:system_administrator']);
     $routes->post('admin/backups/create', 'BackupController::create', ['filter' => 'role:system_administrator']);
     $routes->get('admin/backups/(:segment)/download', 'BackupController::download/$1', ['filter' => 'role:system_administrator']);

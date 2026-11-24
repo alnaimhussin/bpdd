@@ -85,6 +85,22 @@ class ExportApprovalController extends BaseController
         $note = trim((string) $this->request->getPost('note'));
         $user = $this->currentUser();
 
+        $request = db_connect()->table('export_approvals')->where('id', $id)->where('status', 'pending')->get()->getRowArray();
+        if (! $request) {
+            return redirect()->to(site_url('export-approvals'))->with('error', 'That request is not pending.');
+        }
+
+        if ((int) $request['requester_id'] === (int) $user['id']) {
+            $others = db_connect()->table('users')
+                ->whereIn('role', ['system_administrator', 'data_protection_officer'])
+                ->where('id !=', (int) $user['id'])
+                ->where('is_active', 1)
+                ->countAllResults();
+            if ($others > 0) {
+                return redirect()->to(site_url('export-approvals'))->with('error', 'Another approver must decide your own export request.');
+            }
+        }
+
         if (! (new ExportApprovals())->decide($id, (int) $user['id'], $approve, $note)) {
             return redirect()->to(site_url('export-approvals'))->with('error', 'That request is not pending.');
         }

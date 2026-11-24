@@ -75,6 +75,19 @@ final class Reminders
             }
         }
 
+        // Export requests waiting for the administrator or data protection officer.
+        if (in_array($role, ['system_administrator', 'data_protection_officer'], true)) {
+            $pending = (int) $db->table('export_approvals')->where('status', 'pending')->countAllResults();
+            if ($pending > 0) {
+                $reminders[] = [
+                    'level' => 'warning',
+                    'title' => $pending . ' export request(s) waiting',
+                    'detail' => 'Confidential or restricted downloads need a decision.',
+                    'url' => site_url('export-approvals'),
+                ];
+            }
+        }
+
         // Tables that have sat in the review queue for more than a week.
         if (in_array($role, ['system_administrator', 'ppdo_administrator', 'ppdo_reviewer', 'ppdo_approver'], true)) {
             $aging = (int) $db->table('form_submissions')

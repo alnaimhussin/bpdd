@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use App\Libraries\DataFormAccess;
 use App\Libraries\ObservationAccess;
+use App\Libraries\ProjectAccess;
 use CodeIgniter\Test\CIUnitTestCase;
 
 /**
@@ -65,5 +66,19 @@ final class AccessRulesTest extends CIUnitTestCase
         $this->assertFalse(DataFormAccess::canViewSubmission($submission, $this->user('office_data_steward', 4)));
         $this->assertTrue(DataFormAccess::canAttach($submission, $this->user('ppdo_reviewer')));
         $this->assertFalse(DataFormAccess::canAttach(['classification' => 'restricted', 'office_id' => 3], $this->user('ppdo_reviewer')));
+    }
+
+    public function testProjectVisibilityFollowsClassificationAndOffice(): void
+    {
+        $internal = ['classification' => 'internal', 'office_id' => 4];
+        $restricted = ['classification' => 'restricted', 'office_id' => 4];
+
+        $this->assertTrue(ProjectAccess::canView($internal, $this->user('office_submitter', 4)));
+        $this->assertFalse(ProjectAccess::canView($internal, $this->user('office_submitter', 5)));
+        $this->assertTrue(ProjectAccess::canView($internal, $this->user('ppdo_reviewer')));
+        $this->assertFalse(ProjectAccess::canView($restricted, $this->user('office_submitter', 4)));
+        $this->assertTrue(ProjectAccess::canView($restricted, $this->user('data_protection_officer')));
+        $this->assertTrue(ProjectAccess::canEdit($internal, $this->user('office_submitter', 4)));
+        $this->assertFalse(ProjectAccess::canEdit($internal, $this->user('office_submitter', 5)));
     }
 }

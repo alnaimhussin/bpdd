@@ -10,37 +10,92 @@ class ObservationsController extends BaseController
     public function index()
     {
         $db = db_connect();
-        $builder = $db->table('indicator_observations o')->select('o.*, i.code AS indicator_code, i.name AS indicator_name, p.label AS period_label, g.name AS geography, f.name AS sector_name, office.name AS office_name')
+        $builder = $db->table('indicator_observations o')
+            ->select('o.*, i.code AS indicator_code, i.name AS indicator_name, p.label AS period_label, g.name AS geography, f.name AS sector_name, office.name AS office_name', false)
+            ->select('(SELECT GROUP_CONCAT(t.name ORDER BY t.name SEPARATOR ", ") FROM ' . $db->DBPrefix . 'indicator_tags it JOIN ' . $db->DBPrefix . 'cross_cutting_tags t ON t.id = it.tag_id WHERE it.indicator_id = o.indicator_id) AS tag_names', false)
             ->join('indicators i', 'i.id = o.indicator_id')->join('sectors f', 'f.id = i.sector_id')
             ->join('reporting_periods p', 'p.id = o.period_id')->join('geographic_units g', 'g.id = o.geographic_unit_id')->join('offices office', 'office.id = o.office_id');
+
         $user = $this->currentUser();
         if (! in_array($user['role'], ['system_administrator', 'data_protection_officer', 'ppdo_administrator', 'ppdo_reviewer', 'ppdo_approver', 'executive_read_only', 'public_viewer'], true)) {
-            $builder->where('o.office_id', $user['office_id'] ?? 0);
+            $builder->where('office_id', $user['office_id'] ?? 0);
         }
         if (($user['role'] ?? '') === 'system_administrator' || ($user['role'] ?? '') === 'data_protection_officer') {
             // These roles have a documented need to see every classification.
         } elseif (in_array($user['role'] ?? '', ['ppdo_administrator', 'ppdo_reviewer', 'ppdo_approver'], true)) {
-            $builder->whereIn('o.classification', ['public', 'internal', 'confidential']);
+            $builder->whereIn('classification', ['public', 'internal', 'confidential']);
         } elseif (($user['role'] ?? '') === 'public_viewer') {
-            $builder->where('o.classification', 'public');
+            $builder->where('classification', 'public');
         } elseif (($user['role'] ?? '') === 'executive_read_only') {
-            $builder->whereIn('o.classification', ['public', 'internal']);
+            $builder->whereIn('classification', ['public', 'internal']);
         } else {
-            $builder->whereIn('o.classification', ['public', 'internal', 'confidential']);
+            $builder->whereIn('classification', ['public', 'internal', 'confidential']);
         }
-        $geographicFilter = (int) ($this->request->getGet('geographic_unit_id') ?? 0);
-        if ($geographicFilter > 0) {
-            $builder->where('o.geographic_unit_id', $geographicFilter);
+
+        $filters = [
+            'q' => trim((string) ($this->request->getGet('q') ?? '')),
+            'sector_id' => (int) ($this->request->getGet('sector_id') ?? 0),
+            'period_id' => (int) ($this->request->getGet('period_id') ?? 0),
+            'geographic_unit_id' => (int) ($this->request->getGet('geographic_unit_id') ?? 0),
+            'workflow_status' => trim((string) ($this->request->getGet('workflow_status') ?? '')),
+            'tag_id' => (int) ($this->request->getGet('tag_id') ?? 0),
+        ];
+
+        if ($filters['q'] !== '') {
+            $builder->groupStart()->like('i.name', $filters['q'])->orLike('i.code', $filters['q'])->groupEnd();
+        }
+        if ($filters['sector_id'] > 0) {
+            $builder->where('f.id', $filters['sector_id']);
+        }
+        if ($filters['period_id'] > 0) {
+            $builder->where('period_id', $filters['period_id']);
+        }
+        if ($filters['geographic_unit_id'] > 0) {
+            $builder->where('geographic_unit_id', $filters['geographic_unit_id']);
+        }
+        if ($filters['workflow_status'] !== '') {
+            $builder->where('workflow_status', $filters['workflow_status']);
+        }
+        if ($filters['tag_id'] > 0) {
+            $builder->join('indicator_tags filter_tags', 'filter_tags.indicator_id = o.indicator_id')
+                ->where('filter_tags.tag_id', $filters['tag_id']);
         }
 
         if (in_array(($user['role'] ?? ''), ['executive_read_only', 'public_viewer'], true)) {
-            $builder->where('o.workflow_status', 'published');
+            $builder->where('workflow_status', 'published');
         }
-        $rows = $builder->orderBy('o.updated_at', 'DESC')->limit(100)->get()->getResultArray();
+
+        $total = (int) ($db->query('SELECT COUNT(*) AS c FROM (' . $builder->getCompiledSelect(false) . ') AS counted')->getRowArray()['c'] ?? 0);
+        $perPage = 20;
+        $pages = max(1, (int) ceil($total / $perPage));
+        $page = min(max(1, (int) ($this->request->getGet('page') ?? 1)), $pages);
+
+        $rows = $builder->orderBy('updated_at', 'DESC', false)->limit($perPage, ($page - 1) * $perPage)->get()->getResultArray();
+
         if (in_array($user['role'], ['system_administrator', 'data_protection_officer'], true) && array_filter($rows, static fn ($row) => $row['classification'] === 'restricted')) {
             $this->audit('list_restricted', 'indicator_observation', null, ['visible_rows' => count($rows)]);
         }
-        return view('observations/index', ['title' => 'Indicator observations', 'user' => $user, 'rows' => $rows]);
+
+        $query = array_filter([
+            'q' => $filters['q'], 'sector_id' => $filters['sector_id'], 'period_id' => $filters['period_id'],
+            'geographic_unit_id' => $filters['geographic_unit_id'], 'workflow_status' => $filters['workflow_status'],
+            'tag_id' => $filters['tag_id'],
+        ], static fn ($value) => $value !== '' && $value !== 0);
+
+        return view('observations/index', [
+            'title' => 'Indicator observations',
+            'user' => $user,
+            'rows' => $rows,
+            'filters' => $filters,
+            'sectors' => $db->table('sectors')->select('id, name')->orderBy('name')->get()->getResultArray(),
+            'periods' => $db->table('reporting_periods')->select('id, label')->orderBy('starts_on', 'DESC')->get()->getResultArray(),
+            'geographies' => $db->table('geographic_units')->select('id, name, level')->where('is_active', 1)->orderBy('name')->get()->getResultArray(),
+            'tags' => $db->table('cross_cutting_tags')->select('id, name')->orderBy('name')->get()->getResultArray(),
+            'page' => $page,
+            'pages' => $pages,
+            'total' => $total,
+            'pagerBase' => site_url('observations') . '?' . ($query !== [] ? http_build_query($query) . '&' : '') . 'page=',
+        ]);
     }
 
     public function new()

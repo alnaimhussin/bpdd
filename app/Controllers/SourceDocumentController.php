@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Libraries\DataFormAccess;
 use App\Libraries\ObservationAccess;
+use App\Libraries\ProjectAccess;
 
 /**
  * Source documents attached to an observation or a data-table submission.
@@ -22,7 +23,7 @@ class SourceDocumentController extends BaseController
             return redirect()->back()->with('error', 'You cannot attach a document to that observation.');
         }
 
-        $error = $this->store($observationId, null, (string) $observation['classification'], 'indicator_observation');
+        $error = $this->store($observationId, null, null, (string) $observation['classification'], 'indicator_observation');
         if ($error !== '') {
             return redirect()->back()->with('error', $error);
         }
@@ -37,7 +38,7 @@ class SourceDocumentController extends BaseController
             return redirect()->back()->with('error', 'You cannot attach a document to that table.');
         }
 
-        $error = $this->store(null, $submissionId, (string) $submission['classification'], 'form_submission');
+        $error = $this->store(null, $submissionId, null, (string) $submission['classification'], 'form_submission');
         if ($error !== '') {
             return redirect()->back()->with('error', $error);
         }
@@ -45,6 +46,20 @@ class SourceDocumentController extends BaseController
         return redirect()->back()->with('message', 'Source document attached.');
     }
 
+    public function uploadForProject(int $projectId)
+    {
+        $project = $this->project($projectId);
+        if (! $project || ! ProjectAccess::canAttach($project, $this->currentUser())) {
+            return redirect()->back()->with('error', 'You cannot attach a document to that project.');
+        }
+
+        $error = $this->store(null, null, $projectId, (string) $project['classification'], 'project');
+        if ($error !== '') {
+            return redirect()->back()->with('error', $error);
+        }
+
+        return redirect()->back()->with('message', 'Source document attached.');
+    }
     public function download(int $documentId)
     {
         $document = $this->document($documentId);
@@ -92,7 +107,7 @@ class SourceDocumentController extends BaseController
     }
 
     /** Validate, store the file and insert the row. Returns '' on success. */
-    private function store(?int $observationId, ?int $submissionId, string $classification, string $entityType): string
+    private function store(?int $observationId, ?int $submissionId, ?int $projectId, string $classification, string $entityType): string
     {
         if (! $this->validate([
             'source_title' => 'required|max_length[255]',
@@ -148,6 +163,7 @@ class SourceDocumentController extends BaseController
         $db->table('source_documents')->insert([
             'observation_id' => $observationId,
             'form_submission_id' => $submissionId,
+            'project_id' => $projectId,
             'source_title' => trim((string) $this->request->getPost('source_title')),
             'source_agency' => trim((string) $this->request->getPost('source_agency')) ?: null,
             'source_url' => $url !== '' ? $url : null,
@@ -161,7 +177,7 @@ class SourceDocumentController extends BaseController
             'updated_at' => date('Y-m-d H:i:s'),
         ]);
 
-        $this->audit('attach_source', $entityType, (int) ($observationId ?? $submissionId), ['document_id' => (int) $db->insertID()]);
+        $this->audit('attach_source', $entityType, (int) ($observationId ?? $submissionId ?? $projectId), ['document_id' => (int) $db->insertID()]);
 
         return '';
     }
@@ -180,6 +196,11 @@ class SourceDocumentController extends BaseController
             $submission = $this->submission((int) $document['form_submission_id']);
 
             return $submission !== null && DataFormAccess::canViewSubmission($submission, $user);
+        }
+        if (! empty($document['project_id'])) {
+            $project = $this->project((int) $document['project_id']);
+
+            return $project !== null && ProjectAccess::canView($project, $user);
         }
 
         return false;
@@ -203,6 +224,12 @@ class SourceDocumentController extends BaseController
         return $row ?: null;
     }
 
+    private function project(int $id): ?array
+    {
+        $row = db_connect()->table('projects')->where('id', $id)->get()->getRowArray();
+
+        return $row ?: null;
+    }
     private function document(int $id): ?array
     {
         $row = db_connect()->table('source_documents')->where('id', $id)->get()->getRowArray();

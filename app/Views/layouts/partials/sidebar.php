@@ -44,6 +44,7 @@ if ($canEnterData) {
     $menu['Data entry'] = [
         'observations/new' => ['Enter data', 'fa-square-plus'],
         'data-forms'       => ['Data tables', 'fa-table'],
+        'projects'         => ['Projects', 'fa-diagram-project'],
     ];
 }
 
@@ -63,6 +64,7 @@ if ($sbRole === 'system_administrator') {
 if ($isDataProtection) {
     $menu['Data protection'] = [
         'restricted-data' => ['Restricted data', 'fa-lock'],
+        'admin/audit' => ['Audit log', 'fa-clipboard-list'],
     ];
 }
 
@@ -79,6 +81,10 @@ $isActiveFor = static function (string $path) use ($currentPath): string {
 
     if ($path === 'data-forms/review') {
         return str_starts_with($currentPath, 'data-forms/review') ? 'active' : '';
+    }
+
+    if ($path === 'projects') {
+        return str_starts_with($currentPath, 'projects') ? 'active' : '';
     }
 
     if ($path === 'data-forms') {
@@ -105,6 +111,10 @@ $isActiveFor = static function (string $path) use ($currentPath): string {
         return str_starts_with($currentPath, 'restricted-data') ? 'active' : '';
     }
 
+    if ($path === 'admin/audit') {
+        return str_starts_with($currentPath, 'admin/audit') ? 'active' : '';
+    }
+
     if ($path === 'admin/backups') {
         return str_starts_with($currentPath, 'admin/backups') ? 'active' : '';
     }
@@ -118,7 +128,7 @@ $isActiveFor = static function (string $path) use ($currentPath): string {
     }
 
     if ($path === 'admin/catalog') {
-        return str_starts_with($currentPath, 'admin/') && ! str_starts_with($currentPath, 'admin/data-forms') && ! str_starts_with($currentPath, 'admin/tags') && ! str_starts_with($currentPath, 'admin/geo-map') && ! str_starts_with($currentPath, 'admin/backups') ? 'active' : '';
+        return str_starts_with($currentPath, 'admin/') && ! str_starts_with($currentPath, 'admin/data-forms') && ! str_starts_with($currentPath, 'admin/tags') && ! str_starts_with($currentPath, 'admin/geo-map') && ! str_starts_with($currentPath, 'admin/backups') && ! str_starts_with($currentPath, 'admin/audit') ? 'active' : '';
     }
 
     return $currentPath === $path ? 'active' : '';

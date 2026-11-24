@@ -106,6 +106,12 @@ final class AdminModulesTest extends DataTablesDatabaseCase
         return (int) $this->db->insertID();
     }
 
+    public function testAuditPageOpensForAdministrator(): void
+    {
+        $page = $this->get('admin/audit');
+        $page->assertStatus(200);
+        $page->assertSee('Audit log');
+    }
     public function testTagCreateAssignAndDelete(): void
     {
         $this->post('admin/tags', ['code' => 'test_feature_tag', 'name' => 'Feature tag', 'description' => 'Test', 'csrf_test_name' => $this->csrf])

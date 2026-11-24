@@ -6,9 +6,9 @@ BPDD is a planning data repository for validated, source-attributed provincial d
 
 ## Current implementation
 
-The initial increment provides a CodeIgniter 4.7.4 application shell, environment-driven MySQL/MariaDB connection, core catalogs and observation schema, six sector and cross-cutting tag records, a PPDO office and province-level geography placeholder without an invented PSGC code, first administrator bootstrap command, catalog/user administration with editable roles and office assignments, cross-cutting tag administration with indicator assignment, dashboard reminders for closing periods, unsent required tables and ageing reviews, printable PDF reports for published tables and observations, a restricted-data register limited to the administrator and data protection officer with audited exports, geography import (CSV or GeoJSON) and a boundary map, database and upload backups with a guarded CLI restore, export approvals for confidential and restricted downloads, office-scoped observation entry, revision snapshots, review/return/validation/publication actions, role and data-classification checks, sign-in throttling, audit events, framework error pages, CSV and Excel template/import/export with row-level validation and error reports, and a data-table module of administrator-defined questions with submission, review and publication.
+The initial increment provides a CodeIgniter 4.7.4 application shell, environment-driven MySQL/MariaDB connection, core catalogs and observation schema, six sector and cross-cutting tag records, a PPDO office and province-level geography placeholder without an invented PSGC code, first administrator bootstrap command, catalog/user administration with editable roles and office assignments, cross-cutting tag administration with indicator assignment, dashboard reminders for closing periods, unsent required tables and ageing reviews, printable PDF reports for published tables and observations, a restricted-data register limited to the administrator and data protection officer with audited exports, geography import (CSV or GeoJSON) and a boundary map, database and upload backups with a guarded CLI restore, export approvals for confidential and restricted downloads, an audit-log viewer, a project register with source documents, anonymous pages for published observations, tag filters on the observation list, office-scoped observation entry, revision snapshots, review/return/validation/publication actions, role and data-classification checks, sign-in throttling, audit events, framework error pages, CSV and Excel template/import/export with row-level validation and error reports, and a data-table module of administrator-defined questions with submission, review and publication.
 
-The work is a foundation for user acceptance review, not a complete production deployment. Privacy-reviewed restricted-data storage (including optional field-level encryption) remains to be implemented.
+The work is ready for deployment preparation. Remaining before go-live: production configuration, scheduled off-server backups and CI activation (see the deployment checklist below). Optional field-level encryption of restricted values is the only deferred data feature.
 
 ## Data tables
 
@@ -120,6 +120,26 @@ A safety backup is taken automatically before the chosen archive is applied, and
 uploads are merged back into `writable/uploads`. Backups contain sensitive data:
 keep the folder out of the web root, protect it like the database, and copy it
 off the server (for example with a nightly scheduled task or cron job).
+## Deployment checklist
+
+1. **Configuration** — copy `env` to `.env`, set `CI_ENVIRONMENT = production`,
+   the real `app.baseURL`, `app.indexPage = ''`, force HTTPS, secure session
+   cookies, log threshold, and rotate the database password and encryption key.
+2. **Database** — create the production schema with the least-privileged user,
+   then run `php spark migrate`.
+3. **First data** — create the administrator with the bootstrap command, import
+   the PSGC geography (CSV or GeoJSON) on **Administration → Geography map**, and
+   create the first reporting period.
+4. **Backups** — schedule `php spark bpdd:backup` (cron or Task Scheduler), copy
+   archives off the server, and verify a `bpdd:restore` on a staging copy.
+5. **Web server** — point the document root at `public/` if possible; the shipped
+   `.htaccess` also blocks `app`, `system`, `vendor`, `writable`, `exports`,
+   `.env`, `composer.*` and `spark`. Keep `writable/` outside the web root.
+6. **Smoke test** — sign in, enter and submit one observation, submit one data
+   table, review/validate/publish, open the anonymous published pages, download a
+   CSV/PDF, request and approve an export, and open the audit log.
+7. **CI** — enable `.github/workflows/ci.yml` when the repository is ready; it
+   runs lint and the MySQL-backed test suite.
 ## Design and discovery
 
 See [docs/discovery-and-design.md](docs/discovery-and-design.md) for the discovery report, initial data model, workflow, and decisions requiring Provincial confirmation. See [docs/data-dictionary.md](docs/data-dictionary.md) for initial table meanings and data-state/classification behavior.

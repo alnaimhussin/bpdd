@@ -71,12 +71,16 @@
                     <td><?= $request['resource_id'] ? (int) $request['resource_id'] : '—' ?></td>
                     <td><?= esc($request['justification']) ?></td>
                     <td>
-                        <form method="post" action="<?= site_url('export-approvals/' . $request['id'] . '/decide') ?>" class="inline-action">
-                            <?= csrf_field() ?>
-                            <input type="text" name="note" placeholder="Decision note (optional)">
-                            <button class="button primary compact" name="decision" value="approve">Approve</button>
-                            <button class="button danger compact" name="decision" value="reject">Reject</button>
-                        </form>
+                        <?php if ((int) $request['requester_id'] === (int) $user['id']): ?>
+                            <span class="muted small-note">Your own request — another approver must decide.</span>
+                        <?php else: ?>
+                            <form method="post" action="<?= site_url('export-approvals/' . $request['id'] . '/decide') ?>" class="inline-action">
+                                <?= csrf_field() ?>
+                                <input type="text" name="note" placeholder="Decision note (optional)">
+                                <button class="button primary compact" name="decision" value="approve">Approve</button>
+                                <button class="button danger compact" name="decision" value="reject">Reject</button>
+                            </form>
+                        <?php endif ?>
                     </td>
                 </tr>
             <?php endforeach ?>
