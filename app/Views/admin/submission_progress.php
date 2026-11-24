@@ -110,7 +110,7 @@ $workflowSegments = [
 </section>
 
 <style>
-    .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
     .chart-grid .panel{margin:0}
     .chart-box{position:relative;height:300px;margin-top:10px}
     .workflow-bar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:#e2e8f0;margin-top:12px}
