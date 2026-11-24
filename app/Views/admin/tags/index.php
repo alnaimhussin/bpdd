@@ -15,9 +15,9 @@
     .tag-tab.active{background:var(--teal);border-color:var(--teal);color:#fff}
     .tag-pane{display:none}
     .tag-pane.active{display:block}
-    .tag-layout{display:grid;grid-template-columns:minmax(320px,400px) 1fr;gap:16px;align-items:start}
+    .tag-layout{display:block}
     .tag-layout .panel{margin:0}
-    @media(max-width:1000px){.tag-layout{grid-template-columns:1fr}}
+    .tag-layout .panel + .panel{margin-top:16px}
 </style>
 
 <?php $activeTab = $selectedId > 0 ? 'tagging' : 'tags'; ?>`n<div class="tag-tabs" role="tablist">
