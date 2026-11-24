@@ -24,6 +24,9 @@ class DashboardController extends BaseController
             'awaiting_review' => in_array($role, ['system_administrator', 'ppdo_administrator', 'ppdo_reviewer', 'ppdo_approver'], true)
                 ? $db->table('indicator_observations')->whereIn('classification', ['public', 'internal', 'confidential'])->whereIn('workflow_status', ['submitted', 'returned_for_correction'])->countAllResults()
                 : 0,
+            'awaiting_tables' => in_array($role, ['system_administrator', 'ppdo_administrator', 'ppdo_reviewer', 'ppdo_approver'], true)
+                ? $db->table('form_submissions')->whereIn('workflow_status', ['submitted', 'validated'])->countAllResults()
+                : 0,
         ];
         $observationJoin = 'o.indicator_id = i.id';
         if ($role === 'public_viewer') {

@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Libraries\FormUploader;
 use App\Models\DataFormModel;
 use App\Models\FormSubmissionModel;
 
@@ -48,6 +49,26 @@ class DataFormReadController extends BaseController
             'rows' => $this->submissions->rows((int) $submission['id'], 1000),
             'rowCount' => $this->submissions->countRows((int) $submission['id']),
         ]);
+    }
+
+    /** The published table as a CSV, subject to the same classification rules. */
+    public function download(int $id)
+    {
+        $submission = $this->submissions->withLabels($id);
+        if (! $submission
+            || $submission['workflow_status'] !== 'published'
+            || ! in_array($submission['classification'], $this->allowedClassifications(), true)
+        ) {
+            return service('response')->setStatusCode(404)->setBody('Table not found.');
+        }
+
+        $uploader = new FormUploader($this->forms, $this->submissions);
+        $csv = $uploader->export((int) $submission['id'], (int) $submission['form_id'], (int) $submission['version_no']);
+
+        return $this->response
+            ->setHeader('Content-Type', 'text/csv; charset=utf-8')
+            ->setHeader('Content-Disposition', 'attachment; filename="bpdd-' . strtolower((string) $submission['form_code']) . '-published.csv"')
+            ->setBody($csv);
     }
 
     /** Which classification levels this account may read when published. */

@@ -6,7 +6,10 @@
         <h1><?= esc($submission['form_title']) ?></h1>
         <p class="muted"><?= esc($submission['office_name'] ?? '') ?> · <?= esc($submission['period_label'] ?? '') ?> · published</p>
     </div>
-    <a class="button secondary" href="<?= site_url('data-tables') ?>">All published tables</a>
+    <div class="form-actions" style="margin-top:0">
+        <a class="button secondary" href="<?= site_url('data-tables') ?>">All published tables</a>
+        <a class="button secondary" href="<?= site_url('data-tables/' . $submission['id'] . '/download.csv') ?>">Download (CSV)</a>
+    </div>
 </div>
 
 <section class="panel">

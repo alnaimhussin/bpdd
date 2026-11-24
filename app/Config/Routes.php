@@ -64,6 +64,7 @@ $routes->group('', ['filter' => 'auth'], static function (RouteCollection $route
     // Published tables (read-only, classification enforced in the controller)
     $routes->get('data-tables', 'DataFormReadController::index');
     $routes->get('data-tables/(:num)', 'DataFormReadController::show/$1');
+    $routes->get('data-tables/(:num)/download.csv', 'DataFormReadController::download/$1');
 
     // Data reviews (PPDO): queue, validate, return, publish
     $reviewRoles = 'role:system_administrator,ppdo_administrator,ppdo_reviewer,ppdo_approver';

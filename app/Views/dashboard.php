@@ -5,7 +5,7 @@
     <article class="metric"><span>Planning sectors</span><strong><?= number_format($counts['sectors']) ?></strong><small>Configured sectors</small></article>
     <article class="metric"><span>Active indicators</span><strong><?= number_format($counts['indicators']) ?></strong><small>Across the six sectors</small></article>
     <article class="metric"><span>Observations</span><strong><?= number_format($counts['observations']) ?></strong><small>Submitted and draft records</small></article>
-    <article class="metric"><span>Needs PPDO review</span><strong><?= number_format($counts['awaiting_review']) ?></strong><small>Submitted or returned</small></article>
+    <article class="metric"><span>Needs PPDO review</span><strong><?= number_format($counts['awaiting_review']) ?></strong><small><?= number_format($counts['awaiting_review']) ?> observation(s) · <?= number_format($counts['awaiting_tables']) ?> table(s)</small></article>
 </section>
 <section class="section-head"><div><h2>Development sectors</h2><p class="muted">Indicator and observation counts from the BPDD catalog.</p></div><a href="<?= site_url('observations') ?>">View observations →</a></section>
 <div class="sector-grid">
