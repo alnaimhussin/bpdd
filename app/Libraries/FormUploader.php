@@ -61,7 +61,7 @@ final class FormUploader
             $example[] = FormSchema::exampleFor((string) $column['data_type'], (string) $column['heading']);
         }
 
-        return Spreadsheet::xlsxFromRows([$headings, $example]);
+        return Spreadsheet::xlsxFromRows([$headings, $example], $this->numericIndexes($columns));
     }
 
     /** The headings a filled sheet must carry, for the upload page. */
@@ -426,7 +426,26 @@ final class FormUploader
             $out[] = $line;
         }
 
-        return Spreadsheet::xlsxFromRows($out);
+        return Spreadsheet::xlsxFromRows($out, $this->numericIndexes($columns));
+    }
+
+    /**
+     * The 0-based indexes of numeric questions, so an export keeps them numeric.
+     *
+     * @param list<array<string, mixed>> $columns
+     *
+     * @return list<int>
+     */
+    private function numericIndexes(array $columns): array
+    {
+        $out = [];
+        foreach ($columns as $index => $column) {
+            if (in_array((string) $column['data_type'], ['NUMBER', 'DECIMAL', 'PERCENT', 'CURRENCY'], true)) {
+                $out[] = $index;
+            }
+        }
+
+        return $out;
     }
 
     /** Stop a spreadsheet treating a value as a formula. */
