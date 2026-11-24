@@ -8,3 +8,4 @@
 /writable/*.key
 /writable/.phpunit.cache/
 !/writable/**/.gitkeep
+/writable/presentation/*
