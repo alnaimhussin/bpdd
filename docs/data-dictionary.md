@@ -13,7 +13,7 @@ This describes the initial schema in `app/Database/Migrations/2026_11_23_000001_
 | `indicators` | Code, definition, calculation method, unit, numeric type, bounds, classification, and sector. |
 | `geographic_units` | Parent-child hierarchy and official code slot. No boundary geometry is invented or seeded. |
 | `reporting_periods` | Period label/type, start/end, due date, and open/closed state. |
-| `cross_cutting_tags`, `indicator_tags` | GAD/GESI, vulnerable groups, climate, DRRM, peace sensitivity, SDGs, municipal equity, and underserved areas. |
+| `cross_cutting_tags`, `indicator_tags` | GAD/GESI, vulnerable groups, climate, DRRM, peace sensitivity, SDGs, municipal equity, and underserved areas. Tags are administered at `admin/tags` and assigned to indicators there. |
 
 ## Observations and governance
 

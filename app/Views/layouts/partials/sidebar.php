@@ -48,6 +48,7 @@ if ($canEnterData) {
 if ($isAdmin) {
     $menu['Administration'] = [
         'admin/catalog'    => ['Catalogs and offices', 'fa-list-check'],
+        'admin/tags'       => ['Cross-cutting tags', 'fa-tags'],
         'admin/data-forms' => ['Table register', 'fa-table'],
     ];
 }
@@ -83,8 +84,12 @@ $isActiveFor = static function (string $path) use ($currentPath): string {
         return str_starts_with($currentPath, 'admin/data-forms') ? 'active' : '';
     }
 
+    if ($path === 'admin/tags') {
+        return str_starts_with($currentPath, 'admin/tags') ? 'active' : '';
+    }
+
     if ($path === 'admin/catalog') {
-        return str_starts_with($currentPath, 'admin/') && ! str_starts_with($currentPath, 'admin/data-forms') ? 'active' : '';
+        return str_starts_with($currentPath, 'admin/') && ! str_starts_with($currentPath, 'admin/data-forms') && ! str_starts_with($currentPath, 'admin/tags') ? 'active' : '';
     }
 
     return $currentPath === $path ? 'active' : '';

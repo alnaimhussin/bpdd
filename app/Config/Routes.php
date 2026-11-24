@@ -48,6 +48,11 @@ $routes->group('', ['filter' => 'auth'], static function (RouteCollection $route
     $routes->get('documents/(:num)/download', 'SourceDocumentController::download/$1');
     $routes->post('documents/(:num)/delete', 'SourceDocumentController::delete/$1');
     $routes->get('admin/catalog', 'CatalogController::index', ['filter' => 'role:system_administrator,ppdo_administrator']);
+    $routes->get('admin/tags', 'TagController::index', ['filter' => 'role:system_administrator,ppdo_administrator']);
+    $routes->post('admin/tags', 'TagController::create', ['filter' => 'role:system_administrator,ppdo_administrator']);
+    $routes->post('admin/tags/(:num)/update', 'TagController::update/$1', ['filter' => 'role:system_administrator,ppdo_administrator']);
+    $routes->post('admin/tags/(:num)/delete', 'TagController::delete/$1', ['filter' => 'role:system_administrator,ppdo_administrator']);
+    $routes->post('admin/tags/assign', 'TagController::assign', ['filter' => 'role:system_administrator,ppdo_administrator']);
     $routes->post('admin/offices', 'CatalogController::createOffice', ['filter' => 'role:system_administrator,ppdo_administrator']);
     $routes->post('admin/indicators', 'CatalogController::createIndicator', ['filter' => 'role:system_administrator,ppdo_administrator']);
     $routes->post('admin/sub-sectors', 'CatalogController::createSubSector', ['filter' => 'role:system_administrator,ppdo_administrator']);
