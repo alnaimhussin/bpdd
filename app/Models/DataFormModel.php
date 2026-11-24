@@ -31,7 +31,7 @@ class DataFormModel extends Model
     // =====================================================================
 
     /** Every form, with the counts the list and the state badge need. */
-    public function withCounts(string $search = '', ?int $limit = null, int $offset = 0): array
+    public function withCounts(string $search = '', ?int $limit = null, int $offset = 0, string $sort = 'title'): array
     {
         $p = $this->db->DBPrefix;
 
@@ -50,7 +50,11 @@ class DataFormModel extends Model
                 ->groupEnd();
         }
 
-        $builder->orderBy('f.sort_order', 'ASC')->orderBy('f.title', 'ASC');
+        if ($sort === 'code') {
+            $builder->orderBy('f.code', 'ASC')->orderBy('f.title', 'ASC');
+        } else {
+            $builder->orderBy('f.sort_order', 'ASC')->orderBy('f.title', 'ASC');
+        }
         if ($limit !== null) {
             $builder->limit($limit, $offset);
         }

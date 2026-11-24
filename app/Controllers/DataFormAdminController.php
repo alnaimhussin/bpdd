@@ -32,7 +32,7 @@ class DataFormAdminController extends BaseController
         return view('admin/data_forms/index', [
             'title' => 'Table register',
             'user'  => $this->currentUser(),
-            'forms' => $this->forms->withCounts($search, $perPage, ($page - 1) * $perPage),
+            'forms' => $this->forms->withCounts($search, $perPage, ($page - 1) * $perPage, 'code'),
             'search' => $search,
             'page' => $page,
             'pages' => $pages,
