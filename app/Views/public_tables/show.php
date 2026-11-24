@@ -9,6 +9,7 @@
     <div class="form-actions" style="margin-top:0">
         <a class="button secondary" href="<?= site_url('published-tables') ?>">All published tables</a>
         <a class="button secondary" href="<?= site_url('published-tables/' . $submission['id'] . '/download.csv') ?>">Download (CSV)</a>
+        <a class="button secondary" href="<?= site_url('published-tables/' . $submission['id'] . '/report.pdf') ?>">Download (PDF)</a>
     </div>
 </div>
 

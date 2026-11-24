@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\FormUploader;
+use App\Libraries\PdfReport;
 use App\Models\DataFormModel;
 use App\Models\FormSubmissionModel;
 
@@ -68,6 +69,27 @@ class PublicTablesController extends BaseController
             ->setHeader('Content-Type', 'text/csv; charset=utf-8')
             ->setHeader('Content-Disposition', 'attachment; filename="bpdd-' . strtolower((string) $submission['form_code']) . '-published.csv"')
             ->setBody($csv);
+    }
+
+    /** The public table as a PDF report. */
+    public function report(int $id)
+    {
+        $submission = $this->publicSubmission($id);
+        if (! $submission) {
+            return $this->notFound();
+        }
+
+        $html = view('reports/table', [
+            'submission' => $submission,
+            'columns' => $this->forms->columns((int) $submission['form_id'], (int) $submission['version_no']),
+            'rows' => $this->submissions->rows((int) $submission['id'], 1000),
+            'rowCount' => $this->submissions->countRows((int) $submission['id']),
+        ]);
+
+        return $this->response
+            ->setHeader('Content-Type', 'application/pdf')
+            ->setHeader('Content-Disposition', 'attachment; filename="bpdd-' . strtolower((string) $submission['form_code']) . '-report.pdf"')
+            ->setBody(PdfReport::fromHtml($html, 'landscape'));
     }
 
     /** Only a published, public submission may be read anonymously. */

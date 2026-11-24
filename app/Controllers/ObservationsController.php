@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\ObservationAccess;
+use App\Libraries\PdfReport;
 
 class ObservationsController extends BaseController
 {
@@ -238,6 +239,26 @@ class ObservationsController extends BaseController
             'events' => $events, 'revisions' => $revisions,
             'documents' => $documents, 'canAttach' => $canAttach, 'uploadUrl' => site_url('observations/' . $id . '/documents'),
         ]);
+    }
+
+    /** One observation as a printable PDF report. */
+    public function report(int $id)
+    {
+        $db = db_connect();
+        $row = $db->table('indicator_observations o')->select('o.*, i.code AS indicator_code, i.name AS indicator_name, i.unit, i.definition, i.computation_method, p.label AS period_label, g.name AS geography, f.name AS sector_name, office.name AS office_name')
+            ->join('indicators i', 'i.id = o.indicator_id')->join('sectors f', 'f.id = i.sector_id')
+            ->join('reporting_periods p', 'p.id = o.period_id')->join('geographic_units g', 'g.id = o.geographic_unit_id')->join('offices office', 'office.id = o.office_id')->where('o.id', $id)->get()->getRowArray();
+        if (! $row || ! $this->mayView($row)) {
+            return service('response')->setStatusCode(404)->setBody('Observation not found.');
+        }
+        if ($row['classification'] === 'restricted') {
+            $this->audit('view_restricted', 'indicator_observation', $id);
+        }
+
+        return $this->response
+            ->setHeader('Content-Type', 'application/pdf')
+            ->setHeader('Content-Disposition', 'attachment; filename="bpdd-observation-' . $id . '.pdf"')
+            ->setBody(PdfReport::fromHtml(view('reports/observation', ['row' => $row]), 'portrait'));
     }
 
     public function submit(int $id)

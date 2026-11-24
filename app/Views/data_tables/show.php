@@ -10,6 +10,7 @@
         <a class="button secondary" href="<?= site_url('data-tables') ?>">All published tables</a>
         <a class="button secondary" href="<?= site_url('data-tables/' . $submission['id'] . '/download.csv') ?>">Download (CSV)</a>
         <a class="button secondary" href="<?= site_url('data-tables/' . $submission['id'] . '/download.csv?format=xlsx') ?>">Download (Excel)</a>
+<a class="button secondary" href="<?= site_url('data-tables/' . $submission['id'] . '/report.pdf') ?>">Download (PDF)</a>
     </div>
 </div>
 
