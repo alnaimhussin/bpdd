@@ -42,6 +42,9 @@ if ($canEnterData) {
         'projects'         => ['Projects', 'fa-diagram-project'],
     ];
 }
+if ($isAdmin) {
+    $dataEntry['admin/maps'] = ['Maps', 'fa-map'];
+}
 $dataEntry['data'] = ['Import / export', 'fa-file-arrow-up'];
 $menu['Data entry'] = $dataEntry;
 
@@ -61,7 +64,6 @@ if ($isAdmin) {
     $menu['Data configuration'] = [
         'admin/catalog'    => ['Catalogs and offices', 'fa-list-check'],
         'admin/data-forms' => ['Table register', 'fa-table'],
-        'admin/maps'       => ['Maps', 'fa-map'],
         'admin/geo-map'    => ['Geography map', 'fa-map-location-dot'],
         'admin/tags'       => ['Cross-cutting tags', 'fa-tags'],
     ];
