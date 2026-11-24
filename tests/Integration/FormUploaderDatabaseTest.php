@@ -122,4 +122,19 @@ final class FormUploaderDatabaseTest extends DataTablesDatabaseCase
         $this->assertStringContainsString('Basilan', $csv);
         $this->assertStringContainsString('77', $csv);
     }
+
+    public function testCheckRefusesAnUnknownGeographyWithoutCrashing(): void
+    {
+        $form = $this->makeForm('TST-DF-006');
+        $formId = (int) $form['id'];
+        $this->makeColumns($formId);
+
+        $checked = $this->uploader->check($formId, 1, [
+            ['City / Municipality' => 'No Such Municipality', 'Population' => '10'],
+        ]);
+
+        $this->assertSame([], $checked['rows']);
+        $this->assertNotSame([], $checked['problems']);
+        $this->assertStringContainsString('does not match', $checked['problems'][0]['problem']);
+    }
 }
