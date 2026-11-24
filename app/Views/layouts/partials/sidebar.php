@@ -56,6 +56,7 @@ $menu['Data library'] = [
 $reviews = [];
 if ($canReview) {
     $reviews['data-forms/review'] = ['Data reviews', 'fa-clipboard-check'];
+    $reviews['submission-progress'] = ['Submission progress', 'fa-list-check'];
 }
 $reviews['export-approvals'] = ['Export approvals', 'fa-file-signature'];
 $menu['Reviews and approvals'] = $reviews;
