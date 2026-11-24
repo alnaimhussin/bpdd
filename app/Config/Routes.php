@@ -58,6 +58,12 @@ $routes->group('', ['filter' => 'auth'], static function (RouteCollection $route
     $routes->get('data-forms/(:num)/export', 'DataFormController::export/$1', ['filter' => $submitRoles]);
     $routes->post('data-forms/(:num)/clear', 'DataFormController::clear/$1', ['filter' => $submitRoles]);
     $routes->post('data-forms/(:num)/submit', 'DataFormController::submit/$1', ['filter' => $submitRoles]);
+    $routes->post('data-forms/(:num)/rows', 'DataFormController::addRow/$1', ['filter' => $submitRoles]);
+    $routes->post('data-forms/(:num)/rows/(:num)/delete', 'DataFormController::deleteRow/$1/$2', ['filter' => $submitRoles]);
+
+    // Published tables (read-only, classification enforced in the controller)
+    $routes->get('data-tables', 'DataFormReadController::index');
+    $routes->get('data-tables/(:num)', 'DataFormReadController::show/$1');
 
     // Data reviews (PPDO): queue, validate, return, publish
     $reviewRoles = 'role:system_administrator,ppdo_administrator,ppdo_reviewer,ppdo_approver';

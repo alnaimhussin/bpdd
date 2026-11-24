@@ -31,7 +31,7 @@
     <h2 style="padding:18px 20px 8px;">Questions <small><?= count($columns) ?></small></h2>
     <div class="table-scroll">
         <table>
-            <thead><tr><th>#</th><th>Heading</th><th>Key</th><th>Type</th><th>Unit</th><th>Required</th><th>Total</th></tr></thead>
+            <thead><tr><th>#</th><th>Heading</th><th>Key</th><th>Type</th><th>Unit</th><th>Indicator</th><th>Required</th><th>Total</th></tr></thead>
             <tbody>
             <?php if (! $columns): ?>
                 <tr><td colspan="7" class="empty">No questions yet. <a class="table-link" href="<?= site_url('admin/data-forms/' . $form['id'] . '/questions') ?>">Set the shape</a>.</td></tr>
@@ -43,6 +43,7 @@
                     <td><code><?= esc($column['column_key']) ?></code></td>
                     <td><?= esc(\App\Libraries\FormSchema::COLUMN_TYPES[$column['data_type']] ?? $column['data_type']) ?></td>
                     <td><?= esc($column['unit'] ?? '') ?></td>
+                    <td><?= esc($indicators[(int) ($column['linked_indicator_id'] ?? 0)] ?? '') ?></td>
                     <td><?= (int) $column['is_required'] === 1 ? 'Yes' : '' ?></td>
                     <td><?= (int) $column['is_total'] === 1 ? 'Yes' : '' ?></td>
                 </tr>

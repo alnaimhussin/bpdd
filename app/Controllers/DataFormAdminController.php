@@ -125,6 +125,7 @@ class DataFormAdminController extends BaseController
             'versions' => $this->forms->versions($id),
             'submissions' => $this->submissions->forForm($id),
             'hasData' => $this->forms->hasSubmissions($id),
+            'indicators' => $this->indicators(),
         ]);
     }
 
@@ -145,6 +146,7 @@ class DataFormAdminController extends BaseController
             'form'  => $form,
             'columns' => $this->forms->columns($id, (int) $form['current_version']),
             'types' => FormSchema::COLUMN_TYPES,
+            'indicators' => $this->indicators(),
             'hasData' => $this->forms->hasSubmissions($id),
             'versions' => $this->forms->versions($id),
         ]);
@@ -269,6 +271,7 @@ class DataFormAdminController extends BaseController
                 'help_text' => trim((string) ($row['help_text'] ?? '')),
                 'is_required' => $this->anyTicked($row['is_required'] ?? null),
                 'is_total' => $this->anyTicked($row['is_total'] ?? null),
+                'linked_indicator_id' => ($row['linked_indicator_id'] ?? '') !== '' ? (int) $row['linked_indicator_id'] : null,
             ];
         }
 
@@ -354,6 +357,19 @@ class DataFormAdminController extends BaseController
         }
 
         return $sectorOk && $officeOk && $subOk;
+    }
+
+    /** Active indicators, id => code — name, for the optional link on a question. */
+    private function indicators(): array
+    {
+        $rows = db_connect()->table('indicators')->select('id, code, name')->where('is_active', 1)->orderBy('code')->get()->getResultArray();
+
+        $out = [];
+        foreach ($rows as $row) {
+            $out[(int) $row['id']] = $row['code'] . ' — ' . $row['name'];
+        }
+
+        return $out;
     }
 
     private function formData(?array $form): array

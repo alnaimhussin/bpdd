@@ -16,11 +16,12 @@ Beyond single-value indicators, BPDD can hold matrix-shaped data: a table whose 
 
 1. **Administration → Table register → Add a table** — title, sector, supplying office, classification.
 2. **Questions** — add columns one by one, or paste the headings from a document or spreadsheet and let the types be guessed. Each question has a heading, key, type, unit, required/total flags, optional bounds, list options, and help text.
-3. **Office: Data tables → open the table** — choose the reporting period, download the template, upload the filled sheet, then **Check the sheet** before anything is saved. The check matches headings forgivingly, refuses unknown or missing required columns, validates every value against its type, and writes nothing unless the whole file passes.
+3. **Office: Data tables → open the table** — choose the reporting period, download the template, upload the filled sheet, then **Check the sheet** before anything is saved. The check matches headings forgivingly, refuses unknown or missing required columns, validates every value against its type, and writes nothing unless the whole file passes. Rows can also be typed one at a time on the same screen.
 4. Saved data can be exported as CSV, cleared, and is recorded with an upload history. When the office is ready it sends the table to PPDO; the rows then lock.
 5. **Data reviews** — a reviewer validates or returns the table with a note; an approver publishes it. A submitter cannot validate its own table, and a validator cannot publish its own validation unless it is the system administrator. Each submission keeps a JSON snapshot of the rows it was reviewed on.
+6. **Published tables** — under *Data services → Published tables*, published tables are readable by the permitted audience (public viewers see public; executives see public and internal; PPDO sees published tables at every classification).
 
-Changing a table's questions after it has submissions creates a **new version**, so earlier submissions stay readable against the shape they were filled with. Inline row entry and public read views are still to come.
+Changing a table's questions after it has submissions creates a **new version**, so earlier submissions stay readable against the shape they were filled with. A question can be linked to an indicator: when the table is published, each numeric value in that column becomes a **draft observation** for the linked indicator, which then goes through the normal observation review. Values are skipped when the indicator is not assigned to the office, the row has no geography, or the observation already exists.
 
 ## Requirements
 

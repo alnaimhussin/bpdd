@@ -45,7 +45,7 @@ This describes the initial schema in `app/Database/Migrations/2026_11_23_000001_
 | `form_revisions` | JSON snapshots of a submission's rows taken when it is sent for review, with revision number, actor, reason, and timestamp. |
 | `form_uploads` | Every committed sheet: file name, column mapping, rows offered/written/replaced, and uploader. |
 
-Column types are `TEXT`, `NUMBER`, `DECIMAL`, `PERCENT`, `CURRENCY`, `DATE`, `YEAR`, `SELECT`, and `GEOGRAPHY`. A `GEOGRAPHY` value must match an active `geographic_units` name or PSGC code; the resolved unit id is stored on the row. Imports are all-or-nothing: the sheet is checked in full and nothing is written on any error.
+Column types are `TEXT`, `NUMBER`, `DECIMAL`, `PERCENT`, `CURRENCY`, `DATE`, `YEAR`, `SELECT`, and `GEOGRAPHY`. A `GEOGRAPHY` value must match an active `geographic_units` name or PSGC code; the resolved unit id is stored on the row. Imports are all-or-nothing: the sheet is checked in full and nothing is written on any error. A question may carry a `linked_indicator_id`; publishing the table turns each numeric value in that column into a **draft** `indicator_observations` row (source method `form_table`), unless the indicator is not assigned to the office, the row has no geography, or the observation already exists.
 
 
 

@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Models\DataFormModel;
+use App\Models\FormSubmissionModel;
+
+/**
+ * Read-only access to published tables. The classification rules match the
+ * rest of BPDD: the public sees public, executives see public and internal,
+ * PPDO and the data protection officer see everything published.
+ */
+class DataFormReadController extends BaseController
+{
+    private DataFormModel $forms;
+    private FormSubmissionModel $submissions;
+
+    public function __construct()
+    {
+        $this->forms       = new DataFormModel();
+        $this->submissions = new FormSubmissionModel();
+    }
+
+    public function index()
+    {
+        return view('data_tables/index', [
+            'title' => 'Published tables',
+            'user'  => $this->currentUser(),
+            'submissions' => $this->submissions->publishedFor($this->allowedClassifications()),
+        ]);
+    }
+
+    public function show(int $id)
+    {
+        $submission = $this->submissions->withLabels($id);
+        if (! $submission
+            || $submission['workflow_status'] !== 'published'
+            || ! in_array($submission['classification'], $this->allowedClassifications(), true)
+        ) {
+            return service('response')->setStatusCode(404)->setBody('Table not found.');
+        }
+
+        return view('data_tables/show', [
+            'title' => $submission['form_title'],
+            'user'  => $this->currentUser(),
+            'submission' => $submission,
+            'columns' => $this->forms->columns((int) $submission['form_id'], (int) $submission['version_no']),
+            'rows' => $this->submissions->rows((int) $submission['id'], 1000),
+            'rowCount' => $this->submissions->countRows((int) $submission['id']),
+        ]);
+    }
+
+    /** Which classification levels this account may read when published. */
+    private function allowedClassifications(): array
+    {
+        return match ((string) ($this->currentUser()['role'] ?? '')) {
+            'public_viewer' => ['public'],
+            'executive_read_only' => ['public', 'internal'],
+            'system_administrator', 'ppdo_administrator', 'ppdo_reviewer', 'ppdo_approver', 'data_protection_officer' => ['public', 'internal', 'confidential', 'restricted'],
+            default => ['public', 'internal'],
+        };
+    }
+}

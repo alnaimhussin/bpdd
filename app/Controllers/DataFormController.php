@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Libraries\FormSchema;
 use App\Libraries\FormUploader;
 use App\Models\DataFormModel;
 use App\Models\FormSubmissionModel;
@@ -339,6 +340,141 @@ class DataFormController extends BaseController
 
         return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))
             ->with('message', 'Table sent to PPDO for review.');
+    }
+
+    /** Add one row typed on screen (draft or returned tables only). */
+    public function addRow(int $id)
+    {
+        $context = $this->context($id);
+        if (is_string($context)) {
+            return redirect()->to(site_url('data-forms'))->with('error', $context);
+        }
+        [$form, $officeId] = $context;
+
+        $periodId = (int) $this->request->getPost('period_id');
+        if ($periodId < 1 || ! $this->periodIsOpen($periodId)) {
+            return redirect()->back()->with('error', 'Choose an open reporting period.');
+        }
+
+        $submission = $this->submissions->findFor($id, $periodId, $officeId);
+        if ($submission && FormSubmissionModel::isLocked((string) $submission['workflow_status'])) {
+            return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))
+                ->with('error', 'This submission has been sent for review, so its rows cannot be changed.');
+        }
+        if ($submission && (int) $submission['version_no'] !== (int) $form['current_version']) {
+            return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))
+                ->with('error', 'The questions changed after this period was started, so a row typed here would not fit. Replace the data from a CSV instead.');
+        }
+
+        $columns = $this->forms->columns($id, (int) $form['current_version']);
+        if ($columns === []) {
+            return redirect()->back()->with('error', 'This table has no questions yet.');
+        }
+
+        $posted   = (array) $this->request->getPost('q');
+        $values   = [];
+        $problems = [];
+        $geoId    = null;
+        $refYear  = null;
+
+        foreach ($columns as $column) {
+            $key   = (string) $column['column_key'];
+            $value = trim((string) ($posted[$key] ?? ''));
+
+            if ($value === '' && (int) $column['is_required'] === 1) {
+                $problems[] = 'The question "' . $column['heading'] . '" is required.';
+                continue;
+            }
+
+            if ($value !== '') {
+                $options = [];
+                if (! empty($column['options_json'])) {
+                    $decoded = json_decode((string) $column['options_json'], true);
+                    $options = is_array($decoded) ? $decoded : [];
+                }
+
+                $why = FormSchema::valueProblem(
+                    (string) $column['data_type'],
+                    $value,
+                    (string) $column['heading'],
+                    $options,
+                    $column['min_value'] === null ? null : (float) $column['min_value'],
+                    $column['max_value'] === null ? null : (float) $column['max_value'],
+                );
+
+                if ($why === null && $column['data_type'] === 'GEOGRAPHY') {
+                    $geo = $this->uploader->resolveGeography($value);
+                    $why = $geo === null ? 'The answer to "' . $column['heading'] . '" does not match a city, municipality or barangay in the geographic catalog.' : null;
+                    $geoId = $geo['id'] ?? $geoId;
+                }
+
+                if ($why !== null) {
+                    $problems[] = $why;
+                    continue;
+                }
+
+                if ($column['data_type'] === 'YEAR' && $refYear === null) {
+                    $refYear = (int) $value;
+                }
+            }
+
+            $values[$key] = $value === '' ? null : $value;
+        }
+
+        if ($problems !== []) {
+            return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))->with('error', implode(' ', $problems));
+        }
+
+        $first  = reset($values);
+        $userId = (int) ($this->currentUser()['id'] ?? 0) ?: null;
+
+        if ($submission === null) {
+            $submission = $this->submissions->openOrCreate(
+                $id,
+                (int) $form['current_version'],
+                $periodId,
+                $officeId,
+                (string) $form['classification'],
+                $userId,
+            );
+        }
+
+        $this->submissions->addRow((int) $submission['id'], [
+            'data' => $values,
+            'row_label' => $first === false || $first === null ? null : substr((string) $first, 0, 255),
+            'geography_id' => $geoId,
+            'ref_year' => $refYear,
+        ], ['file_name' => 'Typed on screen', 'uploaded_by' => $userId]);
+
+        $this->audit('add_row', 'data_form', $id, ['period_id' => $periodId]);
+
+        return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))->with('message', 'Row added.');
+    }
+
+    /** Remove one row (draft or returned tables only). */
+    public function deleteRow(int $id, int $rowId)
+    {
+        $context = $this->context($id);
+        if (is_string($context)) {
+            return redirect()->to(site_url('data-forms'))->with('error', $context);
+        }
+        [$form, $officeId] = $context;
+
+        $periodId   = (int) $this->request->getPost('period_id');
+        $submission = $periodId > 0 ? $this->submissions->findFor($id, $periodId, $officeId) : null;
+        if (! $submission) {
+            return redirect()->to(site_url('data-forms/' . $id))->with('error', 'There is no data to change for that period.');
+        }
+        if (FormSubmissionModel::isLocked((string) $submission['workflow_status'])) {
+            return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))
+                ->with('error', 'This submission has been sent for review, so its rows cannot be changed.');
+        }
+
+        $deleted = $this->submissions->deleteRow((int) $submission['id'], $rowId);
+        $this->audit('delete_row', 'data_form', $id, ['period_id' => $periodId, 'row_id' => $rowId, 'deleted' => $deleted]);
+
+        return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))
+            ->with($deleted ? 'message' : 'error', $deleted ? 'Row removed.' : 'That row was not found on this submission.');
     }
 
     // =====================================================================

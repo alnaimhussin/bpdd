@@ -1,7 +1,7 @@
 <?= $this->extend('layouts/main') ?>
 <?= $this->section('styles') ?>
 <style>
-    .columns-table { min-width: 1150px; }
+    .columns-table { min-width: 1320px; }
     .columns-table input[type="text"], .columns-table input[type="number"], .columns-table select {
         width: 100%; min-width: 100px; padding: 7px 8px; font-size: 12px;
         border: 1px solid #cfdbe3; border-radius: 6px; background: #fff;
@@ -55,7 +55,7 @@
                 <thead>
                     <tr>
                         <th>Heading</th><th>Key (blank = auto)</th><th>Type</th><th>Unit</th>
-                        <th class="narrow">Min</th><th class="narrow">Max</th><th>List options</th><th>Help text</th>
+                        <th class="narrow">Min</th><th class="narrow">Max</th><th>List options</th><th>Help text</th><th>Linked indicator</th>
                         <th class="tick">Required</th><th class="tick">Total</th><th></th>
                     </tr>
                 </thead>
@@ -78,6 +78,7 @@
                         <td><input type="number" step="any" name="columns[<?= $i ?>][max_value]" value="<?= esc((string) ($column['max_value'] ?? '')) ?>"></td>
                         <td><input type="text" name="columns[<?= $i ?>][options_text]" value="<?= esc($optionsText) ?>" placeholder="for a list"></td>
                         <td><input type="text" name="columns[<?= $i ?>][help_text]" maxlength="255" value="<?= esc($column['help_text'] ?? '') ?>"></td>
+                        <td><select name="columns[<?= $i ?>][linked_indicator_id]"><option value="">— none —</option><?php foreach ($indicators as $indicatorId => $indicatorLabel): ?><option value="<?= (int) $indicatorId ?>" <?= (int) ($column['linked_indicator_id'] ?? 0) === (int) $indicatorId ? 'selected' : '' ?>><?= esc($indicatorLabel) ?></option><?php endforeach ?></select></td>
                         <td class="tick">
                             <input type="hidden" name="columns[<?= $i ?>][is_required]" value="0">
                             <input type="checkbox" name="columns[<?= $i ?>][is_required]" value="1" <?= $column === null || (int) ($column['is_required'] ?? 1) === 1 ? 'checked' : '' ?>>

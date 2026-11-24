@@ -1,0 +1,37 @@
+<?= $this->extend('layouts/main') ?>
+<?= $this->section('content') ?>
+<div class="page-heading">
+    <div>
+        <div class="eyebrow"><?= esc($submission['form_code']) ?> · <?= esc($submission['sector_name'] ?? '') ?></div>
+        <h1><?= esc($submission['form_title']) ?></h1>
+        <p class="muted"><?= esc($submission['office_name'] ?? '') ?> · <?= esc($submission['period_label'] ?? '') ?> · published</p>
+    </div>
+    <a class="button secondary" href="<?= site_url('data-tables') ?>">All published tables</a>
+</div>
+
+<section class="panel">
+    <ul class="simple-list">
+        <li><strong>Classification</strong><span><?= esc(ucfirst($submission['classification'])) ?></span></li>
+        <li><strong>Rows</strong><span><?= number_format((int) $rowCount) ?></span></li>
+        <li><strong>Published</strong><span><?= esc($submission['published_at'] ?? '') ?></span></li>
+        <li><strong>Version</strong><span><?= (int) $submission['version_no'] ?></span></li>
+    </ul>
+</section>
+
+<section class="panel table-panel">
+    <h2 style="padding:18px 20px 8px;">Data</h2>
+    <div class="table-scroll">
+        <table>
+            <thead><tr><?php foreach ($columns as $column): ?><th><?= esc($column['heading']) ?><?= $column['unit'] ? ' (' . esc($column['unit']) . ')' : '' ?></th><?php endforeach ?></tr></thead>
+            <tbody>
+            <?php foreach ($rows as $row): ?>
+                <tr><?php foreach ($columns as $column): ?><td><?= esc((string) ($row['values'][$column['column_key']] ?? '')) ?></td><?php endforeach ?></tr>
+            <?php endforeach ?>
+            </tbody>
+        </table>
+    </div>
+    <?php if ($rowCount > count($rows)): ?>
+        <p class="muted small-note" style="padding:8px 20px 18px;">Showing the first <?= number_format(count($rows)) ?> of <?= number_format($rowCount) ?> rows.</p>
+    <?php endif ?>
+</section>
+<?= $this->endSection() ?>

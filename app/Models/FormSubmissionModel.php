@@ -43,6 +43,28 @@ class FormSubmissionModel extends Model
         return in_array($status, ['submitted', 'validated', 'published'], true);
     }
 
+    /** Published tables a reader may see, filtered by classification. */
+    public function publishedFor(array $classifications, int $limit = 200): array
+    {
+        if ($classifications === []) {
+            return [];
+        }
+
+        return $this->db->table('form_submissions s')
+            ->select('s.*, f.code AS form_code, f.title AS form_title, sec.name AS sector_name, p.label AS period_label, o.name AS office_name, '
+                . '(SELECT COUNT(*) FROM ' . $this->db->DBPrefix . 'form_rows r WHERE r.submission_id = s.id) AS row_count')
+            ->join('data_forms f', 'f.id = s.form_id')
+            ->join('sectors sec', 'sec.id = f.sector_id', 'left')
+            ->join('reporting_periods p', 'p.id = s.period_id', 'left')
+            ->join('offices o', 'o.id = s.office_id', 'left')
+            ->where('s.workflow_status', 'published')
+            ->whereIn('s.classification', $classifications)
+            ->orderBy('p.starts_on', 'DESC')
+            ->orderBy('f.title', 'ASC')
+            ->limit($limit)
+            ->get()->getResultArray();
+    }
+
     /** The review queue: submissions waiting to be validated, then validated ones waiting to be published. */
     public function reviewQueue(int $limit = 100): array
     {
@@ -233,6 +255,26 @@ class FormSubmissionModel extends Model
         $this->db->table('form_rows')->where('submission_id', $submissionId)->delete();
 
         return $had;
+    }
+
+    /**
+     * Add one row typed on screen.
+     *
+     * @param array{data: array<string, mixed>, row_label: ?string, geography_id: ?int, ref_year: ?int} $row
+     * @param array<string, mixed>                                                                     $meta
+     */
+    public function addRow(int $submissionId, array $row, array $meta = []): array
+    {
+        return $this->appendRows($submissionId, [$row], $meta);
+    }
+
+    /** Remove one row, only when it belongs to the submission. */
+    public function deleteRow(int $submissionId, int $rowId): bool
+    {
+        return (bool) $this->db->table('form_rows')
+            ->where('id', $rowId)
+            ->where('submission_id', $submissionId)
+            ->delete();
     }
 
     /**

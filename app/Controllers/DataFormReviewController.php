@@ -131,8 +131,119 @@ class DataFormReviewController extends BaseController
         ]);
         $this->audit('publish_submission', 'data_form', (int) $submission['form_id'], ['submission_id' => $id]);
 
-        return redirect()->to(site_url('data-forms/review/' . $id))
-            ->with('message', 'Table published for its permitted audience.');
+        [$created, $skipped] = $this->writeLinkedObservations($id);
+
+        $message = 'Table published for its permitted audience.';
+        if ($created > 0) {
+            $message .= ' ' . $created . ' draft observation(s) were created from its linked questions.';
+        }
+        if ($skipped > 0) {
+            $message .= ' ' . $skipped . ' linked value(s) were skipped (no geography, not numeric, indicator not assigned to the office, or already recorded).';
+        }
+
+        return redirect()->to(site_url('data-forms/review/' . $id))->with('message', $message);
+    }
+
+    /**
+     * Turn the numeric values of questions that are linked to indicators into
+     * draft observations, which then go through the normal observation review.
+     *
+     * @return array{0: int, 1: int} created and skipped
+     */
+    private function writeLinkedObservations(int $submissionId): array
+    {
+        $submission = $this->submissions->withLabels($submissionId);
+        if (! $submission) {
+            return [0, 0];
+        }
+
+        $columns = $this->forms->columns((int) $submission['form_id'], (int) $submission['version_no']);
+        $linked  = array_values(array_filter($columns, static fn ($column) => ! empty($column['linked_indicator_id'])));
+        if ($linked === []) {
+            return [0, 0];
+        }
+
+        $rows = $this->submissions->rows($submissionId, 20000);
+        $db   = db_connect();
+        $created = 0;
+        $skipped = 0;
+
+        foreach ($rows as $row) {
+            $geographyId = (int) ($row['geography_id'] ?? 0);
+
+            foreach ($linked as $column) {
+                $type = (string) $column['data_type'];
+                if (! in_array($type, ['NUMBER', 'DECIMAL', 'PERCENT', 'CURRENCY'], true)) {
+                    $skipped++;
+                    continue;
+                }
+                if ($geographyId < 1) {
+                    $skipped++;
+                    continue;
+                }
+
+                $raw = $row['values'][$column['column_key']] ?? null;
+                if (! is_string($raw) && ! is_numeric($raw)) {
+                    $skipped++;
+                    continue;
+                }
+                $numeric = is_string($raw) ? str_replace([',', ' '], '', $raw) : $raw;
+                if (! is_numeric($numeric)) {
+                    $skipped++;
+                    continue;
+                }
+
+                $indicatorId = (int) $column['linked_indicator_id'];
+                $officeId    = (int) $submission['office_id'];
+                $periodId    = (int) $submission['period_id'];
+
+                $assigned = $db->table('indicator_office_assignments')
+                    ->where('indicator_id', $indicatorId)->where('office_id', $officeId)->countAllResults() > 0;
+                if (! $assigned) {
+                    $skipped++;
+                    continue;
+                }
+
+                $exists = $db->table('indicator_observations')
+                    ->where('indicator_id', $indicatorId)->where('period_id', $periodId)
+                    ->where('geographic_unit_id', $geographyId)->where('office_id', $officeId)
+                    ->countAllResults() > 0;
+                if ($exists) {
+                    $skipped++;
+                    continue;
+                }
+
+                $db->table('indicator_observations')->insert([
+                    'indicator_id' => $indicatorId,
+                    'period_id' => $periodId,
+                    'geographic_unit_id' => $geographyId,
+                    'office_id' => $officeId,
+                    'observed_on' => null,
+                    'received_at' => date('Y-m-d H:i:s'),
+                    'numeric_value' => $numeric,
+                    'text_value' => null,
+                    'value_state' => 'reported',
+                    'classification' => (string) $submission['classification'],
+                    'source_name' => substr('Data table ' . $submission['form_code'] . ' — ' . $submission['form_title'], 0, 250),
+                    'source_method' => 'form_table',
+                    'source_url' => null,
+                    'quality_note' => 'From data table submission #' . $submissionId,
+                    'workflow_status' => 'draft',
+                    'submitted_by' => null,
+                    'created_at' => date('Y-m-d H:i:s'),
+                    'updated_at' => date('Y-m-d H:i:s'),
+                ]);
+                $created++;
+            }
+        }
+
+        if ($created > 0 || $skipped > 0) {
+            $this->audit('link_observations', 'data_form', (int) $submission['form_id'], [
+                'submission_id' => $submissionId, 'created' => $created, 'skipped' => $skipped,
+            ]);
+        }
+
+        return [$created, $skipped];
     }
 
     private function back(string $message)

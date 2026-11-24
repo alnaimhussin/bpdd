@@ -133,15 +133,56 @@
         <?php endif ?>
     <?php endif ?>
 
+    <?php if (! $locked && $currentColumns && (! $submission || (int) $version === (int) $currentVersion)): ?>
+        <section class="panel">
+            <h2>Add a row</h2>
+            <p class="muted small-note">Type one row here, or use the CSV upload above for many rows at once.</p>
+            <form method="post" action="<?= site_url('data-forms/' . $form['id'] . '/rows') ?>" class="admin-form">
+                <?= csrf_field() ?>
+                <input type="hidden" name="period_id" value="<?= (int) $periodId ?>">
+                <?php foreach ($currentColumns as $column): ?>
+                    <label><?= esc($column['heading']) ?><?= $column['unit'] ? ' (' . esc($column['unit']) . ')' : '' ?>
+                        <?php if ($column['data_type'] === 'SELECT'): ?>
+                            <?php $choices = json_decode((string) ($column['options_json'] ?? ''), true) ?: []; ?>
+                            <select name="q[<?= esc($column['column_key'], 'attr') ?>]" <?= (int) $column['is_required'] === 1 ? 'required' : '' ?>>
+                                <option value="">—</option>
+                                <?php foreach ($choices as $choice): ?><option value="<?= esc($choice, 'attr') ?>"><?= esc($choice) ?></option><?php endforeach ?>
+                            </select>
+                        <?php else: ?>
+                            <input type="text" name="q[<?= esc($column['column_key'], 'attr') ?>]"
+                                   placeholder="<?= esc(\App\Libraries\FormSchema::exampleFor((string) $column['data_type'], (string) $column['heading'])) ?>"
+                                   <?= in_array($column['data_type'], ['NUMBER', 'DECIMAL', 'PERCENT', 'CURRENCY'], true) ? 'inputmode="numeric"' : '' ?>
+                                   <?= (int) $column['is_required'] === 1 ? 'required' : '' ?>>
+                        <?php endif ?>
+                    </label>
+                <?php endforeach ?>
+                <div class="form-actions">
+                    <button class="button primary">Add this row</button>
+                </div>
+            </form>
+        </section>
+    <?php endif ?>
+
     <?php if ($submission && $rowCount > 0): ?>
         <section class="panel table-panel">
             <h2 style="padding:18px 20px 8px;">Saved data <small><?= number_format($rowCount) ?> row(s)</small></h2>
             <div class="table-scroll">
                 <table>
-                    <thead><tr><?php foreach ($columns as $column): ?><th><?= esc($column['heading']) ?></th><?php endforeach ?></tr></thead>
+                    <thead><tr><?php foreach ($columns as $column): ?><th><?= esc($column['heading']) ?></th><?php endforeach ?><?php if (! $locked): ?><th></th><?php endif ?></tr></thead>
                     <tbody>
                     <?php foreach ($rows as $row): ?>
-                        <tr><?php foreach ($columns as $column): ?><td><?= esc((string) ($row['values'][$column['column_key']] ?? '')) ?></td><?php endforeach ?></tr>
+                        <tr>
+                            <?php foreach ($columns as $column): ?><td><?= esc((string) ($row['values'][$column['column_key']] ?? '')) ?></td><?php endforeach ?>
+                            <?php if (! $locked): ?>
+                                <td>
+                                    <form method="post" action="<?= site_url('data-forms/' . $form['id'] . '/rows/' . $row['id'] . '/delete') ?>" onsubmit="return confirm('Remove this row?');">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="period_id" value="<?= (int) $periodId ?>">
+                                        <button class="button danger compact">Remove</button>
+                                    </form>
+                                </td>
+                            <?php endif ?>
+                        </tr>
                     <?php endforeach ?>
                     </tbody>
                 </table>
