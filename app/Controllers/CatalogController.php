@@ -201,7 +201,7 @@ class CatalogController extends BaseController
     public function createUser()
     {
         $roles = 'system_administrator,ppdo_administrator,ppdo_reviewer,ppdo_approver,office_data_steward,office_submitter,executive_read_only,public_viewer,data_protection_officer';
-        $rules = ['full_name' => 'required|max_length[160]', 'email' => 'required|valid_email|max_length[190]', 'role' => 'required|in_list['.$roles.']', 'password' => 'required|min_length[14]', 'office_id' => 'permit_empty|is_natural_no_zero'];
+        $rules = ['full_name' => 'required|max_length[160]', 'email' => 'required|valid_email|max_length[190]', 'role' => 'required|in_list['.$roles.']', 'password' => 'required|min_length[8]', 'office_id' => 'permit_empty|is_natural_no_zero'];
         if (! $this->validate($rules)) {
             return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()));
         }
