@@ -21,6 +21,12 @@
     .tag-checklist{display:flex;flex-direction:column;gap:6px;margin:14px 0 4px;flex:1 1 100%}
     .tag-check{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;flex:0 0 auto!important;font-weight:400;min-height:0;margin:0}
     .tag-check input[type=checkbox]{width:16px;height:16px;min-height:0;padding:0;margin:0;flex:none}
+    .tag-table th:nth-child(1){width:190px}
+    .tag-table th:nth-child(4){width:110px}
+    .tag-table td{vertical-align:middle}
+    .tag-table th.tag-actions-head,.tag-table td:last-child{text-align:right;width:150px}
+    .tag-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0;white-space:nowrap}
+    .tag-actions .button{min-height:30px;padding:5px 10px;font-size:12px}
 </style>
 
 <?php $activeTab = $selectedId > 0 ? 'tagging' : 'tags'; ?>
@@ -67,7 +73,7 @@
                             <td><?= esc($tag['description'] ?: '—') ?></td>
                             <td><?= number_format((int) $tag['indicator_count']) ?></td>
                             <td>
-                                <div class="inline-action">
+                                <div class="tag-actions">
                                     <a class="table-link" href="<?= site_url('admin/tags?edit=' . $tag['id']) ?>">Edit</a>
                                     <form method="post" action="<?= site_url('admin/tags/' . $tag['id'] . '/delete') ?>" onsubmit="return confirm('Remove this tag? It will be detached from every indicator.');">
                                         <?= csrf_field() ?>
