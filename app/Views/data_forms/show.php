@@ -17,7 +17,8 @@
 <?php if (! $periods): ?>
     <div class="callout"><strong>No open period</strong><span>An administrator must open a reporting period before this table can be filled.</span></div>
 <?php else: ?>
-    <section class="panel">
+    <style>section.panel + section.panel{margin-top:24px}</style>
+<section class="panel">
         <form method="get" action="<?= site_url('data-forms/' . $form['id']) ?>" class="admin-form" style="margin:0">
             <label style="max-width:360px;">Reporting period
                 <select name="period_id" onchange="this.form.submit()">
