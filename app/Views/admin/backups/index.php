@@ -12,6 +12,7 @@
     </form>
 </div>
 
+<style>section.panel + section.panel{margin-top:24px}</style>
 <section class="callout">
     <strong>Restore is a command-line action</strong>
     <span>
