@@ -10,6 +10,17 @@ The initial increment provides a CodeIgniter 4.7.4 application shell, environmen
 
 The work is a foundation for user acceptance review, not a complete production deployment. Excel workbook support, custom spreadsheet mapping, PDF/report builder, GIS file ingestion and map views, cross-cutting tag administration, source file upload, export approvals, privacy-reviewed restricted-data storage, reminders, and backup/restore operations remain to be implemented.
 
+## Data tables
+
+Beyond single-value indicators, BPDD can hold matrix-shaped data: a table whose **columns are the questions** an office answers in each row, for one reporting period. Administrators define the table and its questions; the owning office fills it with a CSV generated from those questions.
+
+1. **Administration → Table register → Add a table** — title, sector, supplying office, classification.
+2. **Questions** — add columns one by one, or paste the headings from a document or spreadsheet and let the types be guessed. Each question has a heading, key, type, unit, required/total flags, optional bounds, list options, and help text.
+3. **Office: Data tables → open the table** — choose the reporting period, download the template, upload the filled sheet, then **Check the sheet** before anything is saved. The check matches headings forgivingly, refuses unknown or missing required columns, validates every value against its type, and writes nothing unless the whole file passes.
+4. Saved data can be exported as CSV, cleared, and is recorded with an upload history.
+
+Changing a table's questions after it has submissions creates a **new version**, so earlier submissions stay readable against the shape they were filled with. Submissions are stored as drafts; review and publication (phase 4) are not wired yet, nor is inline row entry.
+
 ## Requirements
 
 - PHP 8.2 or later with `intl`, `mbstring`, and `mysqli` enabled;

@@ -1,0 +1,175 @@
+<?= $this->extend('layouts/main') ?>
+<?= $this->section('content') ?>
+<div class="page-heading">
+    <div>
+        <div class="eyebrow"><?= esc($form['code']) ?> · <?= esc($form['sector_name'] ?? '') ?></div>
+        <h1><?= esc($form['title']) ?></h1>
+        <p class="muted"><?= esc($form['office_name'] ?? '') ?> · <?= esc(ucfirst($form['classification'])) ?></p>
+    </div>
+    <div class="form-actions" style="margin-top:0">
+        <a class="button secondary" href="<?= site_url('data-forms') ?>">All tables</a>
+        <?php if (in_array($user['role'] ?? '', ['system_administrator', 'ppdo_administrator'], true)): ?>
+            <a class="button secondary" href="<?= site_url('admin/data-forms/' . $form['id']) ?>">Manage this table</a>
+        <?php endif ?>
+    </div>
+</div>
+
+<?php if (! $periods): ?>
+    <div class="callout"><strong>No open period</strong><span>An administrator must open a reporting period before this table can be filled.</span></div>
+<?php else: ?>
+    <section class="panel">
+        <form method="get" action="<?= site_url('data-forms/' . $form['id']) ?>" class="admin-form" style="margin:0">
+            <label style="max-width:360px;">Reporting period
+                <select name="period_id" onchange="this.form.submit()">
+                    <?php foreach ($periods as $period): ?>
+                        <option value="<?= $period['id'] ?>" <?= (int) $period['id'] === (int) $periodId ? 'selected' : '' ?>><?= esc($period['label']) ?> (<?= esc($period['period_type']) ?>)</option>
+                    <?php endforeach ?>
+                </select>
+            </label>
+            <noscript><button class="button secondary">Show</button></noscript>
+        </form>
+
+        <ul class="simple-list" style="margin-top:14px;">
+            <li><strong>Questions</strong><span><?= count($currentColumns) ?> (version <?= (int) $currentVersion ?>)</span></li>
+            <li><strong>This period</strong><span><?= $submission ? 'Started · ' . number_format($rowCount) . ' row(s) · version ' . (int) $version : 'Not filled yet' ?></span></li>
+            <?php if ($submission && (int) $version !== (int) $currentVersion): ?>
+                <li><strong>Shape changed</strong><span>The questions changed after this period was started. Uploading will replace the old rows with the new shape.</span></li>
+            <?php endif ?>
+        </ul>
+    </section>
+
+    <?php if (! $currentColumns): ?>
+        <div class="callout"><strong>Questions not set</strong><span>An administrator must set this table's questions before it can be filled.</span></div>
+    <?php else: ?>
+        <section class="panel">
+            <h2>Take the template, then upload the filled sheet</h2>
+            <p class="muted small-note">The template carries this table's own headings, plus one example line that is ignored when uploaded. Nothing is saved until the check passes.</p>
+            <div class="form-actions" style="justify-content:flex-start;">
+                <a class="button secondary" href="<?= site_url('data-forms/' . $form['id'] . '/template') ?>">Download the template (CSV)</a>
+            </div>
+
+            <form method="post" action="<?= site_url('data-forms/' . $form['id'] . '/check') ?>" enctype="multipart/form-data" class="form-grid" style="margin-top:16px;">
+                <?= csrf_field() ?>
+                <input type="hidden" name="period_id" value="<?= (int) $periodId ?>">
+                <label>Filled CSV
+                    <input type="file" name="sheet" accept=".csv,text/csv" required>
+                </label>
+                <div class="form-actions" style="margin-top:0;align-self:end;">
+                    <button class="button primary">Check the sheet</button>
+                </div>
+            </form>
+        </section>
+
+        <?php if (! empty($preview)): ?>
+            <section class="panel">
+                <h2>Check result — <?= esc($preview['file_name']) ?></h2>
+                <ul class="simple-list">
+                    <li><strong>Rows ready to save</strong><span><?= number_format((int) $preview['ready']) ?></span></li>
+                    <li><strong>Problems</strong><span><?= number_format((int) $preview['problem_count']) ?></span></li>
+                    <li><strong>Rows already saved for this period</strong><span><?= number_format((int) $preview['existing']) ?></span></li>
+                    <?php if (! empty($preview['missing'])): ?>
+                        <li><strong>Required headings missing</strong><span><?= esc(implode(', ', $preview['missing'])) ?></span></li>
+                    <?php endif ?>
+                    <?php if (! empty($preview['unmatched'])): ?>
+                        <li><strong>Headings ignored</strong><span><?= esc(implode(', ', $preview['unmatched'])) ?></span></li>
+                    <?php endif ?>
+                </ul>
+
+                <?php if (! empty($preview['problems'])): ?>
+                    <h3 style="margin-top:18px;">Nothing was saved</h3>
+                    <div class="table-scroll">
+                        <table>
+                            <thead><tr><th>Line</th><th>Problem</th></tr></thead>
+                            <tbody>
+                            <?php foreach ($preview['problems'] as $problem): ?>
+                                <tr><td><?= $problem['row'] > 0 ? number_format((int) $problem['row']) : '—' ?></td><td><?= esc($problem['problem']) ?></td></tr>
+                            <?php endforeach ?>
+                            </tbody>
+                        </table>
+                    </div>
+                    <?php if ((int) $preview['problem_count'] > count($preview['problems'])): ?>
+                        <p class="muted small-note">Showing the first <?= count($preview['problems']) ?> of <?= number_format((int) $preview['problem_count']) ?> problems.</p>
+                    <?php endif ?>
+                    <p class="muted small-note">Fix the sheet and upload it again.</p>
+                <?php else: ?>
+                    <?php if (! empty($preview['sample'])): ?>
+                        <h3 style="margin-top:18px;">First rows of the sheet</h3>
+                        <div class="table-scroll">
+                            <table>
+                                <thead><tr><?php foreach ($currentColumns as $column): ?><th><?= esc($column['heading']) ?></th><?php endforeach ?></tr></thead>
+                                <tbody>
+                                <?php foreach ($preview['sample'] as $sample): ?>
+                                    <tr><?php foreach ($currentColumns as $column): ?><td><?= esc((string) ($sample['data'][$column['column_key']] ?? '')) ?></td><?php endforeach ?></tr>
+                                <?php endforeach ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    <?php endif ?>
+
+                    <form method="post" action="<?= site_url('data-forms/' . $form['id'] . '/commit') ?>" class="admin-form" style="margin-top:16px;">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="period_id" value="<?= (int) $periodId ?>">
+                        <label>When saving
+                            <select name="mode">
+                                <option value="replace">Replace the rows saved for this period</option>
+                                <option value="append" <?= (int) $preview['existing'] === 0 ? 'selected' : '' ?>>Add after the rows already saved</option>
+                            </select>
+                        </label>
+                        <div class="form-actions">
+                            <button class="button primary">Save <?= number_format((int) $preview['ready']) ?> row(s)</button>
+                        </div>
+                    </form>
+                <?php endif ?>
+            </section>
+        <?php endif ?>
+    <?php endif ?>
+
+    <?php if ($submission && $rowCount > 0): ?>
+        <section class="panel table-panel">
+            <h2 style="padding:18px 20px 8px;">Saved data <small><?= number_format($rowCount) ?> row(s)</small></h2>
+            <div class="table-scroll">
+                <table>
+                    <thead><tr><?php foreach ($columns as $column): ?><th><?= esc($column['heading']) ?></th><?php endforeach ?></tr></thead>
+                    <tbody>
+                    <?php foreach ($rows as $row): ?>
+                        <tr><?php foreach ($columns as $column): ?><td><?= esc((string) ($row['values'][$column['column_key']] ?? '')) ?></td><?php endforeach ?></tr>
+                    <?php endforeach ?>
+                    </tbody>
+                </table>
+            </div>
+            <div class="form-actions" style="padding:0 20px 18px;justify-content:flex-start;">
+                <a class="button secondary" href="<?= site_url('data-forms/' . $form['id'] . '/export?period_id=' . (int) $periodId) ?>">Download the saved data (CSV)</a>
+                <form method="post" action="<?= site_url('data-forms/' . $form['id'] . '/clear') ?>" onsubmit="return confirm('Clear every row saved for this period?');">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="period_id" value="<?= (int) $periodId ?>">
+                    <button class="button danger">Clear the rows</button>
+                </form>
+            </div>
+            <?php if ($rowCount > count($rows)): ?>
+                <p class="muted small-note" style="padding:0 20px 18px;">Showing the first <?= number_format(count($rows)) ?> of <?= number_format($rowCount) ?> rows. Download the CSV for all of them.</p>
+            <?php endif ?>
+        </section>
+
+        <?php if ($uploads): ?>
+            <section class="panel table-panel">
+                <h2 style="padding:18px 20px 8px;">Upload history</h2>
+                <div class="table-scroll">
+                    <table>
+                        <thead><tr><th>File</th><th>Rows written</th><th>Replaced</th><th>When</th></tr></thead>
+                        <tbody>
+                        <?php foreach ($uploads as $upload): ?>
+                            <tr>
+                                <td><?= esc($upload['file_name'] ?? '—') ?></td>
+                                <td><?= number_format((int) $upload['rows_written']) ?></td>
+                                <td><?= number_format((int) $upload['rows_replaced']) ?></td>
+                                <td><?= esc($upload['created_at'] ?? '') ?></td>
+                            </tr>
+                        <?php endforeach ?>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        <?php endif ?>
+    <?php endif ?>
+<?php endif ?>
+<?= $this->endSection() ?>

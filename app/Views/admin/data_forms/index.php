@@ -1,0 +1,44 @@
+<?= $this->extend('layouts/main') ?>
+<?= $this->section('content') ?>
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">DATA COLLECTION</div>
+        <h1>Table register</h1>
+        <p class="muted">Tables whose questions offices answer for each reporting period.</p>
+    </div>
+    <a class="button primary" href="<?= site_url('admin/data-forms/new') ?>">＋ Add a table</a>
+</div>
+
+<section class="panel table-panel">
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th>Code</th><th>Table</th><th>Sector</th><th>Supplied by</th><th>Questions</th><th>Submissions</th><th>Rows</th><th>State</th><th></th></tr></thead>
+            <tbody>
+            <?php if (! $forms): ?>
+                <tr><td colspan="9" class="empty">No tables yet. Add one, then give it its questions.</td></tr>
+            <?php endif ?>
+            <?php foreach ($forms as $f): ?>
+                <?php
+                $stateClass = [
+                    'NO_COLUMNS' => 'status-returned_for_correction',
+                    'NO_DATA'    => 'status-submitted',
+                    'HAS_DATA'   => 'status-published',
+                ][$f['state']] ?? '';
+                ?>
+                <tr>
+                    <td><a class="table-link" href="<?= site_url('admin/data-forms/' . $f['id']) ?>"><?= esc($f['code']) ?></a></td>
+                    <td><?= esc($f['title']) ?><small><?= esc(ucfirst($f['classification'])) ?></small></td>
+                    <td><?= esc($f['sector_code'] ?? '—') ?></td>
+                    <td><?= esc($f['office_name'] ?? '—') ?></td>
+                    <td><?= number_format((int) $f['column_count']) ?></td>
+                    <td><?= number_format((int) $f['submission_count']) ?></td>
+                    <td><?= number_format((int) $f['row_count']) ?></td>
+                    <td><span class="status <?= $stateClass ?>"><?= esc(\App\Models\DataFormModel::stateLabel($f['state'])) ?></span></td>
+                    <td><a class="table-link" href="<?= site_url('admin/data-forms/' . $f['id'] . '/questions') ?>">Questions →</a></td>
+                </tr>
+            <?php endforeach ?>
+            </tbody>
+        </table>
+    </div>
+</section>
+<?= $this->endSection() ?>

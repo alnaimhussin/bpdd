@@ -37,11 +37,17 @@ $menu = [
 ];
 
 if ($canEnterData) {
-    $menu['Data entry'] = ['observations/new' => ['Enter data', 'fa-square-plus']];
+    $menu['Data entry'] = [
+        'observations/new' => ['Enter data', 'fa-square-plus'],
+        'data-forms'       => ['Data tables', 'fa-table'],
+    ];
 }
 
 if ($isAdmin) {
-    $menu['Administration'] = ['admin/catalog' => ['Catalogs and offices', 'fa-list-check']];
+    $menu['Administration'] = [
+        'admin/catalog'    => ['Catalogs and offices', 'fa-list-check'],
+        'admin/data-forms' => ['Table register', 'fa-table'],
+    ];
 }
 
 $isActiveFor = static function (string $path) use ($currentPath): string {
@@ -49,12 +55,20 @@ $isActiveFor = static function (string $path) use ($currentPath): string {
         return str_starts_with($currentPath, 'observations') && ! str_starts_with($currentPath, 'observations/new') ? 'active' : '';
     }
 
+    if ($path === 'data-forms') {
+        return str_starts_with($currentPath, 'data-forms') ? 'active' : '';
+    }
+
     if ($path === 'data') {
-        return str_starts_with($currentPath, 'data') ? 'active' : '';
+        return str_starts_with($currentPath, 'data') && ! str_starts_with($currentPath, 'data-forms') ? 'active' : '';
+    }
+
+    if ($path === 'admin/data-forms') {
+        return str_starts_with($currentPath, 'admin/data-forms') ? 'active' : '';
     }
 
     if ($path === 'admin/catalog') {
-        return str_starts_with($currentPath, 'admin/') ? 'active' : '';
+        return str_starts_with($currentPath, 'admin/') && ! str_starts_with($currentPath, 'admin/data-forms') ? 'active' : '';
     }
 
     return $currentPath === $path ? 'active' : '';

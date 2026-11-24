@@ -32,6 +32,8 @@ $pageIcon = $pageIcon ?? match (true) {
     $routePath === 'dashboard'              => 'fa-gauge-high',
     str_starts_with($routePath, 'observations') => 'fa-chart-column',
     str_starts_with($routePath, 'data')     => 'fa-file-arrow-up',
+    str_starts_with($routePath, 'admin/data-forms') => 'fa-table',
+    str_starts_with($routePath, 'data-forms')       => 'fa-table',
     str_starts_with($routePath, 'admin')    => 'fa-list-check',
     str_starts_with($routePath, 'account')  => 'fa-key',
     default                                 => 'fa-gauge-high',
@@ -41,6 +43,8 @@ $pageSubtitle = $pageSubtitle ?? 'Provincial development information and plannin
 
 $pageParent = $pageParent ?? match (true) {
     str_starts_with($routePath, 'observations') => 'Indicator data',
+    str_starts_with($routePath, 'admin/data-forms') => 'Administration',
+    str_starts_with($routePath, 'data-forms')       => 'Data tables',
     str_starts_with($routePath, 'data')         => 'Import / export',
     str_starts_with($routePath, 'admin')        => 'Administration',
     str_starts_with($routePath, 'account')      => 'Account',

@@ -48,4 +48,27 @@ $routes->group('', ['filter' => 'auth'], static function (RouteCollection $route
     $routes->post('admin/users', 'CatalogController::createUser', ['filter' => 'role:system_administrator,ppdo_administrator']);
     $routes->post('admin/users/(:num)/update', 'CatalogController::updateUser/$1', ['filter' => 'role:system_administrator,ppdo_administrator']);
     $routes->post('admin/users/(:num)/toggle', 'CatalogController::toggleUser/$1', ['filter' => 'role:system_administrator,ppdo_administrator']);
+
+    // Data tables that offices fill (CSV template -> check -> save)
+    $routes->get('data-forms', 'DataFormController::index', ['filter' => $submitRoles]);
+    $routes->get('data-forms/(:num)', 'DataFormController::show/$1', ['filter' => $submitRoles]);
+    $routes->get('data-forms/(:num)/template', 'DataFormController::template/$1', ['filter' => $submitRoles]);
+    $routes->post('data-forms/(:num)/check', 'DataFormController::check/$1', ['filter' => $submitRoles]);
+    $routes->post('data-forms/(:num)/commit', 'DataFormController::commit/$1', ['filter' => $submitRoles]);
+    $routes->get('data-forms/(:num)/export', 'DataFormController::export/$1', ['filter' => $submitRoles]);
+    $routes->post('data-forms/(:num)/clear', 'DataFormController::clear/$1', ['filter' => $submitRoles]);
+
+    // The table register and its questions (administrators)
+    $routes->group('admin/data-forms', ['filter' => 'role:system_administrator,ppdo_administrator'], static function (RouteCollection $routes): void {
+        $routes->get('/', 'DataFormAdminController::index');
+        $routes->get('new', 'DataFormAdminController::create');
+        $routes->post('/', 'DataFormAdminController::save');
+        $routes->get('(:num)', 'DataFormAdminController::show/$1');
+        $routes->get('(:num)/edit', 'DataFormAdminController::edit/$1');
+        $routes->post('(:num)/update', 'DataFormAdminController::update/$1');
+        $routes->post('(:num)/delete', 'DataFormAdminController::delete/$1');
+        $routes->get('(:num)/questions', 'DataFormAdminController::columns/$1');
+        $routes->post('(:num)/questions', 'DataFormAdminController::saveColumns/$1');
+        $routes->post('(:num)/questions/paste', 'DataFormAdminController::pasteColumns/$1');
+    });
 });

@@ -33,6 +33,21 @@ This describes the initial schema in `app/Database/Migrations/2026_11_23_000001_
 
 `plan_frameworks` and `plan_targets` hold adopted plan frameworks and indicator targets. `projects` and `indicator_project_links` hold a planning-level PPA/project summary and links to indicators. They are not substitutes for official procurement, accounting, budgeting, or project-management records. `spatial_layers` stores layer metadata and a private storage path; it does not yet ingest GIS geometry or render maps.
 
+## Data tables (matrix data)
+
+| Table | Purpose |
+|---|---|
+| `data_forms` | A table an administrator defines: code, title, sector/sub-sector, supplying office, classification, required flag, status, and current shape version. |
+| `form_versions` | The shape history. A form with submissions moves to a new version when its questions change, so older rows stay readable. |
+| `form_columns` | The questions: heading, stable key, data type, unit, list options, bounds, required/total flags, help text, order, and an optional indicator link. |
+| `form_submissions` | One office's copy of a table for one reporting period: classification, workflow status (draft for now), source fields, and submit/validate/publish slots. Unique per form, period, and office. |
+| `form_rows` | The answers: `data_json` keyed by `column_key`, with the row label, resolved geography, and reference year lifted out for listing. |
+| `form_uploads` | Every committed sheet: file name, column mapping, rows offered/written/replaced, and uploader. |
+
+Column types are `TEXT`, `NUMBER`, `DECIMAL`, `PERCENT`, `CURRENCY`, `DATE`, `YEAR`, `SELECT`, and `GEOGRAPHY`. A `GEOGRAPHY` value must match an active `geographic_units` name or PSGC code; the resolved unit id is stored on the row. Imports are all-or-nothing: the sheet is checked in full and nothing is written on any error.
+
+
+
 ## Classification rules
 
 Use `public` only after publication authorization; `internal` for routine provincial planning use; `confidential` for restricted office/PPDO access; and `restricted` for data requiring a separate privacy/security review. The current implementation applies role checks to restricted observations, but it does not yet provide the separate restricted-data store required for household-level, CBMS, personal, or sensitive incident data. Do not enter those records in BPDD until that architecture is approved and implemented.

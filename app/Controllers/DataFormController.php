@@ -1,0 +1,360 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Libraries\FormUploader;
+use App\Models\DataFormModel;
+use App\Models\FormSubmissionModel;
+
+/**
+ * Filling a data table: choose the reporting period, take the template,
+ * upload the sheet, check it, commit it, and export what is there.
+ */
+class DataFormController extends BaseController
+{
+    private DataFormModel $forms;
+    private FormSubmissionModel $submissions;
+    private FormUploader $uploader;
+
+    public function __construct()
+    {
+        $this->forms       = new DataFormModel();
+        $this->submissions = new FormSubmissionModel();
+        $this->uploader    = new FormUploader($this->forms, $this->submissions);
+    }
+
+    /** The tables an office can fill. */
+    public function index()
+    {
+        $user     = $this->currentUser();
+        $officeId = (int) ($user['office_id'] ?? 0);
+        $canManage = in_array($user['role'] ?? '', ['system_administrator', 'ppdo_administrator'], true);
+
+        $forms = array_values(array_filter(
+            $this->forms->withCounts(''),
+            static fn ($f) => $f['status'] === 'active' && ($canManage || (int) $f['owner_office_id'] === $officeId)
+        ));
+
+        return view('data_forms/index', [
+            'title' => 'Data tables',
+            'user'  => $user,
+            'forms' => $forms,
+        ]);
+    }
+
+    public function show(int $id, ?int $periodId = null)
+    {
+        $context = $this->context($id);
+        if (is_string($context)) {
+            return redirect()->to(site_url('data-forms'))->with('error', $context);
+        }
+        [$form, $officeId] = $context;
+
+        $periods  = $this->openPeriods();
+        $periodId = $this->pickPeriod($periods, $periodId ?? (int) ($this->request->getGet('period_id') ?? 0));
+
+        $submission = null;
+        $version    = (int) $form['current_version'];
+        $rows       = [];
+        $uploads    = [];
+
+        if ($periodId > 0) {
+            $submission = $this->submissions->findFor($id, $periodId, $officeId);
+            if ($submission) {
+                $version = (int) $submission['version_no'];
+                $rows    = $this->submissions->rows((int) $submission['id'], 200);
+                $uploads = $this->submissions->uploads((int) $submission['id']);
+            }
+        }
+
+        return view('data_forms/show', [
+            'title'      => $form['title'],
+            'user'       => $this->currentUser(),
+            'form'       => $form,
+            'periods'    => $periods,
+            'periodId'   => $periodId,
+            'officeId'   => $officeId,
+            'submission' => $submission,
+            'columns'    => $this->forms->columns($id, $version),
+            'currentColumns' => $this->forms->columns($id),
+            'currentVersion' => (int) $form['current_version'],
+            'version'    => $version,
+            'rows'       => $rows,
+            'rowCount'   => $submission ? $this->submissions->countRows((int) $submission['id']) : 0,
+            'uploads'    => $uploads,
+            'preview'    => session()->getFlashdata('form_preview'),
+        ]);
+    }
+
+    /** The blank template generated from the form's questions. */
+    public function template(int $id)
+    {
+        $form = $this->forms->find($id);
+        if (! $form) {
+            return redirect()->to(site_url('data-forms'))->with('error', 'That table does not exist.');
+        }
+        if ($this->forms->columns($id) === []) {
+            return redirect()->to(site_url('data-forms/' . $id))->with('error', 'This table has no questions yet, so there is no template to build.');
+        }
+
+        return $this->response
+            ->setHeader('Content-Type', 'text/csv; charset=utf-8')
+            ->setHeader('Content-Disposition', 'attachment; filename="bpdd-' . strtolower((string) $form['code']) . '-template.csv"')
+            ->setBody($this->uploader->template($id));
+    }
+
+    /** Check an uploaded sheet. Nothing is written here. */
+    public function check(int $id)
+    {
+        $context = $this->context($id);
+        if (is_string($context)) {
+            return redirect()->to(site_url('data-forms'))->with('error', $context);
+        }
+        [$form, $officeId] = $context;
+
+        $periodId = (int) $this->request->getPost('period_id');
+        if ($periodId < 1 || ! $this->periodIsOpen($periodId)) {
+            return redirect()->back()->with('error', 'Choose an open reporting period.');
+        }
+
+        $file = $this->request->getFile('sheet');
+        if (! $file || ! $file->isValid() || $file->hasMoved()) {
+            return redirect()->back()->with('error', 'Choose a CSV file to upload.');
+        }
+        if ($file->getSizeByUnit('mb') > 10) {
+            return redirect()->back()->with('error', 'That file is larger than the 10 MB this upload accepts.');
+        }
+
+        $sheetRows = $this->uploader->readCsv($file->getTempName());
+        if ($sheetRows === []) {
+            return redirect()->back()->with('error', 'The file is empty, or has no header row.');
+        }
+
+        $version = (int) $form['current_version'];
+        $checked = $this->uploader->check($id, $version, $sheetRows);
+
+        $this->putStash($id, $periodId, $officeId, $checked, $file->getClientName());
+
+        $existing = 0;
+        $submission = $this->submissions->findFor($id, $periodId, $officeId);
+        if ($submission) {
+            $existing = $this->submissions->countRows((int) $submission['id']);
+        }
+
+        session()->setFlashdata('form_preview', [
+            'file_name'     => $file->getClientName(),
+            'period_id'     => $periodId,
+            'version'       => $version,
+            'ready'         => count($checked['rows']),
+            'problems'      => array_slice($checked['problems'], 0, 200),
+            'problem_count' => count($checked['problems']),
+            'matched'       => $checked['matched'],
+            'unmatched'     => $checked['unmatched'],
+            'missing'       => $checked['missing'],
+            'sample'        => array_slice($checked['rows'], 0, 5),
+            'existing'      => $existing,
+        ]);
+
+        return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId));
+    }
+
+    /** Write the sheet that was checked. */
+    public function commit(int $id)
+    {
+        $context = $this->context($id);
+        if (is_string($context)) {
+            return redirect()->to(site_url('data-forms'))->with('error', $context);
+        }
+        [$form, $officeId] = $context;
+
+        $periodId = (int) $this->request->getPost('period_id');
+        if ($periodId < 1 || ! $this->periodIsOpen($periodId)) {
+            return redirect()->back()->with('error', 'Choose an open reporting period.');
+        }
+
+        $checked = $this->readStash($id, $periodId, $officeId);
+        if ($checked === null) {
+            return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))
+                ->with('error', 'Nothing has been checked yet. Upload the sheet again.');
+        }
+        if (($checked['problems'] ?? []) !== []) {
+            return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))
+                ->with('error', 'The last check did not pass, so nothing may be written.');
+        }
+
+        $submission = $this->submissions->openOrCreate(
+            $id,
+            (int) $form['current_version'],
+            $periodId,
+            $officeId,
+            (string) $form['classification'],
+            (int) ($this->currentUser()['id'] ?? 0) ?: null,
+        );
+
+        $mode = (string) ($this->request->getPost('mode') ?? 'replace');
+        $mode = $mode === 'append' ? 'append' : 'replace';
+
+        // A shape change after data existed moves the form to a new version.
+        // Replacing is safe (the old rows go anyway); appending would mix two
+        // shapes, so it is refused.
+        if ((int) ($submission['version_no'] ?? 0) !== (int) $form['current_version']) {
+            if ($mode === 'append') {
+                return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))
+                    ->with('error', 'The questions on this table changed after data was first submitted, so rows cannot be appended to the older shape. Replace the data instead, or ask the administrator.');
+            }
+            $this->submissions->update((int) $submission['id'], ['version_no' => (int) $form['current_version']]);
+        }
+
+        try {
+            $result = $this->uploader->commit((int) $submission['id'], $checked, [
+                'mode'        => $mode,
+                'file_name'   => (string) ($checked['file_name'] ?? 'upload.csv'),
+                'uploaded_by' => (int) ($this->currentUser()['id'] ?? 0) ?: null,
+                'mapping'     => $checked['matched'] ?? [],
+            ]);
+        } catch (\Throwable $e) {
+            return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))
+                ->with('error', 'Nothing was written: ' . $e->getMessage());
+        }
+
+        $this->removeStash($id, $periodId, $officeId);
+        $this->audit('import', 'data_form', $id, ['period_id' => $periodId, 'rows' => $result['written'], 'mode' => $mode]);
+
+        return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))
+            ->with('message', $result['written'] . ' row(s) saved'
+                . ($result['replaced'] > 0 ? ', replacing the ' . $result['replaced'] . ' that were there.' : '.'));
+    }
+
+    /** Download the rows already saved for the chosen period. */
+    public function export(int $id)
+    {
+        $context = $this->context($id);
+        if (is_string($context)) {
+            return redirect()->to(site_url('data-forms'))->with('error', $context);
+        }
+        [$form, $officeId] = $context;
+
+        $periodId   = (int) ($this->request->getGet('period_id') ?? 0);
+        $submission = $periodId > 0 ? $this->submissions->findFor($id, $periodId, $officeId) : null;
+        if (! $submission) {
+            return redirect()->to(site_url('data-forms/' . $id))->with('error', 'There is no saved data for that period yet.');
+        }
+
+        $csv = $this->uploader->export((int) $submission['id'], $id, (int) $submission['version_no']);
+
+        return $this->response
+            ->setHeader('Content-Type', 'text/csv; charset=utf-8')
+            ->setHeader('Content-Disposition', 'attachment; filename="bpdd-' . strtolower((string) $form['code']) . '-data.csv"')
+            ->setBody($csv);
+    }
+
+    /** Remove the rows for the chosen period, keeping the submission. */
+    public function clear(int $id)
+    {
+        $context = $this->context($id);
+        if (is_string($context)) {
+            return redirect()->to(site_url('data-forms'))->with('error', $context);
+        }
+        [$form, $officeId] = $context;
+
+        $periodId   = (int) $this->request->getPost('period_id');
+        $submission = $periodId > 0 ? $this->submissions->findFor($id, $periodId, $officeId) : null;
+        if (! $submission) {
+            return redirect()->to(site_url('data-forms/' . $id))->with('error', 'There is no data to clear for that period.');
+        }
+
+        $had = $this->submissions->clearRows((int) $submission['id']);
+        $this->audit('clear', 'data_form', $id, ['period_id' => $periodId, 'rows' => $had]);
+
+        return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))
+            ->with('message', $had . ' row(s) cleared.');
+    }
+
+    // =====================================================================
+    // HELPERS
+    // =====================================================================
+
+    /** @return array{0: array, 1: int}|string The form and this account's office, or an error message. */
+    private function context(int $id)
+    {
+        $form = $this->forms->withLabels($id);
+        if (! $form || $form['status'] !== 'active') {
+            return 'That table is not available.';
+        }
+
+        $user     = $this->currentUser();
+        $officeId = (int) ($user['office_id'] ?? 0);
+        if ($officeId < 1) {
+            return 'Your account is not assigned to an office, so it cannot fill a data table.';
+        }
+
+        $canManage = in_array($user['role'] ?? '', ['system_administrator', 'ppdo_administrator'], true);
+        if (! $canManage && (int) $form['owner_office_id'] !== $officeId) {
+            return 'That table is supplied by another office.';
+        }
+
+        return [$form, $officeId];
+    }
+
+    private function openPeriods(): array
+    {
+        return db_connect()->table('reporting_periods')
+            ->where('is_open', 1)
+            ->orderBy('starts_on', 'DESC')
+            ->get()->getResultArray();
+    }
+
+    private function periodIsOpen(int $periodId): bool
+    {
+        return db_connect()->table('reporting_periods')->where('id', $periodId)->where('is_open', 1)->countAllResults() > 0;
+    }
+
+    private function pickPeriod(array $periods, int $wanted): int
+    {
+        foreach ($periods as $period) {
+            if ((int) $period['id'] === $wanted) {
+                return $wanted;
+            }
+        }
+
+        return $periods === [] ? 0 : (int) $periods[0]['id'];
+    }
+
+    private function stashPath(int $formId, int $periodId, int $officeId): string
+    {
+        $dir = WRITEPATH . 'uploads' . DIRECTORY_SEPARATOR . 'imports';
+        if (! is_dir($dir)) {
+            mkdir($dir, 0775, true);
+        }
+
+        return $dir . DIRECTORY_SEPARATOR . 'form-' . $formId . '-p' . $periodId . '-o' . $officeId . '-s' . session_id() . '.json';
+    }
+
+    private function putStash(int $formId, int $periodId, int $officeId, array $checked, string $fileName): void
+    {
+        $payload = $checked;
+        $payload['file_name'] = $fileName;
+
+        file_put_contents($this->stashPath($formId, $periodId, $officeId), json_encode($payload, JSON_UNESCAPED_UNICODE));
+    }
+
+    private function readStash(int $formId, int $periodId, int $officeId): ?array
+    {
+        $path = $this->stashPath($formId, $periodId, $officeId);
+        if (! is_file($path)) {
+            return null;
+        }
+
+        $decoded = json_decode((string) file_get_contents($path), true);
+
+        return is_array($decoded) ? $decoded : null;
+    }
+
+    private function removeStash(int $formId, int $periodId, int $officeId): void
+    {
+        $path = $this->stashPath($formId, $periodId, $officeId);
+        if (is_file($path)) {
+            @unlink($path);
+        }
+    }
+}
