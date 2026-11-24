@@ -345,6 +345,11 @@ class DataFormController extends BaseController
                 ->with('error', 'This submission is already with PPDO (' . FormSubmissionModel::STATUS_LABELS[$status] . ').');
         }
 
+        if (trim((string) ($submission['source_name'] ?? '')) === '') {
+            return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))
+                ->with('error', 'Add the source for this table before sending it to PPDO.');
+        }
+
         $rows = $this->submissions->countRows((int) $submission['id']);
         if ($rows < 1) {
             return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))
@@ -367,6 +372,66 @@ class DataFormController extends BaseController
 
         return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))
             ->with('message', 'Table sent to PPDO for review.');
+    }
+
+    /** Save the source citation for this period's submission. */
+    public function saveSource(int $id)
+    {
+        $context = $this->context($id);
+        if (is_string($context)) {
+            return redirect()->to(site_url('data-forms'))->with('error', $context);
+        }
+        [$form, $officeId] = $context;
+
+        $periodId = (int) $this->request->getPost('period_id');
+        if ($periodId < 1 || ! $this->periodIsOpen($periodId)) {
+            return redirect()->back()->with('error', 'Choose an open reporting period.');
+        }
+
+        $submission = $this->submissions->findFor($id, $periodId, $officeId);
+        if ($submission && FormSubmissionModel::isLocked((string) $submission['workflow_status'])) {
+            return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))
+                ->with('error', 'This submission has been sent for review, so its source cannot be changed.');
+        }
+
+        if (! $this->validate([
+            'source_name' => 'required|max_length[255]',
+            'source_url' => 'permit_empty|max_length[1000]',
+            'notes' => 'permit_empty',
+        ])) {
+            return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()));
+        }
+
+        $sourceName = trim((string) $this->request->getPost('source_name'));
+        $sourceUrl  = trim((string) $this->request->getPost('source_url'));
+        $notes      = trim((string) $this->request->getPost('notes'));
+
+        if ($sourceUrl !== '') {
+            $scheme = strtolower((string) parse_url($sourceUrl, PHP_URL_SCHEME));
+            if (! filter_var($sourceUrl, FILTER_VALIDATE_URL) || ! in_array($scheme, ['http', 'https'], true)) {
+                return redirect()->back()->withInput()->with('error', 'The source link must be a valid HTTP or HTTPS URL.');
+            }
+        }
+
+        if (! $submission) {
+            $submission = $this->submissions->openOrCreate(
+                $id,
+                (int) $form['current_version'],
+                $periodId,
+                $officeId,
+                (string) $form['classification'],
+                (int) ($this->currentUser()['id'] ?? 0) ?: null,
+            );
+        }
+
+        $this->submissions->update((int) $submission['id'], [
+            'source_name' => $sourceName,
+            'source_url'  => $sourceUrl !== '' ? $sourceUrl : null,
+            'notes'       => $notes !== '' ? $notes : null,
+        ]);
+        $this->audit('source', 'data_form', $id, ['period_id' => $periodId]);
+
+        return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))->with('message', 'Source saved.');
     }
 
     /** Add one row typed on screen (draft or returned tables only). */

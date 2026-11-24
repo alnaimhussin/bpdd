@@ -33,6 +33,10 @@
             <li><strong>Questions</strong><span><?= count($currentColumns) ?> (version <?= (int) $currentVersion ?>)</span></li>
             <li><strong>This period</strong><span><?= $submission ? 'Started · ' . number_format($rowCount) . ' row(s) · version ' . (int) $version : 'Not filled yet' ?></span></li>
             <li><strong>Status</strong><span><span class="status status-<?= esc($submission['workflow_status'] ?? 'draft') ?>"><?= esc($statusLabel) ?></span></span></li>
+            <li><strong>Source</strong><span><?= $submission && $submission['source_name'] ? esc($submission['source_name']) : 'Not recorded yet' ?><?php if ($submission && $submission['source_url']): ?> · <a href="<?= esc($submission['source_url'], 'attr') ?>" target="_blank" rel="noopener noreferrer">Open</a><?php endif ?></span></li>
+            <?php if ($submission && ! empty($submission['notes'])): ?>
+                <li><strong>Notes</strong><span><?= esc($submission['notes']) ?></span></li>
+            <?php endif ?>
             <?php if ($submission && (int) $version !== (int) $currentVersion): ?>
                 <li><strong>Shape changed</strong><span>The questions changed after this period was started. Uploading will replace the old rows with the new shape.</span></li>
             <?php endif ?>
@@ -43,6 +47,29 @@
         <div class="callout"><strong>With PPDO</strong><span>This table has been sent for review, so its rows are locked. It can be changed only if PPDO returns it for correction.</span></div>
     <?php elseif ($submission && $submission['workflow_status'] === 'returned_for_correction'): ?>
         <div class="callout"><strong>Returned for correction</strong><span><?= esc($submission['review_note'] ?: 'PPDO asked for a correction. Fix the rows and send the table again.') ?></span></div>
+    <?php endif ?>
+
+    <?php if (! $locked): ?>
+    <section class="panel">
+        <h2>Source</h2>
+        <p class="muted small-note">Every table must cite where its figures come from before it can be sent to PPDO.</p>
+        <form method="post" action="<?= site_url('data-forms/' . $form['id'] . '/source') ?>" class="admin-form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="period_id" value="<?= (int) $periodId ?>">
+            <label>Source name
+                <input type="text" name="source_name" maxlength="255" required value="<?= esc($submission['source_name'] ?? '') ?>" placeholder="PSA, 2020 Census of Population and Housing">
+            </label>
+            <label>Source link
+                <input type="url" name="source_url" maxlength="1000" value="<?= esc($submission['source_url'] ?? '') ?>" placeholder="https://">
+            </label>
+            <label class="wide">Notes
+                <textarea name="notes" rows="2"><?= esc($submission['notes'] ?? '') ?></textarea>
+            </label>
+            <div class="form-actions">
+                <button class="button secondary">Save source</button>
+            </div>
+        </form>
+    </section>
     <?php endif ?>
 
     <?php if (! $currentColumns): ?>

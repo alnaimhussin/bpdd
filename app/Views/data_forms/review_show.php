@@ -19,6 +19,8 @@ $status = (string) $submission['workflow_status'];
     <ul class="simple-list">
         <li><strong>Status</strong><span><span class="status status-<?= esc($status) ?>"><?= esc(\App\Models\FormSubmissionModel::STATUS_LABELS[$status] ?? $status) ?></span></span></li>
         <li><strong>Classification</strong><span><?= esc(ucfirst($submission['classification'])) ?></span></li>
+        <li><strong>Source</strong><span><?= esc($submission['source_name'] ?? '—') ?><?php if (! empty($submission['source_url'])): ?> · <a href="<?= esc($submission['source_url'], 'attr') ?>" target="_blank" rel="noopener noreferrer">Open</a><?php endif ?></span></li>
+        <?php if (! empty($submission['notes'])): ?><li><strong>Notes</strong><span><?= esc($submission['notes']) ?></span></li><?php endif ?>
         <li><strong>Rows</strong><span><?= number_format((int) $rowCount) ?> on version <?= (int) $submission['version_no'] ?></span></li>
         <li><strong>Submitted</strong><span><?= esc($submission['submitted_at'] ?? '—') ?></span></li>
         <li><strong>Validated</strong><span><?= esc($submission['validated_at'] ?? '—') ?></span></li>

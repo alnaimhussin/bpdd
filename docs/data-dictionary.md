@@ -40,7 +40,7 @@ This describes the initial schema in `app/Database/Migrations/2026_11_23_000001_
 | `data_forms` | A table an administrator defines: code, title, sector/sub-sector, supplying office, classification, required flag, status, and current shape version. |
 | `form_versions` | The shape history. A form with submissions moves to a new version when its questions change, so older rows stay readable. |
 | `form_columns` | The questions: heading, stable key, data type, unit, list options, bounds, required/total flags, help text, order, and an optional indicator link. |
-| `form_submissions` | One office's copy of a table for one reporting period: classification, workflow status (draft, submitted, validated, returned for correction, published), reviewer note, source fields, and submit/validate/publish actors and times. Unique per form, period, and office. |
+| `form_submissions` | One office's copy of a table for one reporting period: classification, workflow status (draft, submitted, validated, returned for correction, published), reviewer note, source fields (a source name is required before submission), and submit/validate/publish actors and times. Unique per form, period, and office. |
 | `form_rows` | The answers: `data_json` keyed by `column_key`, with the row label, resolved geography, and reference year lifted out for listing. |
 | `form_revisions` | JSON snapshots of a submission's rows taken when it is sent for review, with revision number, actor, reason, and timestamp. |
 | `form_uploads` | Every committed sheet: file name, column mapping, rows offered/written/replaced, and uploader. |

@@ -58,6 +58,7 @@ $routes->group('', ['filter' => 'auth'], static function (RouteCollection $route
     $routes->get('data-forms/(:num)/export', 'DataFormController::export/$1', ['filter' => $submitRoles]);
     $routes->post('data-forms/(:num)/clear', 'DataFormController::clear/$1', ['filter' => $submitRoles]);
     $routes->post('data-forms/(:num)/submit', 'DataFormController::submit/$1', ['filter' => $submitRoles]);
+    $routes->post('data-forms/(:num)/source', 'DataFormController::saveSource/$1', ['filter' => $submitRoles]);
     $routes->post('data-forms/(:num)/rows', 'DataFormController::addRow/$1', ['filter' => $submitRoles]);
     $routes->post('data-forms/(:num)/rows/(:num)/delete', 'DataFormController::deleteRow/$1/$2', ['filter' => $submitRoles]);
 

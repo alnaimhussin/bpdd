@@ -16,6 +16,8 @@
 <section class="panel">
     <ul class="simple-list">
         <li><strong>Classification</strong><span><?= esc(ucfirst($submission['classification'])) ?></span></li>
+        <li><strong>Source</strong><span><?= esc($submission['source_name'] ?? '—') ?><?php if (! empty($submission['source_url'])): ?> · <a href="<?= esc($submission['source_url'], 'attr') ?>" target="_blank" rel="noopener noreferrer">Open</a><?php endif ?></span></li>
+        <?php if (! empty($submission['notes'])): ?><li><strong>Notes</strong><span><?= esc($submission['notes']) ?></span></li><?php endif ?>
         <li><strong>Rows</strong><span><?= number_format((int) $rowCount) ?></span></li>
         <li><strong>Published</strong><span><?= esc($submission['published_at'] ?? '') ?></span></li>
         <li><strong>Version</strong><span><?= (int) $submission['version_no'] ?></span></li>
