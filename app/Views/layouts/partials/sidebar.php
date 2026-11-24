@@ -54,6 +54,7 @@ if ($isAdmin) {
         'admin/users'      => ['User accounts', 'fa-users'],
         'admin/tags'       => ['Cross-cutting tags', 'fa-tags'],
         'admin/geo-map'    => ['Geography map', 'fa-map-location-dot'],
+        'admin/maps'       => ['Maps', 'fa-map'],
         'admin/data-forms' => ['Table register', 'fa-table'],
     ];
 }
@@ -129,6 +130,10 @@ $isActiveFor = static function (string $path) use ($currentPath): string {
         return str_starts_with($currentPath, 'admin/geo-map') ? 'active' : '';
     }
 
+    if ($path === 'admin/maps') {
+        return str_starts_with($currentPath, 'admin/maps') ? 'active' : '';
+    }
+
     if ($path === 'admin/users') {
         return str_starts_with($currentPath, 'admin/users') ? 'active' : '';
     }
@@ -138,7 +143,7 @@ $isActiveFor = static function (string $path) use ($currentPath): string {
     }
 
     if ($path === 'admin/catalog') {
-        return str_starts_with($currentPath, 'admin/') && ! str_starts_with($currentPath, 'admin/data-forms') && ! str_starts_with($currentPath, 'admin/tags') && ! str_starts_with($currentPath, 'admin/geo-map') && ! str_starts_with($currentPath, 'admin/users') && ! str_starts_with($currentPath, 'admin/backups') && ! str_starts_with($currentPath, 'admin/audit') && ! str_starts_with($currentPath, 'admin/mail') ? 'active' : '';
+        return str_starts_with($currentPath, 'admin/') && ! str_starts_with($currentPath, 'admin/data-forms') && ! str_starts_with($currentPath, 'admin/tags') && ! str_starts_with($currentPath, 'admin/geo-map') && ! str_starts_with($currentPath, 'admin/maps') && ! str_starts_with($currentPath, 'admin/users') && ! str_starts_with($currentPath, 'admin/backups') && ! str_starts_with($currentPath, 'admin/audit') && ! str_starts_with($currentPath, 'admin/mail') ? 'active' : '';
     }
 
     return $currentPath === $path ? 'active' : '';
