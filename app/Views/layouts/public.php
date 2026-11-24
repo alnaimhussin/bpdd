@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="<?= base_url('assets/vendor/font/source-sans-pro.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/vendor/font-awesome/css/fontawesome.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/vendor/font-awesome/css/solid.min.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/app.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/app.css') ?>?v=<?= filemtime(ROOTPATH . 'assets/css/app.css') ?>">
     <style>
         body { margin: 0; background: #f4f7f9; color: #172b3a; font-family: 'Source Sans Pro', sans-serif; }
         .public-header { background: linear-gradient(110deg, #450a0a, #7f1d1d 58%, #991b1b); color: #fff; }
