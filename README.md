@@ -188,6 +188,29 @@ rows. Each payload records its key id; rotating the key currently means sealing
 with the new key and re-encrypting decrypted rows — plan that as a maintenance
 window. Source-document files live outside the database and are not covered by
 this field encryption.
+## Sample data for demos and checks
+
+```bash
+php spark bpdd:sample-data            # load
+php spark bpdd:sample-data --remove   # remove
+```
+
+The dataset follows the usual PDPFP/PDIP sections — population and growth,
+poverty and service access, infrastructure (roads, electricity, water),
+environment, institutional capacity and an investment programme:
+
+- 13 indicators across the six sectors, with cross-cutting tags (GAD, climate,
+  DRRM, SDG, underserved areas);
+- 13 published observations for 2025 (public, internal and one restricted
+  record) with an illustrative source note;
+- three reporting periods (2024, 2025 closed; 2026 open);
+- one published data table, **Municipal road inventory**, with four LGU rows;
+- five sample projects with funding, status and accomplishment; and
+- five sample LGU geographies so the table and projects have places.
+
+Every row is labelled `[SAMPLE]` or `SMP-` and cites
+“Illustrative figure — not an official statistic”. Remove it before entering
+real data; never treat it as official.
 ## Deployment checklist
 
 1. **Configuration** — copy `env` to `.env`, set `CI_ENVIRONMENT = production`,
