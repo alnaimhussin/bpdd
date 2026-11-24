@@ -26,6 +26,7 @@ $isActive    = static fn (string $path): string => $currentPath === $path ? 'act
 $canEnterData = in_array($sbRole, ['system_administrator', 'ppdo_administrator', 'office_submitter', 'office_data_steward'], true);
 $isAdmin      = in_array($sbRole, ['system_administrator', 'ppdo_administrator'], true);
 $canReview    = in_array($sbRole, ['system_administrator', 'ppdo_administrator', 'ppdo_reviewer', 'ppdo_approver'], true);
+$isDataProtection = in_array($sbRole, ['system_administrator', 'data_protection_officer'], true);
 
 $menu = [
     'Overview' => [
@@ -49,7 +50,14 @@ if ($isAdmin) {
     $menu['Administration'] = [
         'admin/catalog'    => ['Catalogs and offices', 'fa-list-check'],
         'admin/tags'       => ['Cross-cutting tags', 'fa-tags'],
+        'admin/geo-map'    => ['Geography map', 'fa-map-location-dot'],
         'admin/data-forms' => ['Table register', 'fa-table'],
+    ];
+}
+
+if ($isDataProtection) {
+    $menu['Data protection'] = [
+        'restricted-data' => ['Restricted data', 'fa-lock'],
     ];
 }
 
@@ -84,12 +92,20 @@ $isActiveFor = static function (string $path) use ($currentPath): string {
         return str_starts_with($currentPath, 'admin/data-forms') ? 'active' : '';
     }
 
+    if ($path === 'restricted-data') {
+        return str_starts_with($currentPath, 'restricted-data') ? 'active' : '';
+    }
+
+    if ($path === 'admin/geo-map') {
+        return str_starts_with($currentPath, 'admin/geo-map') ? 'active' : '';
+    }
+
     if ($path === 'admin/tags') {
         return str_starts_with($currentPath, 'admin/tags') ? 'active' : '';
     }
 
     if ($path === 'admin/catalog') {
-        return str_starts_with($currentPath, 'admin/') && ! str_starts_with($currentPath, 'admin/data-forms') && ! str_starts_with($currentPath, 'admin/tags') ? 'active' : '';
+        return str_starts_with($currentPath, 'admin/') && ! str_starts_with($currentPath, 'admin/data-forms') && ! str_starts_with($currentPath, 'admin/tags') && ! str_starts_with($currentPath, 'admin/geo-map') ? 'active' : '';
     }
 
     return $currentPath === $path ? 'active' : '';

@@ -76,6 +76,10 @@ class DataFormReadController extends BaseController
             return service('response')->setStatusCode(404)->setBody('Table not found.');
         }
 
+        if ($submission['classification'] === 'restricted') {
+            $this->audit('export_restricted', 'data_form', (int) $submission['id'], ['format' => 'pdf']);
+        }
+
         $html = view('reports/table', [
             'submission' => $submission,
             'columns' => $this->forms->columns((int) $submission['form_id'], (int) $submission['version_no']),
@@ -98,6 +102,10 @@ class DataFormReadController extends BaseController
             || ! in_array($submission['classification'], $this->allowedClassifications(), true)
         ) {
             return service('response')->setStatusCode(404)->setBody('Table not found.');
+        }
+
+        if ($submission['classification'] === 'restricted') {
+            $this->audit('export_restricted', 'data_form', (int) $submission['id'], ['format' => 'csv']);
         }
 
         $uploader = new FormUploader($this->forms, $this->submissions);
@@ -123,7 +131,8 @@ class DataFormReadController extends BaseController
         return match ((string) ($this->currentUser()['role'] ?? '')) {
             'public_viewer' => ['public'],
             'executive_read_only' => ['public', 'internal'],
-            'system_administrator', 'ppdo_administrator', 'ppdo_reviewer', 'ppdo_approver', 'data_protection_officer' => ['public', 'internal', 'confidential', 'restricted'],
+            'system_administrator', 'data_protection_officer' => ['public', 'internal', 'confidential', 'restricted'],
+            'ppdo_administrator', 'ppdo_reviewer', 'ppdo_approver' => ['public', 'internal', 'confidential'],
             default => ['public', 'internal'],
         };
     }

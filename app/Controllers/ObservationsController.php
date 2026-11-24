@@ -28,6 +28,11 @@ class ObservationsController extends BaseController
         } else {
             $builder->whereIn('o.classification', ['public', 'internal', 'confidential']);
         }
+        $geographicFilter = (int) ($this->request->getGet('geographic_unit_id') ?? 0);
+        if ($geographicFilter > 0) {
+            $builder->where('o.geographic_unit_id', $geographicFilter);
+        }
+
         if (in_array(($user['role'] ?? ''), ['executive_read_only', 'public_viewer'], true)) {
             $builder->where('o.workflow_status', 'published');
         }

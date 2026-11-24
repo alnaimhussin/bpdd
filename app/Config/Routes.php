@@ -51,6 +51,12 @@ $routes->group('', ['filter' => 'auth'], static function (RouteCollection $route
     $routes->post('documents/(:num)/delete', 'SourceDocumentController::delete/$1');
     $routes->get('admin/catalog', 'CatalogController::index', ['filter' => 'role:system_administrator,ppdo_administrator']);
     $routes->get('admin/tags', 'TagController::index', ['filter' => 'role:system_administrator,ppdo_administrator']);
+    $routes->get('admin/geo-map', 'GeoController::index', ['filter' => 'role:system_administrator,ppdo_administrator']);
+    $routes->post('admin/geo-map/import', 'GeoController::import', ['filter' => 'role:system_administrator,ppdo_administrator']);
+    $routes->get('admin/geo-map/units.geojson', 'GeoController::unitsGeoJson', ['filter' => 'role:system_administrator,ppdo_administrator']);
+    $routes->get('admin/geo-map/template.csv', 'GeoController::template', ['filter' => 'role:system_administrator,ppdo_administrator']);
+    $routes->get('restricted-data', 'RestrictedDataController::index', ['filter' => 'role:system_administrator,data_protection_officer']);
+    $routes->get('restricted-data/observations.csv', 'RestrictedDataController::observationsCsv', ['filter' => 'role:system_administrator,data_protection_officer']);
     $routes->post('admin/tags', 'TagController::create', ['filter' => 'role:system_administrator,ppdo_administrator']);
     $routes->post('admin/tags/(:num)/update', 'TagController::update/$1', ['filter' => 'role:system_administrator,ppdo_administrator']);
     $routes->post('admin/tags/(:num)/delete', 'TagController::delete/$1', ['filter' => 'role:system_administrator,ppdo_administrator']);

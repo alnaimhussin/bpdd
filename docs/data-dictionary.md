@@ -11,7 +11,7 @@ This describes the initial schema in `app/Database/Migrations/2026_11_23_000001_
 | `users` | Named account, assigned office, role, password hash, activation, and forced password-change state. |
 | `indicator_office_assignments` | Which office reports each indicator, with primary/alternate stewards and a due day. |
 | `indicators` | Code, definition, calculation method, unit, numeric type, bounds, classification, and sector. |
-| `geographic_units` | Parent-child hierarchy and official code slot. No boundary geometry is invented or seeded. |
+| `geographic_units` | Parent-child hierarchy and official code slot. `geometry_json` holds an optional GeoJSON boundary imported by an administrator; no boundary is invented or seeded. |
 | `reporting_periods` | Period label/type, start/end, due date, and open/closed state. |
 | `cross_cutting_tags`, `indicator_tags` | GAD/GESI, vulnerable groups, climate, DRRM, peace sensitivity, SDGs, municipal equity, and underserved areas. Tags are administered at `admin/tags` and assigned to indicators there. |
 

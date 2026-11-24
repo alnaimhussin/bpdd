@@ -12,11 +12,11 @@ final class DataFormAccess
     {
         $role = $user['role'] ?? '';
 
+        if (($submission['classification'] ?? 'internal') === 'restricted') {
+            return in_array($role, ['system_administrator', 'data_protection_officer'], true);
+        }
         if (in_array($role, ['system_administrator', 'ppdo_administrator', 'ppdo_reviewer', 'ppdo_approver', 'data_protection_officer'], true)) {
             return true;
-        }
-        if (($submission['classification'] ?? 'internal') === 'restricted') {
-            return false;
         }
 
         return in_array($role, ['office_submitter', 'office_data_steward'], true)
