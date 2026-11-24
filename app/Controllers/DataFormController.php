@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\FormSchema;
+use App\Libraries\Spreadsheet;
 use App\Libraries\FormUploader;
 use App\Models\DataFormModel;
 use App\Models\FormSubmissionModel;
@@ -103,6 +104,15 @@ class DataFormController extends BaseController
             return redirect()->to(site_url('data-forms/' . $id))->with('error', 'This table has no questions yet, so there is no template to build.');
         }
 
+        $format = strtolower((string) ($this->request->getGet('format') ?? 'csv'));
+
+        if ($format === 'xlsx') {
+            return $this->response
+                ->setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+                ->setHeader('Content-Disposition', 'attachment; filename="bpdd-' . strtolower((string) $form['code']) . '-template.xlsx"')
+                ->setBody($this->uploader->templateXlsx($id));
+        }
+
         return $this->response
             ->setHeader('Content-Type', 'text/csv; charset=utf-8')
             ->setHeader('Content-Disposition', 'attachment; filename="bpdd-' . strtolower((string) $form['code']) . '-template.csv"')
@@ -131,13 +141,23 @@ class DataFormController extends BaseController
 
         $file = $this->request->getFile('sheet');
         if (! $file || ! $file->isValid() || $file->hasMoved()) {
-            return redirect()->back()->with('error', 'Choose a CSV file to upload.');
+            return redirect()->back()->with('error', 'Choose a CSV or Excel file to upload.');
         }
         if ($file->getSizeByUnit('mb') > 10) {
             return redirect()->back()->with('error', 'That file is larger than the 10 MB this upload accepts.');
         }
 
-        $sheetRows = $this->uploader->readCsv($file->getTempName());
+        $extension = strtolower((string) $file->getClientExtension());
+        if (! in_array($extension, Spreadsheet::EXTENSIONS, true)) {
+            return redirect()->back()->with('error', 'Upload a CSV, .xlsx or .xls file.');
+        }
+
+        try {
+            $sheetRows = $this->uploader->readSheet($file->getTempName(), $extension);
+        } catch (\Throwable $e) {
+            return redirect()->back()->with('error', 'The spreadsheet could not be read: ' . $e->getMessage());
+        }
+
         if ($sheetRows === []) {
             return redirect()->back()->with('error', 'The file is empty, or has no header row.');
         }
@@ -256,6 +276,13 @@ class DataFormController extends BaseController
         $submission = $periodId > 0 ? $this->submissions->findFor($id, $periodId, $officeId) : null;
         if (! $submission) {
             return redirect()->to(site_url('data-forms/' . $id))->with('error', 'There is no saved data for that period yet.');
+        }
+
+        if (strtolower((string) ($this->request->getGet('format') ?? 'csv')) === 'xlsx') {
+            return $this->response
+                ->setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+                ->setHeader('Content-Disposition', 'attachment; filename="bpdd-' . strtolower((string) $form['code']) . '-data.xlsx"')
+                ->setBody($this->uploader->exportXlsx((int) $submission['id'], $id, (int) $submission['version_no']));
         }
 
         $csv = $this->uploader->export((int) $submission['id'], $id, (int) $submission['version_no']);

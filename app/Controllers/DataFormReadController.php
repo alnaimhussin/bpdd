@@ -63,6 +63,14 @@ class DataFormReadController extends BaseController
         }
 
         $uploader = new FormUploader($this->forms, $this->submissions);
+
+        if (strtolower((string) ($this->request->getGet('format') ?? 'csv')) === 'xlsx') {
+            return $this->response
+                ->setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+                ->setHeader('Content-Disposition', 'attachment; filename="bpdd-' . strtolower((string) $submission['form_code']) . '-published.xlsx"')
+                ->setBody($uploader->exportXlsx((int) $submission['id'], (int) $submission['form_id'], (int) $submission['version_no']));
+        }
+
         $csv = $uploader->export((int) $submission['id'], (int) $submission['form_id'], (int) $submission['version_no']);
 
         return $this->response

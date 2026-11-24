@@ -6,9 +6,9 @@ BPDD is a planning data repository for validated, source-attributed provincial d
 
 ## Current implementation
 
-The initial increment provides a CodeIgniter 4.7.4 application shell, environment-driven MySQL/MariaDB connection, core catalogs and observation schema, six sector and cross-cutting tag records, a PPDO office and province-level geography placeholder without an invented PSGC code, first administrator bootstrap command, catalog/user administration with editable roles and office assignments, office-scoped observation entry, revision snapshots, review/return/validation/publication actions, role and data-classification checks, sign-in throttling, audit events, framework error pages, and CSV template/import/export with row-level validation and error reports.
+The initial increment provides a CodeIgniter 4.7.4 application shell, environment-driven MySQL/MariaDB connection, core catalogs and observation schema, six sector and cross-cutting tag records, a PPDO office and province-level geography placeholder without an invented PSGC code, first administrator bootstrap command, catalog/user administration with editable roles and office assignments, office-scoped observation entry, revision snapshots, review/return/validation/publication actions, role and data-classification checks, sign-in throttling, audit events, framework error pages, CSV and Excel template/import/export with row-level validation and error reports, and a data-table module of administrator-defined questions with submission, review and publication.
 
-The work is a foundation for user acceptance review, not a complete production deployment. Excel workbook support, custom spreadsheet mapping, PDF/report builder, GIS file ingestion and map views, cross-cutting tag administration, source file upload, export approvals, privacy-reviewed restricted-data storage, reminders, and backup/restore operations remain to be implemented.
+The work is a foundation for user acceptance review, not a complete production deployment. Custom spreadsheet mapping, PDF/report builder, GIS file ingestion and map views, cross-cutting tag administration, source file upload, export approvals, privacy-reviewed restricted-data storage, reminders, and backup/restore operations remain to be implemented.
 
 ## Data tables
 
@@ -16,7 +16,7 @@ Beyond single-value indicators, BPDD can hold matrix-shaped data: a table whose 
 
 1. **Administration → Table register → Add a table** — title, sector, supplying office, classification.
 2. **Questions** — add columns one by one, or paste the headings from a document or spreadsheet and let the types be guessed. Each question has a heading, key, type, unit, required/total flags, optional bounds, list options, and help text.
-3. **Office: Data tables → open the table** — choose the reporting period, download the template, upload the filled sheet, then **Check the sheet** before anything is saved. The check matches headings forgivingly, refuses unknown or missing required columns, validates every value against its type, and writes nothing unless the whole file passes. Rows can also be typed one at a time on the same screen.
+3. **Office: Data tables → open the table** — choose the reporting period, download the template (CSV or Excel), upload the filled sheet, then **Check the sheet** before anything is saved. The check matches headings forgivingly, refuses unknown or missing required columns, validates every value against its type, and writes nothing unless the whole file passes. Rows can also be typed one at a time on the same screen.
 4. Saved data can be exported as CSV, cleared, and is recorded with an upload history. When the office is ready it sends the table to PPDO; the rows then lock.
 5. **Data reviews** — a reviewer validates or returns the table with a note; an approver publishes it. A submitter cannot validate its own table, and a validator cannot publish its own validation unless it is the system administrator. Each submission keeps a JSON snapshot of the rows it was reviewed on.
 6. **Published tables** — under *Data services → Published tables*, published tables are readable by the permitted audience (public viewers see public; executives see public and internal; PPDO sees published tables at every classification).
@@ -25,7 +25,7 @@ Changing a table's questions after it has submissions creates a **new version**,
 
 ## Requirements
 
-- PHP 8.2 or later with `intl`, `mbstring`, and `mysqli` enabled;
+- PHP 8.2 or later with `intl`, `mbstring`, `mysqli`, `zip`, and `gd` enabled (the last two for Excel workbooks);
 - Composer 2;
 - MySQL 8.0+ or a compatible MariaDB release with InnoDB and `utf8mb4`;
 - HTTPS for any shared or production deployment.

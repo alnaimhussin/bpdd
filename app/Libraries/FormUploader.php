@@ -50,6 +50,20 @@ final class FormUploader
         return $csv;
     }
 
+    /** The same template as an .xlsx workbook. */
+    public function templateXlsx(int $formId, ?int $version = null): string
+    {
+        $columns = $this->forms->columns($formId, $version);
+
+        $headings = array_map(static fn ($c) => (string) $c['heading'], $columns);
+        $example  = [];
+        foreach ($columns as $column) {
+            $example[] = FormSchema::exampleFor((string) $column['data_type'], (string) $column['heading']);
+        }
+
+        return Spreadsheet::xlsxFromRows([$headings, $example]);
+    }
+
     /** The headings a filled sheet must carry, for the upload page. */
     public function expectedHeadings(int $formId, ?int $version = null): array
     {
@@ -74,18 +88,46 @@ final class FormUploader
             return [];
         }
 
-        $header = fgetcsv($handle);
-        if ($header === false || $header === null) {
-            fclose($handle);
+        $sheetRows = [];
+        while (($line = fgetcsv($handle)) !== false) {
+            $sheetRows[] = $line;
+        }
+        fclose($handle);
 
+        return $this->keyRows($sheetRows);
+    }
+
+    /** Read a CSV or Excel workbook into rows keyed by the sheet's own headings. */
+    public function readSheet(string $path, string $extension): array
+    {
+        if (strtolower($extension) === 'csv') {
+            return $this->readCsv($path);
+        }
+
+        return $this->keyRows(Spreadsheet::read($path, $extension));
+    }
+
+    /**
+     * Turn sheet rows into rows keyed by the first row's headings.
+     *
+     * @param list<list<mixed>> $sheetRows
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function keyRows(array $sheetRows): array
+    {
+        if ($sheetRows === []) {
             return [];
         }
 
-        $header[0] = preg_replace('/^\xEF\xBB\xBF/', '', (string) $header[0]);
-        $header    = array_map(static fn ($h) => trim((string) $h), $header);
+        $header = $sheetRows[0];
+        if (isset($header[0])) {
+            $header[0] = preg_replace('/^\xEF\xBB\xBF/', '', (string) $header[0]);
+        }
+        $header = array_map(static fn ($h) => trim((string) $h), $header);
 
         $rows = [];
-        while (($line = fgetcsv($handle)) !== false) {
+        foreach (array_slice($sheetRows, 1) as $line) {
             if ($line === [null] || $line === []) {
                 continue;
             }
@@ -105,8 +147,6 @@ final class FormUploader
 
             $rows[] = $row;
         }
-
-        fclose($handle);
 
         return $rows;
     }
@@ -369,6 +409,24 @@ final class FormUploader
         fclose($out);
 
         return $csv;
+    }
+
+    /** The submission's rows as an .xlsx workbook. */
+    public function exportXlsx(int $submissionId, int $formId, int $version): string
+    {
+        $columns = $this->forms->columns($formId, $version);
+        $rows    = $this->submissions->rows($submissionId);
+
+        $out = [array_map(static fn ($c) => (string) $c['heading'], $columns)];
+        foreach ($rows as $row) {
+            $line = [];
+            foreach ($columns as $column) {
+                $line[] = $row['values'][$column['column_key']] ?? '';
+            }
+            $out[] = $line;
+        }
+
+        return Spreadsheet::xlsxFromRows($out);
     }
 
     /** Stop a spreadsheet treating a value as a formula. */

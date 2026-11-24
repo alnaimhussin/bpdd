@@ -54,13 +54,14 @@
             <p class="muted small-note">The template carries this table's own headings, plus one example line that is ignored when uploaded. Nothing is saved until the check passes.</p>
             <div class="form-actions" style="justify-content:flex-start;">
                 <a class="button secondary" href="<?= site_url('data-forms/' . $form['id'] . '/template') ?>">Download the template (CSV)</a>
+                <a class="button secondary" href="<?= site_url('data-forms/' . $form['id'] . '/template?format=xlsx') ?>">Download the template (Excel)</a>
             </div>
 
             <form method="post" action="<?= site_url('data-forms/' . $form['id'] . '/check') ?>" enctype="multipart/form-data" class="form-grid" style="margin-top:16px;">
                 <?= csrf_field() ?>
                 <input type="hidden" name="period_id" value="<?= (int) $periodId ?>">
-                <label>Filled CSV
-                    <input type="file" name="sheet" accept=".csv,text/csv" required>
+                <label>Filled sheet (CSV or Excel)
+                    <input type="file" name="sheet" accept=".csv,.xlsx,.xls,text/csv" required>
                 </label>
                 <div class="form-actions" style="margin-top:0;align-self:end;">
                     <button class="button primary">Check the sheet</button>
@@ -189,6 +190,7 @@
             </div>
             <div class="form-actions" style="padding:0 20px 18px;justify-content:flex-start;">
                 <a class="button secondary" href="<?= site_url('data-forms/' . $form['id'] . '/export?period_id=' . (int) $periodId) ?>">Download the saved data (CSV)</a>
+                <a class="button secondary" href="<?= site_url('data-forms/' . $form['id'] . '/export?period_id=' . (int) $periodId . '&format=xlsx') ?>">Download the saved data (Excel)</a>
                 <?php if (! $locked): ?>
                     <form method="post" action="<?= site_url('data-forms/' . $form['id'] . '/clear') ?>" onsubmit="return confirm('Clear every row saved for this period?');">
                         <?= csrf_field() ?>
