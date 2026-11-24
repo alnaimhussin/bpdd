@@ -15,6 +15,7 @@
     </div>
 </div>
 
+<style>section.panel + section.panel{margin-top:24px}</style>
 <section class="panel">
     <ul class="simple-list">
         <li><strong>Classification</strong><span><?= esc(ucfirst($submission['classification'])) ?></span></li>
