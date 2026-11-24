@@ -11,7 +11,7 @@
 
 <section class="panel">
     <div class="detail-value" style="font-size:28px;margin-bottom:10px;">
-        <?= $row['numeric_value'] === null ? esc(ucwords(str_replace('_', ' ', $row['value_state']))) : esc($row['numeric_value'] . ' ' . $row['unit']) ?>
+        <?= $row['numeric_value'] === null ? esc(ucwords(str_replace('_', ' ', $row['value_state']))) : esc(\App\Libraries\Display::number($row['numeric_value'], (string) $row['unit']) . ' ' . $row['unit']) ?>
     </div>
     <ul class="simple-list">
         <li><strong>Sector</strong><span><?= esc($row['sector_name']) ?></span></li>

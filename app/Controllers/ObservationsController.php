@@ -179,6 +179,9 @@ class ObservationsController extends BaseController
         if ($rawValue !== '' && (($indicator['minimum_value'] !== null && (float) $rawValue < (float) $indicator['minimum_value']) || ($indicator['maximum_value'] !== null && (float) $rawValue > (float) $indicator['maximum_value']))) {
             return redirect()->back()->withInput()->with('error', 'The value is outside the configured indicator range.');
         }
+        if ($rawValue !== '' && \App\Libraries\Display::isCountUnit((string) $indicator['unit']) && (float) $rawValue != floor((float) $rawValue)) {
+            return redirect()->back()->withInput()->with('error', 'This indicator counts ' . $indicator['unit'] . '; enter a whole number.');
+        }
         $periodId = (int) $this->request->getPost('period_id');
         $geographyId = (int) $this->request->getPost('geographic_unit_id');
         $duplicate = $db->table('indicator_observations')
@@ -239,6 +242,9 @@ class ObservationsController extends BaseController
         $indicator = $db->table('indicators')->where('id', (int) $row['indicator_id'])->get()->getRowArray();
         if ($rawValue !== '' && $indicator && (($indicator['minimum_value'] !== null && (float) $rawValue < (float) $indicator['minimum_value']) || ($indicator['maximum_value'] !== null && (float) $rawValue > (float) $indicator['maximum_value']))) {
             return redirect()->back()->withInput()->with('error', 'The value is outside the configured indicator range.');
+        }
+        if ($rawValue !== '' && $indicator && \App\Libraries\Display::isCountUnit((string) $indicator['unit']) && (float) $rawValue != floor((float) $rawValue)) {
+            return redirect()->back()->withInput()->with('error', 'This indicator counts ' . $indicator['unit'] . '; enter a whole number.');
         }
         $period = $db->table('reporting_periods')->where('id', (int) $row['period_id'])->get()->getRowArray();
         $observedOn = trim((string) $this->request->getPost('observed_on')) ?: null;

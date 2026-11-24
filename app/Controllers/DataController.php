@@ -205,7 +205,13 @@ class DataController extends BaseController
             $values = [];
             foreach ($headers as $field) {
                 $value = $row[$field] ?? '';
-                $values[] = $field === 'numeric_value' && preg_match('/^-?\d+(\.\d+)?$/', (string) $value) ? $value : $this->csvSafeCell($value);
+                if ($field === 'numeric_value' && preg_match('/^-?\d+(\.\d+)?$/', (string) $value)) {
+                    $values[] = \App\Libraries\Display::isCountUnit((string) ($row['unit'] ?? ''))
+                        ? (string) (int) round((float) $value)
+                        : $value;
+                } else {
+                    $values[] = $this->csvSafeCell($value);
+                }
             }
             fputcsv($stream, $values);
         }
@@ -288,6 +294,9 @@ class DataController extends BaseController
         if (in_array($row['value_state'], ['reported', 'estimated', 'provisional'], true)) {
             if (! preg_match('/^-?\d+(\.\d{1,6})?$/', $numeric)) {
                 return 'Reported, estimated, and provisional states require a numeric value with up to six decimal places.';
+            }
+            if (\App\Libraries\Display::isCountUnit((string) $indicator['unit']) && (float) $numeric != floor((float) $numeric)) {
+                return 'This indicator counts ' . $indicator['unit'] . '; enter a whole number.';
             }
             if (($indicator['minimum_value'] !== null && (float) $numeric < (float) $indicator['minimum_value']) || ($indicator['maximum_value'] !== null && (float) $numeric > (float) $indicator['maximum_value'])) {
                 return 'Numeric value is outside the configured indicator bounds.';

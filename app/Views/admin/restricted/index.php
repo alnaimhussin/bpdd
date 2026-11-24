@@ -26,7 +26,7 @@
                     <td><?= esc($observation['period_label']) ?></td>
                     <td><?= esc($observation['geography']) ?></td>
                     <td><?= esc($observation['office_name']) ?></td>
-                    <td><?= $observation['numeric_value'] === null ? esc(ucwords(str_replace('_', ' ', $observation['value_state']))) : esc($observation['numeric_value'] . ' ' . $observation['unit']) ?></td>
+                    <td><?= $observation['numeric_value'] === null ? esc(ucwords(str_replace('_', ' ', $observation['value_state']))) : esc(\App\Libraries\Display::number($observation['numeric_value'], (string) $observation['unit']) . ' ' . $observation['unit']) ?></td>
                     <td><?= esc($observation['source_name']) ?></td>
                     <td><span class="status status-<?= esc($observation['workflow_status']) ?>"><?= esc(ucwords(str_replace('_', ' ', $observation['workflow_status']))) ?></span></td>
                     <td><a class="table-link" href="<?= site_url('observations/' . $observation['id']) ?>">Open &rarr;</a></td>

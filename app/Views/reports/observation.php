@@ -24,7 +24,7 @@
         <?php if ($row['numeric_value'] === null): ?>
             <?= esc(ucwords(str_replace('_', ' ', $row['value_state']))) ?>
         <?php else: ?>
-            <?= esc($row['numeric_value'] . ' ' . $row['unit']) ?>
+            <?= esc(\App\Libraries\Display::number($row['numeric_value'], (string) $row['unit']) . ' ' . $row['unit']) ?>
         <?php endif ?>
     </div>
     <div class="state"><?= esc(ucwords(str_replace('_', ' ', $row['workflow_status']))) ?> &middot; <?= esc(ucfirst($row['classification'])) ?></div>

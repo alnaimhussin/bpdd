@@ -64,7 +64,7 @@ class RestrictedDataController extends BaseController
 
         $db = db_connect();
         $rows = $db->table('indicator_observations o')
-            ->select('i.code AS indicator_code, i.name AS indicator_name, p.label AS period_label, g.name AS geography, office.name AS office_name, o.value_state, o.numeric_value, o.observed_on, o.source_name, o.source_url, o.quality_note, o.workflow_status')
+            ->select('i.code AS indicator_code, i.name AS indicator_name, i.unit, p.label AS period_label, g.name AS geography, office.name AS office_name, o.value_state, o.numeric_value, o.observed_on, o.source_name, o.source_url, o.quality_note, o.workflow_status')
             ->join('indicators i', 'i.id = o.indicator_id')
             ->join('reporting_periods p', 'p.id = o.period_id')
             ->join('geographic_units g', 'g.id = o.geographic_unit_id')
@@ -82,7 +82,11 @@ class RestrictedDataController extends BaseController
         foreach ($rows as $row) {
             $line = [];
             foreach ($headers as $header) {
-                $line[] = $this->safe((string) ($row[$header] ?? ''));
+                if ($header === 'numeric_value' && is_numeric($row[$header]) && \App\Libraries\Display::isCountUnit((string) ($row['unit'] ?? ''))) {
+                    $line[] = (string) (int) round((float) $row[$header]);
+                } else {
+                    $line[] = $this->safe((string) ($row[$header] ?? ''));
+                }
             }
             fputcsv($stream, $line);
         }
