@@ -48,6 +48,18 @@ $pageParent = $pageParent ?? match (true) {
 };
 
 $canEnterData = in_array($user['role'] ?? '', ['system_administrator', 'ppdo_administrator', 'office_submitter', 'office_data_steward'], true);
+
+$assetUrl = static function (string $relative): string {
+    $stamp = 0;
+    foreach ([FCPATH, ROOTPATH] as $base) {
+        $file = $base . $relative;
+        if (is_file($file)) {
+            $stamp = max($stamp, (int) filemtime($file));
+        }
+    }
+
+    return base_url($relative) . '?v=' . ($stamp ?: '1');
+};
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -101,14 +113,14 @@ $canEnterData = in_array($user['role'] ?? '', ['system_administrator', 'ppdo_adm
     <link rel="icon" href="<?= base_url('img/seal_128x128.png') ?>">
 
     <!-- Fonts: self-hosted (assets/vendor/font), so the page reaches no font CDN -->
-    <link href="<?= base_url('assets/vendor/font/source-sans-pro.css') ?>" rel="stylesheet">
+    <link href="<?= $assetUrl('assets/vendor/font/source-sans-pro.css') ?>" rel="stylesheet">
 
     <!-- Font Awesome: core plus the solid family -->
-    <link rel="stylesheet" href="<?= base_url('assets/vendor/font-awesome/css/fontawesome.min.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/vendor/font-awesome/css/solid.min.css') ?>">
+    <link rel="stylesheet" href="<?= $assetUrl('assets/vendor/font-awesome/css/fontawesome.min.css') ?>">
+    <link rel="stylesheet" href="<?= $assetUrl('assets/vendor/font-awesome/css/solid.min.css') ?>">
 
     <!-- AdminLTE 3 theme (bundles Bootstrap 4) -->
-    <link rel="stylesheet" href="<?= base_url('assets/vendor/admin-lte/css/adminlte.min.css') ?>">
+    <link rel="stylesheet" href="<?= $assetUrl('assets/vendor/admin-lte/css/adminlte.min.css') ?>">
 
     <!-- Global layout styles -->
     <?= $this->include('layouts/partials/layout_style') ?>
@@ -116,7 +128,7 @@ $canEnterData = in_array($user['role'] ?? '', ['system_administrator', 'ppdo_adm
     <?= $this->include('layouts/partials/page_style') ?>
 
     <!-- BPDD page components -->
-    <link rel="stylesheet" href="<?= base_url('assets/css/app.css') ?>">
+    <link rel="stylesheet" href="<?= $assetUrl('assets/css/app.css') ?>">
 
     <!-- Page styles -->
     <?= $this->renderSection('styles') ?>
@@ -212,10 +224,10 @@ $canEnterData = in_array($user['role'] ?? '', ['system_administrator', 'ppdo_adm
     </div><!-- /.wrapper -->
 
     <!-- Scripts -->
-    <script src="<?= base_url('assets/vendor/jquery/jquery.min.js') ?>"></script>
-    <script src="<?= base_url('assets/vendor/bootstrap/bootstrap.bundle.min.js') ?>"></script>
-    <script src="<?= base_url('assets/vendor/admin-lte/js/adminlte.min.js') ?>"></script>
-    <script src="<?= base_url('assets/vendor/sweetalert2/sweetalert2.all.min.js') ?>"></script>
+    <script src="<?= $assetUrl('assets/vendor/jquery/jquery.min.js') ?>"></script>
+    <script src="<?= $assetUrl('assets/vendor/bootstrap/bootstrap.bundle.min.js') ?>"></script>
+    <script src="<?= $assetUrl('assets/vendor/admin-lte/js/adminlte.min.js') ?>"></script>
+    <script src="<?= $assetUrl('assets/vendor/sweetalert2/sweetalert2.all.min.js') ?>"></script>
 
     <?= $this->include('layouts/partials/menu_search') ?>
 

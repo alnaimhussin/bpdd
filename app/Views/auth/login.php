@@ -20,6 +20,17 @@ $flashSuccess = session()->getFlashdata('success');
 $flashError   = session()->getFlashdata('error');
 $flashErrors  = session()->getFlashdata('errors');
 $flashMessage = session()->getFlashdata('message');
+$assetUrl = static function (string $relative): string {
+    $stamp = 0;
+    foreach ([FCPATH, ROOTPATH] as $base) {
+        $file = $base . $relative;
+        if (is_file($file)) {
+            $stamp = max($stamp, (int) filemtime($file));
+        }
+    }
+
+    return base_url($relative) . '?v=' . ($stamp ?: '1');
+};
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -29,9 +40,9 @@ $flashMessage = session()->getFlashdata('message');
   <title>BPDD | Log in</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="<?= base_url('img/seal_128x128.png') ?>">
-  <link rel="stylesheet" href="<?= base_url('assets/vendor/font-awesome/css/fontawesome.min.css') ?>">
-  <link rel="stylesheet" href="<?= base_url('assets/vendor/font-awesome/css/solid.min.css') ?>">
-  <link rel="stylesheet" href="<?= base_url('assets/vendor/font/source-sans-pro.css') ?>">
+  <link rel="stylesheet" href="<?= $assetUrl('assets/vendor/font-awesome/css/fontawesome.min.css') ?>">
+  <link rel="stylesheet" href="<?= $assetUrl('assets/vendor/font-awesome/css/solid.min.css') ?>">
+  <link rel="stylesheet" href="<?= $assetUrl('assets/vendor/font/source-sans-pro.css') ?>">
 
   <style>
     * { box-sizing: border-box; }
@@ -258,7 +269,7 @@ $flashMessage = session()->getFlashdata('message');
 </div>
 
 <!-- The pop-up that says why a sign-in was refused -->
-<script src="<?= base_url('assets/vendor/sweetalert2/sweetalert2.all.min.js') ?>"></script>
+<script src="<?= $assetUrl('assets/vendor/sweetalert2/sweetalert2.all.min.js') ?>"></script>
 <script>
   function togglePassword() {
     var input = document.getElementById('password');
