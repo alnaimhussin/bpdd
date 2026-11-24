@@ -2,6 +2,8 @@
 
 namespace App\Controllers;
 
+use App\Libraries\ExportApprovals;
+
 /**
  * The restricted-data register. Only the system administrator and the data
  * protection officer may open it or export from it, and every action is
@@ -49,6 +51,12 @@ class RestrictedDataController extends BaseController
 
     public function observationsCsv()
     {
+        $user = $this->currentUser();
+        if (! (new ExportApprovals())->approvedFor((int) $user['id'], 'restricted_observations', null)) {
+            return redirect()->to(site_url('export-approvals?dataset=restricted_observations'))
+                ->with('error', 'An approved export request is required for restricted observations.');
+        }
+
         $db = db_connect();
         $rows = $db->table('indicator_observations o')
             ->select('i.code AS indicator_code, i.name AS indicator_name, p.label AS period_label, g.name AS geography, office.name AS office_name, o.value_state, o.numeric_value, o.observed_on, o.source_name, o.source_url, o.quality_note, o.workflow_status')

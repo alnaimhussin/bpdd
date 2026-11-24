@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Libraries\ExportApprovals;
 use App\Libraries\PdfReport;
 
 use App\Libraries\FormUploader;
@@ -65,6 +66,27 @@ class DataFormReadController extends BaseController
         ]);
     }
 
+    /** Confidential and restricted downloads require an approved export request. */
+    private function exportApproved(array $submission): bool
+    {
+        if (! in_array($submission['classification'], ['confidential', 'restricted'], true)) {
+            return true;
+        }
+
+        $user = $this->currentUser();
+
+        return (new ExportApprovals())->approvedFor((int) $user['id'], 'data_table', (int) $submission['id']);
+    }
+
+    private function exportDenied(array $submission)
+    {
+        $url = site_url('export-approvals?dataset=data_table&resource=' . (int) $submission['id']);
+
+        return $this->response->setStatusCode(403)->setBody(
+            '<h1>Export approval required</h1><p>This table is ' . esc($submission['classification'])
+            . '. Request approval, then download it.</p><p><a href="' . esc($url, 'attr') . '">Request export approval &rarr;</a></p>'
+        );
+    }
     /** The published table as a PDF report, subject to the same classification rules. */
     public function report(int $id)
     {
@@ -74,6 +96,9 @@ class DataFormReadController extends BaseController
             || ! in_array($submission['classification'], $this->allowedClassifications(), true)
         ) {
             return service('response')->setStatusCode(404)->setBody('Table not found.');
+        }
+        if (! $this->exportApproved($submission)) {
+            return $this->exportDenied($submission);
         }
 
         if ($submission['classification'] === 'restricted') {
@@ -102,6 +127,10 @@ class DataFormReadController extends BaseController
             || ! in_array($submission['classification'], $this->allowedClassifications(), true)
         ) {
             return service('response')->setStatusCode(404)->setBody('Table not found.');
+        }
+
+        if (! $this->exportApproved($submission)) {
+            return $this->exportDenied($submission);
         }
 
         if ($submission['classification'] === 'restricted') {

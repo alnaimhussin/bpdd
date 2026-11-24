@@ -36,6 +36,7 @@ $menu = [
     'Data services' => [
         'data' => ['Import / export', 'fa-file-arrow-up'],
         'data-tables' => ['Published tables', 'fa-book-open'],
+        'export-approvals' => ['Export approvals', 'fa-file-signature'],
     ],
 ];
 
@@ -84,12 +85,16 @@ $isActiveFor = static function (string $path) use ($currentPath): string {
         return str_starts_with($currentPath, 'data-forms') && ! str_starts_with($currentPath, 'data-forms/review') ? 'active' : '';
     }
 
+    if ($path === 'export-approvals') {
+        return str_starts_with($currentPath, 'export-approvals') ? 'active' : '';
+    }
+
     if ($path === 'data-tables') {
         return str_starts_with($currentPath, 'data-tables') ? 'active' : '';
     }
 
     if ($path === 'data') {
-        return str_starts_with($currentPath, 'data') && ! str_starts_with($currentPath, 'data-forms') && ! str_starts_with($currentPath, 'data-tables') ? 'active' : '';
+        return str_starts_with($currentPath, 'data') && ! str_starts_with($currentPath, 'data-forms') && ! str_starts_with($currentPath, 'data-tables') && ! str_starts_with($currentPath, 'export-approvals') ? 'active' : '';
     }
 
     if ($path === 'admin/data-forms') {

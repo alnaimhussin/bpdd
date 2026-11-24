@@ -61,6 +61,9 @@ $routes->group('', ['filter' => 'auth'], static function (RouteCollection $route
     $routes->get('admin/backups/(:segment)/download', 'BackupController::download/$1', ['filter' => 'role:system_administrator']);
     $routes->post('admin/backups/(:segment)/delete', 'BackupController::delete/$1', ['filter' => 'role:system_administrator']);
     $routes->get('restricted-data/observations.csv', 'RestrictedDataController::observationsCsv', ['filter' => 'role:system_administrator,data_protection_officer']);
+    $routes->get('export-approvals', 'ExportApprovalController::index');
+    $routes->post('export-approvals', 'ExportApprovalController::store');
+    $routes->post('export-approvals/(:num)/decide', 'ExportApprovalController::decide/$1', ['filter' => 'role:system_administrator,data_protection_officer']);
     $routes->post('admin/tags', 'TagController::create', ['filter' => 'role:system_administrator,ppdo_administrator']);
     $routes->post('admin/tags/(:num)/update', 'TagController::update/$1', ['filter' => 'role:system_administrator,ppdo_administrator']);
     $routes->post('admin/tags/(:num)/delete', 'TagController::delete/$1', ['filter' => 'role:system_administrator,ppdo_administrator']);
