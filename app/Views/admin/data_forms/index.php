@@ -6,7 +6,7 @@
         <h1>Table register</h1>
         <p class="muted">Tables whose questions offices answer for each reporting period.</p>
     </div>
-    <a class="button primary" href="<?= site_url('admin/data-forms/new') ?>">＋ Add a table</a>
+    <div class="form-actions" style="margin-top:0"><a class="button secondary" href="<?= site_url('admin/table-report') ?>">Report</a><a class="button primary" href="<?= site_url('admin/data-forms/new') ?>">＋ Add a table</a></div>
 </div>
 
 <form method="get" action="<?= site_url('admin/data-forms') ?>" class="form-actions" style="margin:0 0 14px;justify-content:flex-start">
