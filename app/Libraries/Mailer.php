@@ -54,9 +54,10 @@ final class Mailer
         }
 
         try {
+            $settings = (new MailSettings())->values();
             $email = $this->emailer();
             $email->clear(true);
-            $email->setFrom(env('email.fromEmail', 'no-reply@bpdd.local'), env('email.fromName', 'BPDD'));
+            $email->setFrom($settings['from_email'] ?: 'no-reply@bpdd.local', $settings['from_name'] ?: 'BPDD');
             $email->setTo($row['to_email']);
             $email->setSubject($row['subject']);
             $email->setMessage($row['body']);
@@ -104,11 +105,23 @@ final class Mailer
 
     public function configured(): bool
     {
-        return env('email.SMTPHost', '') !== '';
+        return (new MailSettings())->enabled();
     }
 
     public function emailer(): Email
     {
-        return service('email');
+        $settings = (new MailSettings())->values();
+        $config = config('Email');
+        $config->protocol = 'smtp';
+        $config->SMTPHost = $settings['host'];
+        $config->SMTPPort = $settings['port'];
+        $config->SMTPUser = $settings['username'];
+        $config->SMTPPass = $settings['password'];
+        $config->SMTPCrypto = $settings['crypto'];
+        $config->fromEmail = $settings['from_email'] ?: 'no-reply@bpdd.local';
+        $config->fromName = $settings['from_name'] ?: 'BPDD';
+        $config->mailType = 'text';
+
+        return new Email($config);
     }
 }

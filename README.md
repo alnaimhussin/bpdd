@@ -125,7 +125,8 @@ off the server (for example with a nightly scheduled task or cron job).
 ### Email notifications
 
 Every notification is written to the `mail_outbox` table first. Configure SMTP in
-`.env`:
+**Administration → Mail queue → SMTP settings** (stored in the database, password
+encrypted with the application key) or, as a fallback, in `.env`:
 
 ```
 email.SMTPHost = smtp.example.com
@@ -145,7 +146,8 @@ php spark bpdd:mail     # try sending queued messages (default 50)
 ```
 
 Without SMTP, messages stay queued with an error note; **Administration → Mail queue**
-shows them and can retry individual messages. Export requests notify the
+shows them and can retry individual messages. The settings page has a
+**Send a test message** button; failed attempts keep the SMTP error in the queue. Export requests notify the
 administrator/data protection officer, and decisions notify the requester.
 
 ### PSGC geography

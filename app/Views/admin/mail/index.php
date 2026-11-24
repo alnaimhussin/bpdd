@@ -6,6 +6,7 @@
         <h1>Mail queue</h1>
         <p class="muted">Notifications are stored here first. Without SMTP they stay queued until delivery is configured.</p>
     </div>
+    <a class="button secondary" href="<?= site_url('admin/mail/settings') ?>">SMTP settings</a>
 </div>
 
 <?php if (! $configured): ?>
