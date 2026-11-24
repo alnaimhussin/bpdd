@@ -27,6 +27,24 @@ $mapImageData = [(int) $counts['maps_with_image'], (int) $counts['maps'] - (int)
     <article class="metric"><span>Maps with image</span><strong><?= number_format($counts['maps_with_image']) ?></strong><small><?= number_format($counts['maps'] - $counts['maps_with_image']) ?> still to upload</small></article>
 </section>
 
+<section class="panel" style="margin:22px 0">
+    <h2>Chart a data table</h2>
+    <p class="muted">Choose a published table and a numeric question. The chart uses the values entered in its rows.</p>
+    <div class="chart-picker">
+        <label>Data table
+            <select id="chart-form">
+                <?php foreach ($chartTables as $table): ?>
+                    <option value="<?= (int) $table['id'] ?>"><?= esc($table['label']) ?></option>
+                <?php endforeach ?>
+            </select>
+        </label>
+        <label>Numeric question
+            <select id="chart-column"></select>
+        </label>
+    </div>
+    <div class="chart-box" style="height:420px"><canvas id="chart-table-data"></canvas></div>
+    <p id="chart-table-note" class="muted small-note"></p>
+</section>
 <div class="chart-grid">
     <section class="panel">
         <h2>Data tables by sector</h2>
@@ -100,6 +118,9 @@ $mapImageData = [(int) $counts['maps_with_image'], (int) $counts['maps'] - (int)
     .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
     .chart-grid .panel{margin:0}
     .chart-box{position:relative;height:300px;margin-top:10px}
+    .chart-picker{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0}
+    .chart-picker label{display:flex;flex-direction:column;gap:5px;min-width:300px;font-size:12px;font-weight:650;color:#354a59}
+    .chart-picker select{padding:10px 12px}
     @media(max-width:900px){.chart-grid{grid-template-columns:1fr}}
 </style>
 
@@ -167,6 +188,85 @@ $mapImageData = [(int) $counts['maps_with_image'], (int) $counts['maps'] - (int)
             plugins: { legend: { position: 'bottom' } }
         }
     });
+})();
+</script>
+
+<script>
+(function () {
+    const chartTables = <?= json_encode($chartTables, JSON_UNESCAPED_UNICODE) ?>;
+    const initialChart = <?= json_encode($initialChart, JSON_UNESCAPED_UNICODE) ?>;
+    const formSelect = document.getElementById('chart-form');
+    const columnSelect = document.getElementById('chart-column');
+    const note = document.getElementById('chart-table-note');
+    let tableChart = null;
+
+    function fillColumns(formId, selected) {
+        const table = chartTables.find(function (item) { return String(item.id) === String(formId); });
+        columnSelect.innerHTML = '';
+        if (!table) return;
+        table.columns.forEach(function (column) {
+            const option = document.createElement('option');
+            option.value = column.key;
+            option.textContent = column.label;
+            if (selected && selected === column.key) option.selected = true;
+            columnSelect.appendChild(option);
+        });
+    }
+
+    function renderTableChart(payload) {
+        if (tableChart) { tableChart.destroy(); tableChart = null; }
+        note.textContent = payload.note || '';
+        if (!payload.values || payload.values.length === 0) return;
+        tableChart = new Chart(document.getElementById('chart-table-data'), {
+            type: 'bar',
+            data: {
+                labels: payload.labels,
+                datasets: [{ data: payload.values, backgroundColor: '#0f766e', borderRadius: 4 }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function (ctx) {
+                                return new Intl.NumberFormat().format(ctx.parsed.x) + (payload.unit ? ' ' + payload.unit : '');
+                            }
+                        }
+                    }
+                },
+                scales: { x: { beginAtZero: true } }
+            }
+        });
+    }
+
+    async function loadChart() {
+        if (!formSelect.value) return;
+        const url = <?= json_encode(site_url('data-dashboard/chart')) ?>
+            + '?form_id=' + encodeURIComponent(formSelect.value)
+            + '&column=' + encodeURIComponent(columnSelect.value);
+        const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
+        if (!response.ok) { note.textContent = 'The chart data could not be loaded.'; return; }
+        renderTableChart(await response.json());
+    }
+
+    if (chartTables.length) {
+        const first = initialChart.form_id || chartTables[0].id;
+        formSelect.value = String(first);
+        fillColumns(first, initialChart.column_key || '');
+        renderTableChart(initialChart);
+        formSelect.addEventListener('change', function () {
+            fillColumns(formSelect.value);
+            loadChart();
+        });
+        columnSelect.addEventListener('change', loadChart);
+    } else {
+        formSelect.disabled = true;
+        columnSelect.disabled = true;
+        note.textContent = 'No data table has a published submission yet.';
+    }
 })();
 </script>
 <?= $this->endSection() ?>

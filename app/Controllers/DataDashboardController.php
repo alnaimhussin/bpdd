@@ -2,12 +2,16 @@
 
 namespace App\Controllers;
 
+use CodeIgniter\HTTP\ResponseInterface;
+
 /**
  * Charts and completeness tables for the data-table register and the map
  * register. Read-only; the underlying screens remain the place to edit.
  */
 class DataDashboardController extends BaseController
 {
+    private const NUMERIC_TYPES = ['NUMBER', 'DECIMAL', 'PERCENT', 'CURRENCY'];
+
     public function index()
     {
         $db = db_connect();
@@ -69,6 +73,12 @@ class DataDashboardController extends BaseController
             $rowsCollected += (int) $form['rows_count'];
         }
 
+        $chartTables = $this->publishedTables();
+        usort($chartTables, static fn ($a, $b) => $b['rows'] <=> $a['rows']);
+        $initialChart = $chartTables === []
+            ? ['labels' => [], 'values' => [], 'note' => 'No data table has a published submission yet.']
+            : $this->chartPayload((int) $chartTables[0]['id'], (string) $chartTables[0]['columns'][0]['key']);
+
         return view('admin/data_dashboard', [
             'title' => 'Data dashboard',
             'user' => $this->currentUser(),
@@ -78,6 +88,8 @@ class DataDashboardController extends BaseController
             'statusChart' => $statusChart,
             'tableSectors' => $tableSectorRows,
             'mapSectors' => $mapSectorRows,
+            'chartTables' => $chartTables,
+            'initialChart' => $initialChart,
             'counts' => [
                 'tables' => count($forms),
                 'submissions' => array_sum($statusCounts),
@@ -87,5 +99,134 @@ class DataDashboardController extends BaseController
                 'maps_with_image' => count(array_filter($maps, static fn ($map) => ! empty($map['image_path']))),
             ],
         ]);
+    }
+
+    public function chartData(): ResponseInterface
+    {
+        $formId = (int) ($this->request->getGet('form_id') ?? 0);
+        $column = trim((string) ($this->request->getGet('column') ?? ''));
+
+        return $this->response->setJSON($this->chartPayload($formId, $column));
+    }
+
+    /**
+     * Published tables with their numeric questions, newest submission first.
+     */
+    private function publishedTables(): array
+    {
+        $db = db_connect();
+        $submissions = $db->table('form_submissions fs')
+            ->select('fs.id, fs.form_id, fs.version_no, f.code, f.title, p.label AS period_label')
+            ->join('data_forms f', 'f.id = fs.form_id')
+            ->join('reporting_periods p', 'p.id = fs.period_id', 'left')
+            ->where('fs.workflow_status', 'published')
+            ->orderBy('fs.id', 'DESC')
+            ->get()->getResultArray();
+
+        $latest = [];
+        foreach ($submissions as $submission) {
+            $formId = (int) $submission['form_id'];
+            if (isset($latest[$formId])) {
+                continue;
+            }
+            $columns = $db->table('form_columns')
+                ->where('form_id', $formId)
+                ->where('version_no', (int) $submission['version_no'])
+                ->whereIn('data_type', self::NUMERIC_TYPES)
+                ->orderBy('sort_order')
+                ->get()->getResultArray();
+            if ($columns === []) {
+                continue;
+            }
+            $rows = $db->table('form_rows')->where('submission_id', (int) $submission['id'])->countAllResults();
+            if ($rows < 1) {
+                continue;
+            }
+            $latest[$formId] = [
+                'id' => $formId,
+                'label' => $submission['code'] . ' · ' . $submission['title'],
+                'period' => $submission['period_label'] ?? '',
+                'rows' => $rows,
+                'columns' => array_map(static fn ($column) => [
+                    'key' => $column['column_key'],
+                    'label' => $column['heading'] . ($column['unit'] ? ' (' . $column['unit'] . ')' : ''),
+                ], $columns),
+            ];
+        }
+
+        return array_values($latest);
+    }
+
+    private function chartPayload(int $formId, string $columnKey): array
+    {
+        $db = db_connect();
+        $submission = $db->table('form_submissions fs')
+            ->select('fs.id, fs.version_no, f.code, f.title, p.label AS period_label')
+            ->join('data_forms f', 'f.id = fs.form_id')
+            ->join('reporting_periods p', 'p.id = fs.period_id', 'left')
+            ->where('fs.form_id', $formId)
+            ->where('fs.workflow_status', 'published')
+            ->orderBy('fs.id', 'DESC')
+            ->get()->getRowArray();
+        if (! $submission) {
+            return ['labels' => [], 'values' => [], 'note' => 'This table has no published submission yet.'];
+        }
+
+        $columns = $db->table('form_columns')
+            ->where('form_id', $formId)
+            ->where('version_no', (int) $submission['version_no'])
+            ->whereIn('data_type', self::NUMERIC_TYPES)
+            ->orderBy('sort_order')
+            ->get()->getResultArray();
+        if ($columns === []) {
+            return ['labels' => [], 'values' => [], 'note' => 'This table has no numeric question.'];
+        }
+
+        $chosen = null;
+        foreach ($columns as $column) {
+            if ($columnKey !== '' && $column['column_key'] === $columnKey) {
+                $chosen = $column;
+                break;
+            }
+        }
+        $chosen ??= $columns[0];
+
+        $rows = $db->table('form_rows r')
+            ->select('r.row_no, r.row_label, r.data_json, g.name AS geo_name')
+            ->join('geographic_units g', 'g.id = r.geography_id', 'left')
+            ->where('r.submission_id', (int) $submission['id'])
+            ->orderBy('r.row_no', 'ASC')
+            ->get()->getResultArray();
+
+        $labels = [];
+        $values = [];
+        foreach ($rows as $row) {
+            $data = json_decode((string) $row['data_json'], true);
+            $raw = is_array($data) ? ($data[$chosen['column_key']] ?? null) : null;
+            if (! is_string($raw) && ! is_numeric($raw)) {
+                continue;
+            }
+            $number = is_string($raw) ? str_replace([',', ' '], '', $raw) : $raw;
+            if (! is_numeric($number)) {
+                continue;
+            }
+            $labels[] = $row['geo_name'] ?: ($row['row_label'] ?: 'Row ' . $row['row_no']);
+            $values[] = (float) $number;
+        }
+
+        return [
+            'form_id' => $formId,
+            'labels' => $labels,
+            'values' => $values,
+            'column' => $chosen['heading'],
+            'column_key' => $chosen['column_key'],
+            'unit' => $chosen['unit'] ?? '',
+            'table' => $submission['code'] . ' · ' . $submission['title'],
+            'period' => $submission['period_label'] ?? '',
+            'note' => $labels === []
+                ? 'The chosen question has no numeric values in this submission.'
+                : $submission['code'] . ' · ' . $submission['title'] . ' · ' . count($labels) . ' rows'
+                    . ($submission['period_label'] ? ' · ' . $submission['period_label'] : ''),
+        ];
     }
 }
