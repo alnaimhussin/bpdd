@@ -8,6 +8,7 @@
     </div>
 </div>
 
+<style>section.panel + section.panel{margin-top:24px}</style>
 <section class="panel">
     <h2>Request an export</h2>
     <form method="post" action="<?= site_url('export-approvals') ?>" class="admin-form">
