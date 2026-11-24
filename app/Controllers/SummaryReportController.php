@@ -52,6 +52,31 @@ class SummaryReportController extends BaseController
              FROM {$mapsTable} m
              LEFT JOIN {$sectorsTable} s ON s.id = m.sector_id"
         )->getResultArray();
+        $indicatorsTable = $db->prefixTable('indicators');
+        $observationsTable = $db->prefixTable('indicator_observations');
+        $indicatorSectors = $db->query(
+            "SELECT s.name AS sector,
+                    COUNT(i.id) AS indicators,
+                    COALESCE(SUM(i.is_active), 0) AS active_indicators,
+                    (SELECT COUNT(*) FROM {$observationsTable} o
+                       JOIN {$indicatorsTable} i2 ON i2.id = o.indicator_id
+                       WHERE i2.sector_id = s.id) AS observations,
+                    (SELECT COUNT(*) FROM {$observationsTable} o2
+                       JOIN {$indicatorsTable} i3 ON i3.id = o2.indicator_id
+                       WHERE i3.sector_id = s.id AND o2.workflow_status = 'published') AS published_observations
+             FROM {$sectorsTable} s
+             LEFT JOIN {$indicatorsTable} i ON i.sector_id = s.id
+             GROUP BY s.id, s.name, s.sort_order
+             ORDER BY s.sort_order"
+        )->getResultArray();
+
+        $indicatorTotals = ['indicators' => 0, 'active' => 0, 'observations' => 0, 'published' => 0];
+        foreach ($indicatorSectors as $row) {
+            $indicatorTotals['indicators'] += (int) $row['indicators'];
+            $indicatorTotals['active'] += (int) $row['active_indicators'];
+            $indicatorTotals['observations'] += (int) $row['observations'];
+            $indicatorTotals['published'] += (int) $row['published_observations'];
+        }
 
         $statusCounts = [];
         foreach ($db->table('form_submissions')->select('workflow_status, COUNT(*) AS total')->groupBy('workflow_status')->get()->getResultArray() as $row) {
@@ -108,7 +133,12 @@ class SummaryReportController extends BaseController
                 'rows' => $rowsTotal,
                 'maps' => count($maps),
                 'maps_with_image' => count(array_filter($maps, static fn ($map) => ! empty($map['image_path']))),
+                'indicators' => $indicatorTotals['indicators'],
+                'active_indicators' => $indicatorTotals['active'],
+                'observations' => $indicatorTotals['observations'],
+                'published_observations' => $indicatorTotals['published'],
             ],
+            'indicatorSectors' => $indicatorSectors,
             'tableSectors' => array_values($tableSectors),
             'mapSectors' => array_values($mapSectors),
             'mapTypes' => $mapTypes,

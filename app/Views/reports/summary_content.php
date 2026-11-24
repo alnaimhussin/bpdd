@@ -10,8 +10,19 @@
         <div><span>Rows collected</span><strong><?= number_format($counts['rows']) ?></strong></div>
         <div><span>Maps</span><strong><?= number_format($counts['maps']) ?></strong></div>
         <div><span>Map images</span><strong><?= number_format($counts['maps_with_image']) ?></strong></div>
+        <div><span>Indicators</span><strong><?= number_format($counts['indicators']) ?></strong></div>
+        <div><span>Observations</span><strong><?= number_format($counts['observations']) ?></strong></div>
     </div>
 
+    <h2>Indicators by sector</h2>
+    <table class="summary-table">
+        <thead><tr><th>Sector</th><th>Indicators</th><th>Active</th><th>Observations</th><th>Published observations</th></tr></thead>
+        <tbody>
+        <?php foreach ($indicatorSectors as $sector): ?>
+            <tr><td><?= esc($sector['sector']) ?></td><td><?= number_format((int) $sector['indicators']) ?></td><td><?= number_format((int) $sector['active_indicators']) ?></td><td><?= number_format((int) $sector['observations']) ?></td><td><?= number_format((int) $sector['published_observations']) ?></td></tr>
+        <?php endforeach ?>
+        </tbody>
+    </table>
     <h2>Data tables by sector</h2>
     <table class="summary-table">
         <thead><tr><th>Sector</th><th>Tables</th><th>With submissions</th><th>Submissions</th><th>Rows</th></tr></thead>
@@ -61,7 +72,7 @@
     .summary-report h1 { font-size: 22px; margin: 4px 0 2px; }
     .summary-report h2 { font-size: 13px; margin: 18px 0 6px; color: #0f172a; }
     .summary-sub { color: #64748b; margin: 0 0 14px; font-size: 11px; }
-    .summary-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 4px; }
+    .summary-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 4px; }
     .summary-metrics div { border: 1px solid #dbe5ec; border-radius: 6px; padding: 8px 10px; background: #f8fafc; }
     .summary-metrics span { display: block; color: #64748b; font-size: 9px; text-transform: uppercase; letter-spacing: .04em; }
     .summary-metrics strong { font-size: 18px; }
@@ -73,6 +84,6 @@
     @media print {
         .summary-report { font-size: 10px; }
         .summary-report h2 { margin-top: 12px; }
-        .summary-metrics { grid-template-columns: repeat(6, 1fr); }
+        .summary-metrics { grid-template-columns: repeat(4, 1fr); }
     }
 </style>
