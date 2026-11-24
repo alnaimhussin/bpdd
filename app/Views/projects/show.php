@@ -12,6 +12,7 @@
     </div>
 </div>
 
+<style>section.panel + section.panel{margin-top:24px}</style>
 <section class="panel">
     <ul class="simple-list">
         <li><strong>Status</strong><span><span class="status status-<?= esc($project['status']) ?>"><?= esc(ucfirst($project['status'])) ?></span></span></li>
