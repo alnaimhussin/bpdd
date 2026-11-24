@@ -1,6 +1,6 @@
 <?= $this->extend('layouts/main') ?>
 <?= $this->section('content') ?>
-<div class="page-heading"><div><div class="eyebrow">SYSTEM CONFIGURATION</div><h1>Planning catalogs</h1><p class="muted">Configure offices, indicators, reporting periods, geographic units, and user accounts.</p></div></div>
+<div class="page-heading"><div><div class="eyebrow">SYSTEM CONFIGURATION</div><h1>Planning catalogs</h1><p class="muted">Configure offices, indicators, reporting periods and geographic units.</p></div></div>
 
 <style>
 .catalog-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px;border-bottom:1px solid var(--line);padding-bottom:10px}
@@ -9,7 +9,7 @@
 .catalog-pane{display:none}
 .catalog-pane.active{display:block}
 </style>
-<div class="catalog-tabs" role="tablist"><button type="button" class="catalog-tab active" data-tab="sectors" role="tab">Sectors and sub-sectors</button><button type="button" class="catalog-tab" data-tab="offices" role="tab">Offices</button><button type="button" class="catalog-tab" data-tab="indicators" role="tab">Indicators</button><button type="button" class="catalog-tab" data-tab="periods" role="tab">Reporting periods</button><button type="button" class="catalog-tab" data-tab="geography" role="tab">Geography</button><button type="button" class="catalog-tab" data-tab="users" role="tab">User accounts</button></div>
+<div class="catalog-tabs" role="tablist"><button type="button" class="catalog-tab active" data-tab="sectors" role="tab">Sectors and sub-sectors</button><button type="button" class="catalog-tab" data-tab="offices" role="tab">Offices</button><button type="button" class="catalog-tab" data-tab="indicators" role="tab">Indicators</button><button type="button" class="catalog-tab" data-tab="periods" role="tab">Reporting periods</button><button type="button" class="catalog-tab" data-tab="geography" role="tab">Geography</button></div>
 
 <div class="catalog-pane active" id="pane-sectors" role="tabpanel">
 <section class="panel catalog"><h2>Sectors</h2><div class="table-scroll"><table><thead><tr><th>Code</th><th>Sector</th><th>Status</th></tr></thead><tbody>
@@ -68,11 +68,6 @@
 <?php endif ?></section>
 
 </div>
-<div class="catalog-pane" id="pane-users" role="tabpanel">
-<section class="panel catalog"><h2>Create user account</h2><p class="muted">Initial passwords must be at least 8 characters and are changed by the user at first sign-in.</p><form class="admin-form" method="post" action="<?= site_url('admin/users') ?>"><?= csrf_field() ?><label>Full name<input name="full_name" maxlength="160" required></label><label>Email (optional)<input name="email" type="email" maxlength="190"></label><label>Role<select name="role"><option>office_submitter</option><option>office_data_steward</option><option>ppdo_reviewer</option><option>ppdo_approver</option><option>ppdo_administrator</option><option>executive_read_only</option><option>public_viewer</option><option>data_protection_officer</option><option>system_administrator</option></select></label><label>Assigned office<select name="office_id"><option value="">No office</option><?php foreach ($offices as $office): ?><option value="<?= $office['id'] ?>"><?= esc($office['name']) ?></option><?php endforeach ?></select></label><label>Temporary password<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><div class="form-actions"><button class="button primary">Create account</button></div></form><h2 class="subhead">User accounts <small><?= count($users) ?></small></h2><div class="table-scroll"><table><thead><tr><th>Account</th><th>Role and office</th><th>Status</th><th>Action</th></tr></thead><tbody><?php foreach ($users as $account): ?><tr><td><?= esc($account['full_name']) ?><small><?= esc($account['email']) ?></small></td><td><form class="inline-assignment" method="post" action="<?= site_url('admin/users/'.$account['id'].'/update') ?>"><?= csrf_field() ?><select name="role" aria-label="Role"><?php foreach ($roles as $roleOption): ?><option value="<?= esc($roleOption, 'attr') ?>"<?= $roleOption === $account['role'] ? ' selected' : '' ?>><?= esc(str_replace('_',' ',$roleOption)) ?></option><?php endforeach ?></select><select name="office_id" aria-label="Office"><option value="">No office</option><?php foreach ($offices as $office): ?><option value="<?= $office['id'] ?>"<?= (int) $account['office_id'] === (int) $office['id'] ? ' selected' : '' ?>><?= esc($office['name']) ?></option><?php endforeach ?></select><button class="button secondary compact">Save</button></form></td><td><?= $account['is_active'] ? 'Active' : 'Inactive' ?></td><td><?php if ((int)$account['id'] !== (int)$user['id']): ?><form method="post" action="<?= site_url('admin/users/'.$account['id'].'/toggle') ?>"><?= csrf_field() ?><button class="button secondary compact"><?= $account['is_active'] ? 'Deactivate' : 'Activate' ?></button></form><?php else: ?>Current account<?php endif ?></td></tr><?php endforeach ?></tbody></table></div></section>
-
-</div>
-
 <script>
 (function () {
   const tabs = document.querySelectorAll('.catalog-tab');
