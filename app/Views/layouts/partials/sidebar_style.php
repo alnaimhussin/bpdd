@@ -398,6 +398,42 @@
     color: var(--sb-accent);
   }
 
+  .main-sidebar.sb-modern .sb-footer-nav form {
+    margin: 0;
+  }
+
+  .main-sidebar.sb-modern .sb-footer-nav .sb-logout {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--sb-text);
+    font: inherit;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .main-sidebar.sb-modern .sb-footer-nav .sb-logout:hover {
+    background: var(--sb-hover);
+    color: #fff;
+  }
+
+  .main-sidebar.sb-modern .sb-footer-nav .sb-logout:focus-visible {
+    outline: 2px solid rgba(248, 113, 113, 0.6);
+    outline-offset: -2px;
+  }
+
+  .main-sidebar.sb-modern .sb-footer-nav .sb-logout i {
+    width: 1.5rem;
+    margin-right: 0.6rem;
+    font-size: 0.95rem;
+    text-align: center;
+  }
   .main-sidebar.sb-modern .sb-footer-nav a:focus-visible {
     outline: 2px solid rgba(248, 113, 113, 0.6);
     outline-offset: -2px;
