@@ -6,9 +6,9 @@ BPDD is a planning data repository for validated, source-attributed provincial d
 
 ## Current implementation
 
-The initial increment provides a CodeIgniter 4.7.4 application shell, environment-driven MySQL/MariaDB connection, core catalogs and observation schema, six sector and cross-cutting tag records, a PPDO office and province-level geography placeholder without an invented PSGC code, first administrator bootstrap command, catalog/user administration with editable roles and office assignments, cross-cutting tag administration with indicator assignment, dashboard reminders for closing periods, unsent required tables and ageing reviews, printable PDF reports for published tables and observations, a restricted-data register limited to the administrator and data protection officer with audited exports, geography import (CSV or GeoJSON) and a boundary map, office-scoped observation entry, revision snapshots, review/return/validation/publication actions, role and data-classification checks, sign-in throttling, audit events, framework error pages, CSV and Excel template/import/export with row-level validation and error reports, and a data-table module of administrator-defined questions with submission, review and publication.
+The initial increment provides a CodeIgniter 4.7.4 application shell, environment-driven MySQL/MariaDB connection, core catalogs and observation schema, six sector and cross-cutting tag records, a PPDO office and province-level geography placeholder without an invented PSGC code, first administrator bootstrap command, catalog/user administration with editable roles and office assignments, cross-cutting tag administration with indicator assignment, dashboard reminders for closing periods, unsent required tables and ageing reviews, printable PDF reports for published tables and observations, a restricted-data register limited to the administrator and data protection officer with audited exports, geography import (CSV or GeoJSON) and a boundary map, database and upload backups with a guarded CLI restore, office-scoped observation entry, revision snapshots, review/return/validation/publication actions, role and data-classification checks, sign-in throttling, audit events, framework error pages, CSV and Excel template/import/export with row-level validation and error reports, and a data-table module of administrator-defined questions with submission, review and publication.
 
-The work is a foundation for user acceptance review, not a complete production deployment. Custom spreadsheet mapping, export approvals, privacy-reviewed restricted-data storage and backup/restore operations remain to be implemented.
+The work is a foundation for user acceptance review, not a complete production deployment. Custom spreadsheet mapping, export approvals, privacy-reviewed restricted-data storage remains to be implemented.
 
 ## Data tables
 
@@ -95,6 +95,30 @@ The code recognizes `system_administrator`, `ppdo_administrator`, `ppdo_reviewer
 - Sign-in accepts either the account's username or its e-mail address. Accounts created from the catalog without a username sign in with their e-mail address.
 - Source documents for an observation or a data-table submission are stored under writable/uploads/source-documents (outside the web root) and downloaded through a permission-checked route; allowed types are PDF, Word, Excel, CSV and images up to 10 MB.\n- Front-end assets exist twice: `public/assets` and `public/img` are used when the document root is `public/`, while the project-root `assets/` and `img/` copies serve the `/bpdd/` local WAMP URL. Update both copies when changing CSS, JavaScript, fonts, or images.
 
+## Backup and restore
+
+`php spark bpdd:backup` writes a ZIP under `writable/backups` containing:
+
+- `database.sql` — full schema (DROP + CREATE) and data;
+- `meta.json` — time, database, table and row counts;
+- `uploads/…` — source documents and other files under `writable/uploads`.
+
+The newest `backup.keep` archives are kept (`backup.keep` in `.env`, default 10).
+Administrators can create, download and delete backups at **Administration → Backups**;
+creating, downloading and deleting are audited.
+
+Restore is command-line only because it replaces the database:
+
+```bash
+php spark down
+php spark bpdd:restore bpdd-backup-YYYYmmdd-HHMMSS-abcdef.zip --force
+php spark up
+```
+
+A safety backup is taken automatically before the chosen archive is applied, and
+uploads are merged back into `writable/uploads`. Backups contain sensitive data:
+keep the folder out of the web root, protect it like the database, and copy it
+off the server (for example with a nightly scheduled task or cron job).
 ## Design and discovery
 
 See [docs/discovery-and-design.md](docs/discovery-and-design.md) for the discovery report, initial data model, workflow, and decisions requiring Provincial confirmation. See [docs/data-dictionary.md](docs/data-dictionary.md) for initial table meanings and data-state/classification behavior.

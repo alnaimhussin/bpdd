@@ -55,6 +55,10 @@ if ($isAdmin) {
     ];
 }
 
+if ($sbRole === 'system_administrator') {
+    $menu['Administration']['admin/backups'] = ['Backups', 'fa-database'];
+}
+
 if ($isDataProtection) {
     $menu['Data protection'] = [
         'restricted-data' => ['Restricted data', 'fa-lock'],
@@ -96,6 +100,10 @@ $isActiveFor = static function (string $path) use ($currentPath): string {
         return str_starts_with($currentPath, 'restricted-data') ? 'active' : '';
     }
 
+    if ($path === 'admin/backups') {
+        return str_starts_with($currentPath, 'admin/backups') ? 'active' : '';
+    }
+
     if ($path === 'admin/geo-map') {
         return str_starts_with($currentPath, 'admin/geo-map') ? 'active' : '';
     }
@@ -105,7 +113,7 @@ $isActiveFor = static function (string $path) use ($currentPath): string {
     }
 
     if ($path === 'admin/catalog') {
-        return str_starts_with($currentPath, 'admin/') && ! str_starts_with($currentPath, 'admin/data-forms') && ! str_starts_with($currentPath, 'admin/tags') && ! str_starts_with($currentPath, 'admin/geo-map') ? 'active' : '';
+        return str_starts_with($currentPath, 'admin/') && ! str_starts_with($currentPath, 'admin/data-forms') && ! str_starts_with($currentPath, 'admin/tags') && ! str_starts_with($currentPath, 'admin/geo-map') && ! str_starts_with($currentPath, 'admin/backups') ? 'active' : '';
     }
 
     return $currentPath === $path ? 'active' : '';
