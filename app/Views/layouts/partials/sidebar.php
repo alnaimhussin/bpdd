@@ -85,6 +85,7 @@ if ($isDataProtection) {
 }
 if ($isAdmin || $canReview) {
     $menu['Overview']['data-dashboard'] = ['Data dashboard', 'fa-chart-pie'];
+    $menu['Overview']['summary-report'] = ['Summary report', 'fa-file-lines'];
 }
 
 $isActiveFor = static function (string $path) use ($currentPath): string {
