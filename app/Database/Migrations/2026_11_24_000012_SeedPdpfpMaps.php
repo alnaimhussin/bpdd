@@ -82,11 +82,36 @@ class SeedPdpfpMaps extends Migration
             if ($db->table('maps')->where('code', $code)->countAllResults() > 0) {
                 continue;
             }
+            $sectorCode = match (true) {
+                $number <= 5 => 'SOC',
+                $number === 6 => 'PET',
+                $number <= 42 => 'ENV',
+                $number <= 46 => 'ECO',
+                $number === 47 => 'INF',
+                $number <= 49 => 'SOC',
+                $number === 50 => 'PET',
+                $number <= 55 => 'INF',
+                $number <= 57 => 'SOC',
+                $number <= 60 => 'ENV',
+                default => 'ECO',
+            };
+            $sector = $db->table('sectors')->where('code', $sectorCode)->get()->getRowArray();
+            $mapType = match (true) {
+                $number <= 2 => 'location',
+                $number >= 15 && $number <= 21 => 'hazard',
+                $number >= 22 && $number <= 27 => 'exposure',
+                $number >= 28 && $number <= 42 => 'risk',
+                $number >= 47 && $number <= 56 => 'facilities',
+                $number >= 58 && $number <= 60 => 'land_use',
+                default => 'thematic',
+            };
+
             $db->table('maps')->insert([
                 'code' => $code,
                 'title' => $title,
                 'description' => 'PDPFP reference map. Upload the Basilan version.',
-                'map_type' => 'thematic',
+                'map_type' => $mapType,
+                'sector_id' => $sector['id'] ?? null,
                 'source_document' => 'PDPFP 2017-2025',
                 'source_page' => $page,
                 'is_active' => 1,

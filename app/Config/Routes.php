@@ -66,6 +66,7 @@ $routes->group('', ['filter' => 'auth'], static function (RouteCollection $route
     $routes->post('admin/geo-map/units', 'GeoController::create', ['filter' => 'role:system_administrator,ppdo_administrator']);
     $routes->get('admin/geo-map/units.geojson', 'GeoController::unitsGeoJson', ['filter' => 'role:system_administrator,ppdo_administrator']);
     $routes->get('admin/geo-map/template.csv', 'GeoController::template', ['filter' => 'role:system_administrator,ppdo_administrator']);
+  $routes->get('data-dashboard', 'DataDashboardController::index', ['filter' => 'role:system_administrator,ppdo_administrator,ppdo_reviewer,ppdo_approver']);
   $routes->get('admin/maps', 'MapController::index', ['filter' => 'role:system_administrator,ppdo_administrator']);
   $routes->post('admin/maps', 'MapController::store', ['filter' => 'role:system_administrator,ppdo_administrator']);
   $routes->post('admin/maps/(:num)/update', 'MapController::update/$1', ['filter' => 'role:system_administrator,ppdo_administrator']);

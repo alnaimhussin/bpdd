@@ -82,6 +82,10 @@ if ($isDataProtection) {
         'admin/audit'     => ['Audit log', 'fa-clipboard-list'],
     ];
 }
+if ($isAdmin || $canReview) {
+    $menu['Overview']['data-dashboard'] = ['Data dashboard', 'fa-chart-pie'];
+}
+
 $isActiveFor = static function (string $path) use ($currentPath): string {
     if ($path === 'observations') {
         return str_starts_with($currentPath, 'observations') && ! str_starts_with($currentPath, 'observations/new') ? 'active' : '';
