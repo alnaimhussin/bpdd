@@ -47,6 +47,7 @@ final class AdminModulesTest extends DataTablesDatabaseCase
         $this->db->table('reporting_periods')->where('label', 'Feature Test Period')->delete();
         $this->db->table('users')->whereIn('username', ['tst_feature_admin', 'tst_feature_reviewer'])->delete();
         $this->db->table('users')->where('email', 'tst_users@example.test')->delete();
+        $this->db->table('users')->where('username', 'tst_noemail')->delete();
         $this->db->table('audit_logs')->whereIn('action', ['create_tag', 'update_tag', 'delete_tag', 'assign_tags', 'create_backup', 'download_backup', 'delete_backup', 'view_restricted_store'])->delete();
 
         parent::tearDown();
@@ -107,6 +108,22 @@ final class AdminModulesTest extends DataTablesDatabaseCase
         return (int) $this->db->insertID();
     }
 
+    public function testAccountCanBeCreatedWithUsernameOnlyAndEightCharacterPassword(): void
+    {
+        $this->post('admin/users', [
+            'csrf_test_name' => $this->csrf,
+            'full_name' => 'Username Only User',
+            'email' => '',
+            'username' => 'tst_noemail',
+            'role' => 'public_viewer',
+            'password' => 'Pass1234',
+        ])->assertRedirect();
+
+        $account = $this->db->table('users')->where('username', 'tst_noemail')->get()->getRowArray();
+        $this->assertNotNull($account);
+        $this->assertNull($account['email']);
+        $this->assertTrue(password_verify('Pass1234', (string) $account['password_hash']));
+    }
     public function testUserAccountsPageCreatesAnAccountWithRoleAndOffice(): void
     {
         $page = $this->get('admin/users');

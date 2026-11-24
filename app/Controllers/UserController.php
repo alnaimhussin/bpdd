@@ -70,9 +70,9 @@ class UserController extends BaseController
 
         $rules = [
             'full_name' => 'required|max_length[160]',
-            'email' => 'required|valid_email|max_length[190]',
+            'email' => 'permit_empty|valid_email|max_length[190]',
             'role' => 'required|in_list[' . implode(',', self::ROLES) . ']',
-            'password' => 'required|min_length[14]',
+            'password' => 'required|min_length[8]',
             'office_id' => 'permit_empty|is_natural_no_zero',
             'username' => 'permit_empty|max_length[60]|alpha_dash',
         ];
@@ -82,7 +82,12 @@ class UserController extends BaseController
 
         $db = db_connect();
         $email = strtolower(trim((string) $this->request->getPost('email')));
-        if ($db->table('users')->where('email', $email)->countAllResults() > 0) {
+        $username = trim((string) $this->request->getPost('username')) ?: null;
+
+        if ($email === '' && $username === null) {
+            return redirect()->back()->withInput()->with('error', 'Give an e-mail address or a username for the account.');
+        }
+        if ($email !== '' && $db->table('users')->where('email', $email)->countAllResults() > 0) {
             return redirect()->back()->withInput()->with('error', 'That email is already assigned to an account.');
         }
 
@@ -94,7 +99,6 @@ class UserController extends BaseController
             return redirect()->back()->withInput()->with('error', 'Office submitter and steward accounts must be assigned to an office.');
         }
 
-        $username = trim((string) $this->request->getPost('username')) ?: null;
         if ($username !== null && $db->table('users')->where('username', $username)->countAllResults() > 0) {
             return redirect()->back()->withInput()->with('error', 'That username is already used.');
         }
@@ -102,7 +106,7 @@ class UserController extends BaseController
         $db->table('users')->insert([
             'office_id' => $officeId,
             'full_name' => trim((string) $this->request->getPost('full_name')),
-            'email' => $email,
+            'email' => $email !== '' ? $email : null,
             'username' => $username,
             'password_hash' => password_hash((string) $this->request->getPost('password'), PASSWORD_DEFAULT),
             'role' => $role,
@@ -175,7 +179,7 @@ class UserController extends BaseController
         if (! $account || ! $this->mayManageRole((string) $account['role'])) {
             return redirect()->to(site_url('admin/users'))->with('error', 'That account cannot be managed by your role.');
         }
-        if (! $this->validate(['password' => 'required|min_length[14]'])) {
+        if (! $this->validate(['password' => 'required|min_length[8]'])) {
             return redirect()->to(site_url('admin/users'))->with('error', implode(' ', $this->validator->getErrors()));
         }
 

@@ -65,7 +65,7 @@ class AuthController extends BaseController
 
     public function savePassword()
     {
-        $rules = ['current_password' => 'required', 'new_password' => 'required|min_length[14]', 'confirm_password' => 'required|matches[new_password]'];
+        $rules = ['current_password' => 'required', 'new_password' => 'required|min_length[8]', 'confirm_password' => 'required|matches[new_password]'];
         if (! $this->validate($rules)) {
             return redirect()->back()->with('error', implode(' ', $this->validator->getErrors()));
         }

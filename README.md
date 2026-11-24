@@ -39,7 +39,7 @@ For production, set `app.forceGlobalSecureRequests = true` and `session.cookieSe
 3. Create an empty database and grant the BPDD database user only the permissions needed for that database.
 4. Ensure `writable/` and its cache, log, session, and upload directories are writable by the web-server account.
 5. Run the schema migration with `php spark migrate`.
-6. Set `BPDD_ADMIN_EMAIL`, `BPDD_ADMIN_NAME`, and a one-time `BPDD_ADMIN_PASSWORD` of at least 14 characters in the process environment, then run `php spark bpdd:create-admin`. Remove the password variable after the command succeeds.
+6. Set `BPDD_ADMIN_EMAIL`, `BPDD_ADMIN_NAME`, and a one-time `BPDD_ADMIN_PASSWORD` of at least 8 characters in the process environment, then run `php spark bpdd:create-admin`. Remove the password variable after the command succeeds.
 7. For local WAMP access under `http://localhost/bpdd/`, the project-root front controller and `.htaccess` route requests into CodeIgniter and block direct access to private folders. Apache `mod_rewrite` and `AllowOverride All` must be enabled. For production, point the web server document root directly to `public/` and set `app.baseURL` to the production URL.
 
 On Windows PowerShell, the initial password can be entered through a secure credential prompt for the current shell only:
@@ -83,9 +83,9 @@ creates `bpdd_test`, and runs the whole suite against it.
 
 ## User accounts
 
-Create accounts at **Administration → User accounts**: full name, email, optional
-username, role, office (required for office submitter/steward), and a temporary
-password of at least 14 characters. The page shows what each role can reach and
+Create accounts at **Administration → User accounts**: full name, an optional
+email or username (one is required), role, office (required for office
+submitter/steward), and a temporary password of at least 8 characters. The page shows what each role can reach and
 lets an administrator change the role/office, reset the temporary password, or
 deactivate an account. PPDO administrators cannot create or change system
 administrator, PPDO administrator or data protection officer accounts — only the
@@ -103,7 +103,7 @@ The code recognizes `system_administrator`, `ppdo_administrator`, `ppdo_reviewer
 - Restricted values are access-filtered in this increment but do not yet have a separate restricted-data store. Do not load household-level CBMS records, personal data, or sensitive security information until the approved privacy architecture and separate storage controls are implemented.
 - Source URLs can be recorded; uploaded source documents are not yet implemented.
 - `env.example` is a sample configuration. Use the root `env` template and a local `.env` file for deployment-specific values.
-- Sign-in accepts either the account's username or its e-mail address. Accounts created from the catalog without a username sign in with their e-mail address.
+- Sign-in accepts either the account's username or its e-mail address. An account with no email signs in with its username.
 - Source documents for an observation or a data-table submission are stored under writable/uploads/source-documents (outside the web root) and downloaded through a permission-checked route; allowed types are PDF, Word, Excel, CSV and images up to 10 MB.\n- Front-end assets exist twice: `public/assets` and `public/img` are used when the document root is `public/`, while the project-root `assets/` and `img/` copies serve the `/bpdd/` local WAMP URL. Update both copies when changing CSS, JavaScript, fonts, or images.
 
 ## Backup and restore

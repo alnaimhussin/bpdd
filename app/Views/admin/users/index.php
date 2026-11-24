@@ -15,10 +15,10 @@
         <label>Full name
             <input type="text" name="full_name" maxlength="160" required>
         </label>
-        <label>Email
-            <input type="email" name="email" maxlength="190" required>
+        <label>Email (optional)
+            <input type="email" name="email" maxlength="190">
         </label>
-        <label>Username (optional)
+        <label>Username (required if no email)
             <input type="text" name="username" maxlength="60" placeholder="Used for sign-in">
         </label>
         <label>Role
@@ -35,7 +35,7 @@
             </select>
         </label>
         <label>Temporary password
-            <input type="password" name="password" minlength="14" required autocomplete="new-password" placeholder="At least 14 characters">
+            <input type="password" name="password" minlength="8" required autocomplete="new-password" placeholder="At least 8 characters">
         </label>
         <div class="form-actions">
             <button class="button primary">Create account</button>
@@ -117,7 +117,7 @@
                     <td>
                         <form method="post" action="<?= site_url('admin/users/' . $account['id'] . '/password') ?>" class="inline-action">
                             <?= csrf_field() ?>
-                            <input type="password" name="password" minlength="14" required placeholder="New temporary password">
+                            <input type="password" name="password" minlength="8" required placeholder="New temporary password">
                             <button class="button secondary compact">Set</button>
                         </form>
                     </td>

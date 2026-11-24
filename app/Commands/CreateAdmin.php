@@ -17,8 +17,8 @@ class CreateAdmin extends BaseCommand
         $email = strtolower(trim((string) env('BPDD_ADMIN_EMAIL', '')));
         $name = trim((string) env('BPDD_ADMIN_NAME', ''));
         $password = (string) env('BPDD_ADMIN_PASSWORD', '');
-        if (! filter_var($email, FILTER_VALIDATE_EMAIL) || $name === '' || strlen($password) < 14) {
-            CLI::error('Set BPDD_ADMIN_EMAIL, BPDD_ADMIN_NAME, and a BPDD_ADMIN_PASSWORD of at least 14 characters in the process environment.');
+        if (! filter_var($email, FILTER_VALIDATE_EMAIL) || $name === '' || strlen($password) < 8) {
+            CLI::error('Set BPDD_ADMIN_EMAIL, BPDD_ADMIN_NAME, and a BPDD_ADMIN_PASSWORD of at least 8 characters in the process environment.');
             return EXIT_ERROR;
         }
         $users = new UserModel();
