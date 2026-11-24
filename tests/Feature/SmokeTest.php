@@ -46,8 +46,10 @@ final class SmokeTest extends CIUnitTestCase
         $result = $this->get('login');
 
         $result->assertStatus(200);
-        $result->assertSee('Sign in to BPDD');
+        $result->assertSee('Sign In');
         $result->assertSee('csrf_test_name');
+        $result->assertSee('name="username"');
+        $result->assertSee('Basilan Provincial Development Data Bank');
     }
 
     public function testProtectedPageRedirectsToLogin(): void

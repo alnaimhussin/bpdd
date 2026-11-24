@@ -70,6 +70,7 @@ The code recognizes `system_administrator`, `ppdo_administrator`, `ppdo_reviewer
 - Restricted values are access-filtered in this increment but do not yet have a separate restricted-data store. Do not load household-level CBMS records, personal data, or sensitive security information until the approved privacy architecture and separate storage controls are implemented.
 - Source URLs can be recorded; uploaded source documents are not yet implemented.
 - `env.example` is a sample configuration. Use the root `env` template and a local `.env` file for deployment-specific values.
+- Sign-in accepts either the account's username or its e-mail address. Accounts created from the catalog without a username sign in with their e-mail address.
 - Front-end assets exist twice: `public/assets` and `public/img` are used when the document root is `public/`, while the project-root `assets/` and `img/` copies serve the `/bpdd/` local WAMP URL. Update both copies when changing CSS, JavaScript, fonts, or images.
 
 ## Design and discovery

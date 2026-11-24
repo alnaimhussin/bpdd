@@ -1,4 +1,4 @@
-<?= $this->extend('layout') ?>
+<?= $this->extend('layouts/main') ?>
 <?= $this->section('content') ?>
 <div class="page-heading"><div><div class="eyebrow">PPDO SOCIO-ECONOMIC PROFILE AND PLANNING INFORMATION SYSTEM</div><h1>Planning overview</h1><p class="muted">A source-attributed repository for validated provincial development information.</p></div><a class="button primary" href="<?= site_url('observations/new') ?>">＋ Enter data</a></div>
 <section class="metric-grid">

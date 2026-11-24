@@ -1,4 +1,4 @@
-<?= $this->extend('layout') ?>
+<?= $this->extend('layouts/main') ?>
 <?= $this->section('content') ?>
 <div class="page-heading"><div><div class="eyebrow">DATA CATALOG</div><h1>Indicator observations</h1><p class="muted">Latest records visible to your assigned role and office.</p></div><?php if (in_array($user['role'], ['system_administrator', 'ppdo_administrator', 'office_submitter', 'office_data_steward'], true)): ?><a class="button primary" href="<?= site_url('observations/new') ?>">＋ Enter observation</a><?php endif ?></div>
 <section class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>Indicator</th><th>Sector</th><th>Period</th><th>Geography</th><th>Value / state</th><th>Submitting office</th><th>Status</th></tr></thead><tbody>

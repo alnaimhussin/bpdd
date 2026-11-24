@@ -1,4 +1,4 @@
-<?= $this->extend('layout') ?>
+<?= $this->extend('layouts/main') ?>
 <?= $this->section('content') ?>
 <div class="page-heading"><div><div class="eyebrow">SYSTEM CONFIGURATION</div><h1>Planning catalogs</h1><p class="muted">Configure offices, indicators, reporting periods, geographic units, and user accounts.</p></div></div>
 <section class="panel catalog"><h2>Sectors</h2><div class="chips"><?php foreach ($sectors as $sector): ?><span class="chip"><b><?= esc($sector['code']) ?></b> <?= esc($sector['name']) ?></span><?php endforeach ?></div></section>

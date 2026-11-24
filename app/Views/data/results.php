@@ -1,4 +1,4 @@
-<?= $this->extend('layout') ?>
+<?= $this->extend('layouts/main') ?>
 <?= $this->section('content') ?>
 <div class="page-heading"><div><div class="eyebrow">CSV VALIDATION</div><h1><?= esc($title) ?></h1><p class="muted">CSV files are validated as a complete set before any observation is created.</p></div><a class="button secondary" href="<?= site_url('data') ?>">Back to import / export</a></div>
 <?php if ($imported > 0): ?><div class="callout"><strong><?= number_format($imported) ?> drafts saved</strong><span>All imported observations are marked as drafts. Review source citations, then submit them through the normal PPDO workflow.</span></div><?php endif ?>

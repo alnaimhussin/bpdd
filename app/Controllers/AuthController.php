@@ -22,20 +22,20 @@ class AuthController extends BaseController
 
     public function attempt()
     {
-        $rules = ['email' => 'required|valid_email', 'password' => 'required'];
+        $rules = ['username' => 'required|max_length[190]', 'password' => 'required'];
         if (! $this->validate($rules)) {
-            return redirect()->back()->with('error', 'Enter a valid email address and password.');
+            return redirect()->back()->with('error', 'Enter your username or e-mail address and password.');
         }
-        $email = strtolower(trim((string) $this->request->getPost('email')));
-        $throttleKey = 'bpdd_signin_' . hash('sha256', $email . '|' . $this->request->getIPAddress());
+        $login = trim((string) $this->request->getPost('username'));
+        $throttleKey = 'bpdd_signin_' . hash('sha256', strtolower($login) . '|' . $this->request->getIPAddress());
         $cache = service('cache');
         $failures = (int) ($cache->get($throttleKey) ?? 0);
         if ($failures >= self::MAX_SIGNIN_ATTEMPTS) {
-            $this->audit('sign_in_blocked', 'user', null, ['email' => $email]);
+            $this->audit('sign_in_blocked', 'user', null, ['login' => $login]);
             return redirect()->back()->with('error', 'Too many failed sign-in attempts for this address. Wait a few minutes and try again.');
         }
         $users = new UserModel();
-        $user = $users->findActiveByEmail($email);
+        $user = $users->findActiveByLogin($login);
         if (! $user || ! password_verify((string) $this->request->getPost('password'), $user['password_hash'])) {
             $cache->save($throttleKey, $failures + 1, self::SIGNIN_LOCKOUT_SECONDS);
             return redirect()->back()->with('error', 'The sign-in details were not recognized.');

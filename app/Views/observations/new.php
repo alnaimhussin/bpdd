@@ -1,4 +1,4 @@
-<?= $this->extend('layout') ?>
+<?= $this->extend('layouts/main') ?>
 <?= $this->section('content') ?>
 <div class="page-heading"><div><div class="eyebrow">DATA COLLECTION</div><h1><?= esc($title) ?></h1><p class="muted">Record one indicator for one reporting period and geographic unit.</p></div><a class="button secondary" href="<?= site_url('observations') ?>">Back to observations</a></div>
 <form class="panel form-panel" method="post" action="<?= !empty($row['id']) ? site_url('observations/'.$row['id'].'/update') : site_url('observations') ?>">
