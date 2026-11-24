@@ -154,10 +154,26 @@
     const map = L.map(el, { scrollWheelZoom: true, minZoom: 5 }).setView([6.55, 122.05], 9);
     window.bpddGeoMap = map;
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const osmAttribution = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
+    const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png?v=20261124', {
         maxZoom: 16,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
-    }).addTo(map);
+        attribution: osmAttribution
+    });
+    let osmErrors = 0;
+    let tileFallback = false;
+    osm.on('tileerror', function () {
+        osmErrors++;
+        if (!tileFallback && osmErrors >= 2) {
+            tileFallback = true;
+            map.removeLayer(osm);
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+                subdomains: 'abcd',
+                maxZoom: 20,
+                attribution: osmAttribution + ' &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
+            }).addTo(map);
+        }
+    });
+    osm.addTo(map);
 
     function style(feature) {
         const level = feature.properties.level || 'province';
