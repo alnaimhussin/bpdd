@@ -5,7 +5,7 @@
     <div>
         <div class="eyebrow">ADMINISTRATION</div>
         <h1>Geography map</h1>
-        <p class="muted">Import the PSGC register as CSV, or boundaries as GeoJSON. Units with a shape appear on an OpenStreetMap-based basemap.</p>
+        <p class="muted">Import the PSGC register as CSV, or boundaries as GeoJSON. Units with a shape appear on the OpenStreetMap basemap.</p>
     </div>
     <a class="button secondary" href="<?= site_url('admin/geo-map/template.csv') ?>">Download CSV template</a>
 </div>
@@ -154,10 +154,9 @@
     const map = L.map(el, { scrollWheelZoom: true, minZoom: 5 }).setView([6.55, 122.05], 9);
     window.bpddGeoMap = map;
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        subdomains: 'abcd',
-        maxZoom: 20,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 16,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
     }).addTo(map);
 
     function style(feature) {
