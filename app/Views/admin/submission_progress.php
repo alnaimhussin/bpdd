@@ -5,6 +5,16 @@ $officeLabels = array_column($officeChart, 'label');
 $officeData = array_map('intval', array_column($officeChart, 'total'));
 $query = http_build_query(array_filter($filters, static fn ($value) => $value !== '' && $value !== 0));
 ?>
+<?php
+$statusTotal = array_sum($statusChart);
+$workflowSegments = [
+    ['key' => 'published', 'label' => 'Published', 'color' => '#0f766e'],
+    ['key' => 'validated', 'label' => 'Validated', 'color' => '#1d4ed8'],
+    ['key' => 'submitted', 'label' => 'Submitted', 'color' => '#b45309'],
+    ['key' => 'returned_for_correction', 'label' => 'Returned', 'color' => '#7c3aed'],
+    ['key' => 'draft', 'label' => 'Draft', 'color' => '#94a3b8'],
+];
+?>
 <?= $this->extend('layouts/main') ?>
 <?= $this->section('content') ?>
 <div class="page-heading">
@@ -25,6 +35,23 @@ $query = http_build_query(array_filter($filters, static fn ($value) => $value !=
     <article class="metric"><span>Rows in view</span><strong><?= number_format($counts['rows']) ?></strong><small>Matched submissions</small></article>
 </section>
 
+<section class="panel" style="margin-top:24px">
+    <h2>Workflow progress</h2>
+    <?php if ($statusTotal > 0): ?>
+        <div class="workflow-bar">
+            <?php foreach ($workflowSegments as $segment): $part = (int) ($statusChart[$segment['key']] ?? 0); ?>
+                <?php if ($part > 0): ?><span class="workflow-seg" style="width:<?= round($part / $statusTotal * 100, 2) ?>%;background:<?= $segment['color'] ?>" title="<?= esc($segment['label']) ?>: <?= $part ?>"></span><?php endif ?>
+            <?php endforeach ?>
+        </div>
+        <div class="workflow-legend">
+            <?php foreach ($workflowSegments as $segment): ?>
+                <span><i style="background:<?= $segment['color'] ?>"></i><?= esc($segment['label']) ?> <?= number_format((int) ($statusChart[$segment['key']] ?? 0)) ?></span>
+            <?php endforeach ?>
+        </div>
+    <?php else: ?>
+        <p class="muted">No submission has been recorded yet.</p>
+    <?php endif ?>
+</section>
 <div class="chart-grid">
     <section class="panel">
         <h2>Submissions by status</h2>
@@ -86,6 +113,10 @@ $query = http_build_query(array_filter($filters, static fn ($value) => $value !=
     .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
     .chart-grid .panel{margin:0}
     .chart-box{position:relative;height:300px;margin-top:10px}
+    .workflow-bar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:#e2e8f0;margin-top:12px}
+    .workflow-seg{display:block;height:100%}
+    .workflow-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:#475569}
+    .workflow-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
     .progress-table td{vertical-align:middle}
     .progress-table td small{display:block;color:#81909b;font-size:11px;margin-top:2px}
     .progress-table th:last-child,.progress-table td:last-child{text-align:right;white-space:nowrap;width:80px}

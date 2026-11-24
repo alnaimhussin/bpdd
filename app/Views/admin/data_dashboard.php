@@ -7,6 +7,13 @@ $statusLabels = array_map(static fn ($status) => ucwords(str_replace('_', ' ', $
 $statusData = array_values($statusChart);
 $mapImageData = [(int) $counts['maps_with_image'], (int) $counts['maps'] - (int) $counts['maps_with_image']];
 ?>
+<?php
+$tableTotal = max(1, (int) $counts['tables']);
+$tablesSubmitted = count(array_filter($forms, static fn ($form) => (int) $form['submissions'] > 0));
+$tablesPublished = count(array_filter($forms, static fn ($form) => ($form['last_status'] ?? '') === 'published'));
+$mapTotal = max(1, (int) $counts['maps']);
+$pct = static fn (int $part, int $total): int => $total > 0 ? (int) round($part / $total * 100) : 0;
+?>
 <?= $this->extend('layouts/main') ?>
 <?= $this->section('content') ?>
 <div class="page-heading">
@@ -27,6 +34,23 @@ $mapImageData = [(int) $counts['maps_with_image'], (int) $counts['maps'] - (int)
     <article class="metric"><span>Maps with image</span><strong><?= number_format($counts['maps_with_image']) ?></strong><small><?= number_format($counts['maps'] - $counts['maps_with_image']) ?> still to upload</small></article>
 </section>
 
+<section class="panel" style="margin-top:24px">
+    <h2>Progress</h2>
+    <div class="progress-list">
+        <div class="progress-row">
+            <div class="progress-head"><span>Tables with at least one submission</span><span><?= number_format($tablesSubmitted) ?> of <?= number_format($counts['tables']) ?> · <?= $pct($tablesSubmitted, (int) $counts['tables']) ?>%</span></div>
+            <div class="progress-track"><span class="progress-fill" style="width:<?= $pct($tablesSubmitted, (int) $counts['tables']) ?>%"></span></div>
+        </div>
+        <div class="progress-row">
+            <div class="progress-head"><span>Tables with a published submission</span><span><?= number_format($tablesPublished) ?> of <?= number_format($counts['tables']) ?> · <?= $pct($tablesPublished, (int) $counts['tables']) ?>%</span></div>
+            <div class="progress-track"><span class="progress-fill blue" style="width:<?= $pct($tablesPublished, (int) $counts['tables']) ?>%"></span></div>
+        </div>
+        <div class="progress-row">
+            <div class="progress-head"><span>Map images uploaded</span><span><?= number_format($counts['maps_with_image']) ?> of <?= number_format($counts['maps']) ?> · <?= $pct((int) $counts['maps_with_image'], (int) $counts['maps']) ?>%</span></div>
+            <div class="progress-track"><span class="progress-fill amber" style="width:<?= $pct((int) $counts['maps_with_image'], (int) $counts['maps']) ?>%"></span></div>
+        </div>
+    </div>
+</section>
 <section class="panel" style="margin:22px 0">
     <h2>Chart a data table</h2>
     <p class="muted">Choose a published table and a numeric question. The chart uses the values entered in its rows.</p>
@@ -162,6 +186,13 @@ $mapImageData = [(int) $counts['maps_with_image'], (int) $counts['maps'] - (int)
     .chart-picker{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0}
     .chart-picker label{display:flex;flex-direction:column;gap:5px;min-width:300px;font-size:12px;font-weight:650;color:#354a59}
     .chart-picker select{padding:10px 12px}
+    .progress-list{display:grid;gap:16px;margin-top:12px}
+    .progress-row{display:grid;gap:6px}
+    .progress-head{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:#354a59}
+    .progress-track{height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+    .progress-fill{display:block;height:100%;background:#0f766e;border-radius:999px}
+    .progress-fill.blue{background:#1d4ed8}
+    .progress-fill.amber{background:#b45309}
     .map-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:12px}
     .map-gallery-item{display:block;border:1px solid var(--line);border-radius:8px;padding:8px;text-decoration:none;color:var(--ink);background:#fff}
     .map-gallery-item img{width:100%;height:110px;object-fit:cover;border-radius:5px;display:block;margin-bottom:6px}
