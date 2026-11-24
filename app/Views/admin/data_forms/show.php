@@ -13,6 +13,7 @@
     </div>
 </div>
 
+<style>section.panel + section.panel{margin-top:24px}</style>
 <section class="panel">
     <ul class="simple-list">
         <li><strong>Sector</strong><span><?= esc($form['sector_name'] ?? '—') ?><?= $form['sub_sector_name'] ? ' · ' . esc($form['sub_sector_name']) : '' ?></span></li>
