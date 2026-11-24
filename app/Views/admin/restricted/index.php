@@ -5,6 +5,7 @@
     .restricted-table th.right,.restricted-table td.right{text-align:right;width:110px;white-space:nowrap}
     .restricted-table td:first-child{min-width:160px}
     .restricted-table td small{display:block;color:#81909b;font-size:11px;margin-top:2px}
+    section.panel.table-panel + section.panel.table-panel{margin-top:24px}
 </style>
 <div class="page-heading">
     <div>
