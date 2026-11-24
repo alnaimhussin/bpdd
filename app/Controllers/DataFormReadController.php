@@ -66,7 +66,26 @@ class DataFormReadController extends BaseController
         ]);
     }
 
-    /** Confidential and restricted downloads require an approved export request. */
+    /** Print-ready page: the table and its entered answers, without the app chrome. */
+    public function printable(int $id)
+    {
+        $submission = $this->submissions->withLabels($id);
+        if (! $submission
+            || $submission['workflow_status'] !== 'published'
+            || ! in_array($submission['classification'], $this->allowedClassifications(), true)
+        ) {
+            return service('response')->setStatusCode(404)->setBody('Table not found.');
+        }
+
+        return view('data_tables/print', [
+            'title' => $submission['form_title'],
+            'submission' => $submission,
+            'columns' => $this->forms->columns((int) $submission['form_id'], (int) $submission['version_no']),
+            'rows' => $this->submissions->rows((int) $submission['id'], 5000),
+            'rowCount' => $this->submissions->countRows((int) $submission['id']),
+        ]);
+    }
+
     private function exportApproved(array $submission): bool
     {
         if (! in_array($submission['classification'], ['confidential', 'restricted'], true)) {

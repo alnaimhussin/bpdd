@@ -128,6 +128,7 @@ $routes->group('', ['filter' => 'auth'], static function (RouteCollection $route
     $routes->get('data-tables/(:num)', 'DataFormReadController::show/$1');
     $routes->get('data-tables/(:num)/download.csv', 'DataFormReadController::download/$1');
     $routes->get('data-tables/(:num)/report.pdf', 'DataFormReadController::report/$1');
+  $routes->get('data-tables/(:num)/print', 'DataFormReadController::printable/$1');
 
     // Data reviews (PPDO): queue, validate, return, publish
     $reviewRoles = 'role:system_administrator,ppdo_administrator,ppdo_reviewer,ppdo_approver';
