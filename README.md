@@ -171,6 +171,11 @@ from the command line:
 php spark bpdd:geography path/to/psgc.csv
 ```
 
+Basilan municipal and barangay boundaries copied from PENMS are kept under
+`assets/geo/` (the `*-bpdd.geojson` files carry `name`, `level` and
+`parent_name`); import them with `php spark bpdd:geography assets/geo/basilan-municipalities-bpdd.geojson`
+and the barangay file to draw the map.
+
 Use the official PSA PSGC file (`psgc_code,name,level,parent_psgc`); no codes are
 invented by BPDD. The province and its 13 cities/municipalities are enough for
 provincial reporting; barangays can be added with the same file.

@@ -65,6 +65,7 @@ final class GeographyImport
                 'level' => strtolower($row['level']),
                 'psgc_code' => $row['psgc_code'] ?? '',
                 'parent_psgc' => $row['parent_psgc'] ?? '',
+                'parent_name' => $row['parent_name'] ?? '',
             ], null, $counts);
         }
         fclose($handle);
@@ -102,6 +103,7 @@ final class GeographyImport
                 'level' => $level,
                 'psgc_code' => trim((string) ($properties['psgc_code'] ?? '')),
                 'parent_psgc' => trim((string) ($properties['parent_psgc'] ?? '')),
+                'parent_name' => trim((string) ($properties['parent_name'] ?? '')),
             ], $feature['geometry'] ?? null, $counts);
         }
     }
@@ -121,6 +123,20 @@ final class GeographyImport
             $parent = $db->table('geographic_units')->where('psgc_code', $data['parent_psgc'])->get()->getRowArray();
             if ($parent) {
                 $parentId = (int) $parent['id'];
+            }
+        } elseif (($data['parent_name'] ?? '') !== '') {
+            $parent = $db->table('geographic_units')
+                ->where('name', $data['parent_name'])
+                ->whereIn('level', ['province', 'city', 'municipality'])
+                ->orderBy('id', 'ASC')
+                ->get()->getRowArray();
+            if ($parent) {
+                $parentId = (int) $parent['id'];
+            } else {
+                $counts['errors'][] = 'Parent "' . $data['parent_name'] . '" was not found for ' . $data['name'] . '.';
+                $counts['skipped']++;
+
+                return;
             }
         }
 
