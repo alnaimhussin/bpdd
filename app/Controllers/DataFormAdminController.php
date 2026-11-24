@@ -255,6 +255,8 @@ class DataFormAdminController extends BaseController
 
             $min = trim((string) ($row['min_value'] ?? ''));
             $max = trim((string) ($row['max_value'] ?? ''));
+            if (! is_numeric($min)) { $min = ''; }
+            if (! is_numeric($max)) { $max = ''; }
 
             $columns[] = [
                 'heading' => $heading,
