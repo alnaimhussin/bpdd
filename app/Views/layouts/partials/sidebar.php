@@ -30,53 +30,56 @@ $isDataProtection = in_array($sbRole, ['system_administrator', 'data_protection_
 
 $menu = [
     'Overview' => [
-        'dashboard'    => ['Overview', 'fa-gauge-high'],
-        'observations' => ['Indicator data', 'fa-chart-column'],
-    ],
-    'Data services' => [
-        'data' => ['Import / export', 'fa-file-arrow-up'],
-        'data-tables' => ['Published tables', 'fa-book-open'],
-        'export-approvals' => ['Export approvals', 'fa-file-signature'],
+        'dashboard' => ['Overview', 'fa-gauge-high'],
     ],
 ];
 
+$dataEntry = [];
 if ($canEnterData) {
-    $menu['Data entry'] = [
+    $dataEntry = [
         'observations/new' => ['Enter data', 'fa-square-plus'],
         'data-forms'       => ['Data tables', 'fa-table'],
         'projects'         => ['Projects', 'fa-diagram-project'],
     ];
 }
+$dataEntry['data'] = ['Import / export', 'fa-file-arrow-up'];
+$menu['Data entry'] = $dataEntry;
+
+$menu['Data library'] = [
+    'observations' => ['Indicator data', 'fa-chart-column'],
+    'data-tables'  => ['Published tables', 'fa-book-open'],
+];
+
+$reviews = [];
+if ($canReview) {
+    $reviews['data-forms/review'] = ['Data reviews', 'fa-clipboard-check'];
+}
+$reviews['export-approvals'] = ['Export approvals', 'fa-file-signature'];
+$menu['Reviews and approvals'] = $reviews;
 
 if ($isAdmin) {
-    $menu['Administration'] = [
+    $menu['Data configuration'] = [
         'admin/catalog'    => ['Catalogs and offices', 'fa-list-check'],
-        'admin/users'      => ['User accounts', 'fa-users'],
-        'admin/tags'       => ['Cross-cutting tags', 'fa-tags'],
-        'admin/geo-map'    => ['Geography map', 'fa-map-location-dot'],
-        'admin/maps'       => ['Maps', 'fa-map'],
         'admin/data-forms' => ['Table register', 'fa-table'],
+        'admin/maps'       => ['Maps', 'fa-map'],
+        'admin/geo-map'    => ['Geography map', 'fa-map-location-dot'],
+        'admin/tags'       => ['Cross-cutting tags', 'fa-tags'],
     ];
-}
-
-if ($sbRole === 'system_administrator') {
-    $menu['Administration']['admin/backups'] = ['Backups', 'fa-database'];
-    $menu['Administration']['admin/mail'] = ['Mail queue', 'fa-envelope'];
+    $menu['System administration'] = [
+        'admin/users' => ['User accounts', 'fa-users'],
+    ];
+    if ($sbRole === 'system_administrator') {
+        $menu['System administration']['admin/mail'] = ['Mail queue', 'fa-envelope'];
+        $menu['System administration']['admin/backups'] = ['Backups', 'fa-database'];
+    }
 }
 
 if ($isDataProtection) {
     $menu['Data protection'] = [
         'restricted-data' => ['Restricted data', 'fa-lock'],
-        'admin/audit' => ['Audit log', 'fa-clipboard-list'],
+        'admin/audit'     => ['Audit log', 'fa-clipboard-list'],
     ];
 }
-
-if ($canReview) {
-    $menu['Reviews'] = [
-        'data-forms/review' => ['Data reviews', 'fa-clipboard-check'],
-    ];
-}
-
 $isActiveFor = static function (string $path) use ($currentPath): string {
     if ($path === 'observations') {
         return str_starts_with($currentPath, 'observations') && ! str_starts_with($currentPath, 'observations/new') ? 'active' : '';
