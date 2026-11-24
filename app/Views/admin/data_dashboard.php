@@ -65,7 +65,31 @@ $mapImageData = [(int) $counts['maps_with_image'], (int) $counts['maps'] - (int)
 </div>
 
 <section class="panel table-panel" style="margin-top:24px">
-    <h2 style="padding:18px 20px 8px;">Data tables <small><?= count($forms) ?></small></h2>
+    <h2 style="padding:18px 20px 8px;">Submitted tables <small><?= count($submittedTables) ?></small></h2>
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th>Table</th><th>Office</th><th>Period</th><th>Status</th><th>Rows</th><th>Submitted</th><th>Actions</th></tr></thead>
+            <tbody>
+            <?php if (! $submittedTables): ?>
+                <tr><td colspan="7" class="empty">No table has been submitted yet.</td></tr>
+            <?php endif ?>
+            <?php foreach ($submittedTables as $submission): ?>
+                <tr>
+                    <td><code><?= esc($submission['code']) ?></code><small><?= esc($submission['title']) ?></small></td>
+                    <td><?= esc($submission['office_name'] ?: '—') ?></td>
+                    <td><?= esc($submission['period_label'] ?: '—') ?></td>
+                    <td><?= esc(ucwords(str_replace('_', ' ', $submission['workflow_status']))) ?></td>
+                    <td><?= number_format((int) $submission['rows_count']) ?></td>
+                    <td><?= esc($submission['submitted_at'] ?: '—') ?></td>
+                    <td><a class="table-link" href="<?= site_url('data-forms/review/' . $submission['id']) ?>">Open</a></td>
+                </tr>
+            <?php endforeach ?>
+            </tbody>
+        </table>
+    </div>
+</section>
+<section class="panel table-panel" style="margin-top:24px">
+    <h2 style="padding:18px 20px 8px;">Registered data tables <small><?= count($forms) ?></small></h2>
     <div class="table-scroll">
         <table>
             <thead><tr><th>Code</th><th>Table</th><th>Sector</th><th>Submissions</th><th>Rows</th><th>Latest status</th><th>Actions</th></tr></thead>
@@ -89,8 +113,25 @@ $mapImageData = [(int) $counts['maps_with_image'], (int) $counts['maps'] - (int)
     </div>
 </section>
 
+<?php $mapImagesAvailable = array_values(array_filter($maps, static fn ($map) => ! empty($map['image_path']))); ?>
+<section class="panel" style="margin-top:24px">
+    <h2>Map register images <small><?= count($mapImagesAvailable) ?> uploaded</small></h2>
+    <?php if (! $mapImagesAvailable): ?>
+        <p class="muted">No map image has been uploaded yet. Use Edit in the map register below to add one.</p>
+    <?php else: ?>
+        <div class="map-gallery">
+            <?php foreach ($mapImagesAvailable as $map): ?>
+                <a class="map-gallery-item" href="<?= site_url('admin/maps?edit=' . $map['id']) ?>">
+                    <img src="<?= site_url('admin/maps/' . $map['id'] . '/image') ?>" alt="<?= esc($map['title']) ?>">
+                    <strong><?= esc($map['code']) ?></strong>
+                    <span><?= esc($map['title']) ?></span>
+                </a>
+            <?php endforeach ?>
+        </div>
+    <?php endif ?>
+</section>
 <section class="panel table-panel" style="margin-top:24px">
-    <h2 style="padding:18px 20px 8px;">Maps <small><?= count($maps) ?></small></h2>
+    <h2 style="padding:18px 20px 8px;">Registered maps <small><?= count($maps) ?></small></h2>
     <div class="table-scroll">
         <table>
             <thead><tr><th>Code</th><th>Map</th><th>Type</th><th>Sector</th><th>Image</th><th>Status</th><th>Actions</th></tr></thead>
@@ -121,6 +162,11 @@ $mapImageData = [(int) $counts['maps_with_image'], (int) $counts['maps'] - (int)
     .chart-picker{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0}
     .chart-picker label{display:flex;flex-direction:column;gap:5px;min-width:300px;font-size:12px;font-weight:650;color:#354a59}
     .chart-picker select{padding:10px 12px}
+    .map-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:12px}
+    .map-gallery-item{display:block;border:1px solid var(--line);border-radius:8px;padding:8px;text-decoration:none;color:var(--ink);background:#fff}
+    .map-gallery-item img{width:100%;height:110px;object-fit:cover;border-radius:5px;display:block;margin-bottom:6px}
+    .map-gallery-item strong{font-size:12px;display:block}
+    .map-gallery-item span{font-size:12px;color:#64748b;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     @media(max-width:900px){.chart-grid{grid-template-columns:1fr}}
 </style>
 

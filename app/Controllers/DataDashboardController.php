@@ -35,6 +35,19 @@ class DataDashboardController extends BaseController
              ORDER BY f.code"
         )->getResultArray();
 
+        $officesTable = $db->prefixTable('offices');
+        $periodsTable = $db->prefixTable('reporting_periods');
+        $submittedTables = $db->query(
+            "SELECT s.id, s.workflow_status, s.submitted_at, f.code, f.title,
+                    o.name AS office_name, p.label AS period_label,
+                    (SELECT COUNT(*) FROM {$rowsTable} r WHERE r.submission_id = s.id) AS rows_count
+             FROM {$submissionsTable} s
+             JOIN {$formsTable} f ON f.id = s.form_id
+             LEFT JOIN {$officesTable} o ON o.id = s.office_id
+             LEFT JOIN {$periodsTable} p ON p.id = s.period_id
+             WHERE s.id = (SELECT MAX(s2.id) FROM {$submissionsTable} s2 WHERE s2.form_id = s.form_id)
+             ORDER BY s.id DESC"
+        )->getResultArray();
         $maps = $db->table('maps m')
             ->select('m.id, m.code, m.title, m.map_type, m.image_path, m.is_active, COALESCE(s.name, \'Unassigned\') AS sector_name')
             ->join('sectors s', 's.id = m.sector_id', 'left')
@@ -83,6 +96,7 @@ class DataDashboardController extends BaseController
             'title' => 'Data dashboard',
             'user' => $this->currentUser(),
             'forms' => $forms,
+            'submittedTables' => $submittedTables,
             'maps' => $maps,
             'statusCounts' => $statusCounts,
             'statusChart' => $statusChart,
