@@ -119,4 +119,7 @@ $status = (string) $submission['workflow_status'];
         </div>
     </section>
 <?php endif ?>
+<?php $uploadUrl = site_url('submissions/' . $submission['id'] . '/documents'); ?>
+<?= $this->include('partials/source_documents') ?>
+
 <?= $this->endSection() ?>

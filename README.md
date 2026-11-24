@@ -17,7 +17,7 @@ Beyond single-value indicators, BPDD can hold matrix-shaped data: a table whose 
 1. **Administration → Table register → Add a table** — title, sector, supplying office, classification.
 2. **Questions** — add columns one by one, or paste the headings from a document or spreadsheet and let the types be guessed. Each question has a heading, key, type, unit, required/total flags, optional bounds, list options, and help text.
 3. **Office: Data tables → open the table** — choose the reporting period, download the template (CSV or Excel), upload the filled sheet, then **Check the sheet** before anything is saved. The check matches headings forgivingly, refuses unknown or missing required columns, validates every value against its type, and writes nothing unless the whole file passes. Rows can also be typed one at a time on the same screen.
-4. Saved data can be exported as CSV or Excel, cleared, and is recorded with an upload history. The table must cite its source (name, optional link and notes) before it can be sent; sending it to PPDO locks the rows.
+4. Saved data can be exported as CSV or Excel, cleared, and is recorded with an upload history; supporting documents (PDF, Word, Excel, CSV, images) can be attached to the submission as evidence. The table must cite its source (name, optional link and notes) before it can be sent; sending it to PPDO locks the rows.
 5. **Data reviews** — a reviewer validates or returns the table with a note; an approver publishes it. A submitter cannot validate its own table, and a validator cannot publish its own validation unless it is the system administrator. Each submission keeps a JSON snapshot of the rows it was reviewed on.
 6. **Published tables** — under *Data services → Published tables*, published tables are readable by the permitted audience (public viewers see public; executives see public and internal; PPDO sees published tables at every classification). Tables published as `public` are also readable anonymously at `/published-tables`, with a CSV download and search.
 
@@ -93,7 +93,7 @@ The code recognizes `system_administrator`, `ppdo_administrator`, `ppdo_reviewer
 - Source URLs can be recorded; uploaded source documents are not yet implemented.
 - `env.example` is a sample configuration. Use the root `env` template and a local `.env` file for deployment-specific values.
 - Sign-in accepts either the account's username or its e-mail address. Accounts created from the catalog without a username sign in with their e-mail address.
-- Source documents for an observation are stored under writable/uploads/source-documents (outside the web root) and downloaded through a permission-checked route; allowed types are PDF, Word, Excel, CSV and images up to 10 MB.\n- Front-end assets exist twice: `public/assets` and `public/img` are used when the document root is `public/`, while the project-root `assets/` and `img/` copies serve the `/bpdd/` local WAMP URL. Update both copies when changing CSS, JavaScript, fonts, or images.
+- Source documents for an observation or a data-table submission are stored under writable/uploads/source-documents (outside the web root) and downloaded through a permission-checked route; allowed types are PDF, Word, Excel, CSV and images up to 10 MB.\n- Front-end assets exist twice: `public/assets` and `public/img` are used when the document root is `public/`, while the project-root `assets/` and `img/` copies serve the `/bpdd/` local WAMP URL. Update both copies when changing CSS, JavaScript, fonts, or images.
 
 ## Design and discovery
 

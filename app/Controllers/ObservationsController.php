@@ -236,7 +236,7 @@ class ObservationsController extends BaseController
         return view('observations/show', [
             'title' => $row['indicator_name'], 'user' => $user, 'row' => $row,
             'events' => $events, 'revisions' => $revisions,
-            'documents' => $documents, 'canAttach' => $canAttach,
+            'documents' => $documents, 'canAttach' => $canAttach, 'uploadUrl' => site_url('observations/' . $id . '/documents'),
         ]);
     }
 

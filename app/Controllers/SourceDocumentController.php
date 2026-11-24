@@ -2,12 +2,13 @@
 
 namespace App\Controllers;
 
+use App\Libraries\DataFormAccess;
 use App\Libraries\ObservationAccess;
 
 /**
- * Source documents attached to an observation. Files live outside the web
- * root under writable/uploads/source-documents and are served only to an
- * account that may see the observation.
+ * Source documents attached to an observation or a data-table submission.
+ * Files live outside the web root under writable/uploads/source-documents and
+ * are served only to an account that may see the parent record.
  */
 class SourceDocumentController extends BaseController
 {
@@ -17,84 +18,37 @@ class SourceDocumentController extends BaseController
     public function upload(int $observationId)
     {
         $observation = $this->observation($observationId);
-        if (! $observation || ! $this->mayAttach($observation)) {
+        if (! $observation || ! ObservationAccess::canView($observation, $this->currentUser())) {
             return redirect()->back()->with('error', 'You cannot attach a document to that observation.');
         }
 
-        if (! $this->validate([
-            'source_title' => 'required|max_length[255]',
-            'source_agency' => 'permit_empty|max_length[190]',
-            'source_url' => 'permit_empty|max_length[1000]',
-        ])) {
-            return redirect()->back()->with('error', implode(' ', $this->validator->getErrors()));
+        $error = $this->store($observationId, null, (string) $observation['classification'], 'indicator_observation');
+        if ($error !== '') {
+            return redirect()->back()->with('error', $error);
         }
 
-        $url = trim((string) $this->request->getPost('source_url'));
-        if ($url !== '') {
-            $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
-            if (! filter_var($url, FILTER_VALIDATE_URL) || ! in_array($scheme, ['http', 'https'], true)) {
-                return redirect()->back()->with('error', 'The source link must be a valid HTTP or HTTPS URL.');
-            }
+        return redirect()->back()->with('message', 'Source document attached.');
+    }
+
+    public function uploadForSubmission(int $submissionId)
+    {
+        $submission = $this->submission($submissionId);
+        if (! $submission || ! DataFormAccess::canAttach($submission, $this->currentUser())) {
+            return redirect()->back()->with('error', 'You cannot attach a document to that table.');
         }
 
-        $file = $this->request->getFile('document');
-        $storagePath = null;
-        $original = null;
-        $mime = null;
-        $size = null;
-
-        if ($file && $file->isValid() && ! $file->hasMoved()) {
-            if ($file->getSizeByUnit('mb') > self::MAX_MB) {
-                return redirect()->back()->with('error', 'That file is larger than the ' . self::MAX_MB . ' MB this upload accepts.');
-            }
-
-            $extension = strtolower((string) $file->getClientExtension());
-            if (! in_array($extension, self::EXTENSIONS, true)) {
-                return redirect()->back()->with('error', 'Allowed source files: ' . implode(', ', self::EXTENSIONS) . '.');
-            }
-
-            $directory = WRITEPATH . 'uploads' . DIRECTORY_SEPARATOR . 'source-documents';
-            if (! is_dir($directory) && ! mkdir($directory, 0775, true) && ! is_dir($directory)) {
-                return redirect()->back()->with('error', 'The source-document folder could not be created.');
-            }
-
-            $stored = bin2hex(random_bytes(16)) . '.' . $extension;
-            $file->move($directory, $stored);
-
-            $storagePath = 'source-documents/' . $stored;
-            $original = $file->getClientName();
-            $mime = $file->getClientMimeType();
-            $size = $file->getSize();
+        $error = $this->store(null, $submissionId, (string) $submission['classification'], 'form_submission');
+        if ($error !== '') {
+            return redirect()->back()->with('error', $error);
         }
 
-        if ($storagePath === null && $url === '') {
-            return redirect()->back()->with('error', 'Attach a file or give a source link.');
-        }
-
-        db_connect()->table('source_documents')->insert([
-            'observation_id' => $observationId,
-            'source_title' => trim((string) $this->request->getPost('source_title')),
-            'source_agency' => trim((string) $this->request->getPost('source_agency')) ?: null,
-            'source_url' => $url !== '' ? $url : null,
-            'storage_path' => $storagePath,
-            'original_filename' => $original,
-            'mime_type' => $mime,
-            'file_size' => $size,
-            'classification' => (string) $observation['classification'],
-            'uploaded_by' => (int) ($this->currentUser()['id'] ?? 0) ?: null,
-            'created_at' => date('Y-m-d H:i:s'),
-            'updated_at' => date('Y-m-d H:i:s'),
-        ]);
-        $id = (int) db_connect()->insertID();
-        $this->audit('attach_source', 'indicator_observation', $observationId, ['document_id' => $id]);
-
-        return redirect()->to(site_url('observations/' . $observationId) . '#documents')->with('message', 'Source document attached.');
+        return redirect()->back()->with('message', 'Source document attached.');
     }
 
     public function download(int $documentId)
     {
         $document = $this->document($documentId);
-        if (! $document) {
+        if (! $document || ! $this->canSee($document)) {
             return $this->notFound();
         }
 
@@ -113,12 +67,7 @@ class SourceDocumentController extends BaseController
     public function delete(int $documentId)
     {
         $document = $this->document($documentId);
-        if (! $document) {
-            return $this->notFound();
-        }
-
-        $observation = $this->observation((int) ($document['observation_id'] ?? 0));
-        if (! $observation || ! ObservationAccess::canView($observation, $this->currentUser())) {
+        if (! $document || ! $this->canSee($document)) {
             return $this->notFound();
         }
 
@@ -134,28 +83,122 @@ class SourceDocumentController extends BaseController
             @unlink($path);
         }
         db_connect()->table('source_documents')->where('id', $documentId)->delete();
-        $this->audit('remove_source', 'indicator_observation', (int) ($document['observation_id'] ?? 0), ['document_id' => $documentId]);
+        $this->audit('remove_source', 'source_document', $documentId, [
+            'observation_id' => $document['observation_id'] ?? null,
+            'form_submission_id' => $document['form_submission_id'] ?? null,
+        ]);
 
-        return redirect()->to(site_url('observations/' . (int) $document['observation_id']) . '#documents')->with('message', 'Source document removed.');
+        return redirect()->back()->with('message', 'Source document removed.');
     }
 
-    /** A document may be attached by anyone who can see the record and contributes to it. */
-    private function mayAttach(array $observation): bool
+    /** Validate, store the file and insert the row. Returns '' on success. */
+    private function store(?int $observationId, ?int $submissionId, string $classification, string $entityType): string
     {
-        $user = $this->currentUser();
-        if (! ObservationAccess::canView($observation, $user)) {
-            return false;
+        if (! $this->validate([
+            'source_title' => 'required|max_length[255]',
+            'source_agency' => 'permit_empty|max_length[190]',
+            'source_url' => 'permit_empty|max_length[1000]',
+        ])) {
+            return implode(' ', $this->validator->getErrors());
         }
 
-        return in_array($user['role'] ?? '', [
-            'system_administrator', 'ppdo_administrator', 'ppdo_reviewer', 'ppdo_approver',
-            'office_submitter', 'office_data_steward',
-        ], true);
+        $url = trim((string) $this->request->getPost('source_url'));
+        if ($url !== '') {
+            $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+            if (! filter_var($url, FILTER_VALIDATE_URL) || ! in_array($scheme, ['http', 'https'], true)) {
+                return 'The source link must be a valid HTTP or HTTPS URL.';
+            }
+        }
+
+        $file = $this->request->getFile('document');
+        $storagePath = null;
+        $original = null;
+        $mime = null;
+        $size = null;
+
+        if ($file && $file->isValid() && ! $file->hasMoved()) {
+            if ($file->getSizeByUnit('mb') > self::MAX_MB) {
+                return 'That file is larger than the ' . self::MAX_MB . ' MB this upload accepts.';
+            }
+
+            $extension = strtolower((string) $file->getClientExtension());
+            if (! in_array($extension, self::EXTENSIONS, true)) {
+                return 'Allowed source files: ' . implode(', ', self::EXTENSIONS) . '.';
+            }
+
+            $directory = WRITEPATH . 'uploads' . DIRECTORY_SEPARATOR . 'source-documents';
+            if (! is_dir($directory) && ! mkdir($directory, 0775, true) && ! is_dir($directory)) {
+                return 'The source-document folder could not be created.';
+            }
+
+            $stored = bin2hex(random_bytes(16)) . '.' . $extension;
+            $file->move($directory, $stored);
+
+            $storagePath = 'source-documents/' . $stored;
+            $original = $file->getClientName();
+            $mime = $file->getClientMimeType();
+            $size = $file->getSize();
+        }
+
+        if ($storagePath === null && $url === '') {
+            return 'Attach a file or give a source link.';
+        }
+
+        $db = db_connect();
+        $db->table('source_documents')->insert([
+            'observation_id' => $observationId,
+            'form_submission_id' => $submissionId,
+            'source_title' => trim((string) $this->request->getPost('source_title')),
+            'source_agency' => trim((string) $this->request->getPost('source_agency')) ?: null,
+            'source_url' => $url !== '' ? $url : null,
+            'storage_path' => $storagePath,
+            'original_filename' => $original,
+            'mime_type' => $mime,
+            'file_size' => $size,
+            'classification' => $classification,
+            'uploaded_by' => (int) ($this->currentUser()['id'] ?? 0) ?: null,
+            'created_at' => date('Y-m-d H:i:s'),
+            'updated_at' => date('Y-m-d H:i:s'),
+        ]);
+
+        $this->audit('attach_source', $entityType, (int) ($observationId ?? $submissionId), ['document_id' => (int) $db->insertID()]);
+
+        return '';
+    }
+
+    /** Whether the signed-in account may see the record this document belongs to. */
+    private function canSee(array $document): bool
+    {
+        $user = $this->currentUser();
+
+        if (! empty($document['observation_id'])) {
+            $observation = $this->observation((int) $document['observation_id']);
+
+            return $observation !== null && ObservationAccess::canView($observation, $user);
+        }
+        if (! empty($document['form_submission_id'])) {
+            $submission = $this->submission((int) $document['form_submission_id']);
+
+            return $submission !== null && DataFormAccess::canViewSubmission($submission, $user);
+        }
+
+        return false;
     }
 
     private function observation(int $id): ?array
     {
         $row = db_connect()->table('indicator_observations')->where('id', $id)->get()->getRowArray();
+
+        return $row ?: null;
+    }
+
+    private function submission(int $id): ?array
+    {
+        $row = db_connect()->table('form_submissions s')
+            ->select('s.*, f.code AS form_code, f.title AS form_title')
+            ->join('data_forms f', 'f.id = s.form_id')
+            ->where('s.id', $id)
+            ->get()->getRowArray();
 
         return $row ?: null;
     }
@@ -186,9 +229,7 @@ class SourceDocumentController extends BaseController
 
     private function safeName(string $name): string
     {
-        $name = preg_replace('/[^A-Za-z0-9._ -]/', '_', basename($name)) ?: 'source-document';
-
-        return $name;
+        return preg_replace('/[^A-Za-z0-9._ -]/', '_', basename($name)) ?: 'source-document';
     }
 
     private function notFound()

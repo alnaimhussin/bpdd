@@ -2,6 +2,8 @@
 
 namespace App\Controllers;
 
+use App\Libraries\DataFormAccess;
+
 use App\Libraries\FormSchema;
 use App\Libraries\Spreadsheet;
 use App\Libraries\FormUploader;
@@ -72,8 +74,20 @@ class DataFormController extends BaseController
         $locked     = $submission !== null && FormSubmissionModel::isLocked((string) $submission['workflow_status']);
         $statusLabel = $submission ? (FormSubmissionModel::STATUS_LABELS[$submission['workflow_status']] ?? $submission['workflow_status']) : 'Not started';
 
+        $documents = [];
+        $canAttach = false;
+        if ($submission) {
+            $documents = db_connect()->table('source_documents')
+                ->where('form_submission_id', (int) $submission['id'])
+                ->orderBy('id', 'DESC')->get()->getResultArray();
+            $canAttach = DataFormAccess::canAttach($submission, $this->currentUser());
+        }
+
         return view('data_forms/show', [
             'title'      => $form['title'],
+            'documents'  => $documents,
+            'canAttach'  => $canAttach,
+            'uploadUrl'  => $submission ? site_url('submissions/' . $submission['id'] . '/documents') : null,
             'locked'     => $locked,
             'statusLabel' => $statusLabel,
             'user'       => $this->currentUser(),

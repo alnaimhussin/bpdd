@@ -262,4 +262,9 @@
         <?php endif ?>
     <?php endif ?>
 <?php endif ?>
+<?php if ($submission): ?>
+    <?php $uploadUrl = site_url('submissions/' . $submission['id'] . '/documents'); ?>
+    <?= $this->include('partials/source_documents') ?>
+<?php endif ?>
+
 <?= $this->endSection() ?>

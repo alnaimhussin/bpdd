@@ -44,6 +44,7 @@ $routes->group('', ['filter' => 'auth'], static function (RouteCollection $route
     $routes->post('observations/(:num)/review', 'ObservationsController::review/$1', ['filter' => 'role:system_administrator,ppdo_administrator,ppdo_reviewer']);
     $routes->post('observations/(:num)/approve', 'ObservationsController::approve/$1', ['filter' => 'role:system_administrator,ppdo_administrator,ppdo_approver']);
     $routes->post('observations/(:num)/documents', 'SourceDocumentController::upload/$1');
+    $routes->post('submissions/(:num)/documents', 'SourceDocumentController::uploadForSubmission/$1');
     $routes->get('documents/(:num)/download', 'SourceDocumentController::download/$1');
     $routes->post('documents/(:num)/delete', 'SourceDocumentController::delete/$1');
     $routes->get('admin/catalog', 'CatalogController::index', ['filter' => 'role:system_administrator,ppdo_administrator']);

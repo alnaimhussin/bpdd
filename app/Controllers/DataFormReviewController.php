@@ -2,6 +2,8 @@
 
 namespace App\Controllers;
 
+use App\Libraries\DataFormAccess;
+
 use App\Models\DataFormModel;
 use App\Models\FormSubmissionModel;
 
@@ -49,8 +51,15 @@ class DataFormReviewController extends BaseController
             return redirect()->to(site_url('data-forms/review'))->with('error', 'That submission does not exist.');
         }
 
+        $documents = db_connect()->table('source_documents')
+            ->where('form_submission_id', (int) $submission['id'])
+            ->orderBy('id', 'DESC')->get()->getResultArray();
+
         return view('data_forms/review_show', [
             'title' => 'Review — ' . $submission['form_title'],
+            'documents' => $documents,
+            'canAttach' => DataFormAccess::canAttach($submission, $this->currentUser()),
+            'uploadUrl' => site_url('submissions/' . $submission['id'] . '/documents'),
             'user'  => $this->currentUser(),
             'submission' => $submission,
             'columns' => $this->forms->columns((int) $submission['form_id'], (int) $submission['version_no']),
