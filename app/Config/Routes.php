@@ -57,6 +57,15 @@ $routes->group('', ['filter' => 'auth'], static function (RouteCollection $route
     $routes->post('data-forms/(:num)/commit', 'DataFormController::commit/$1', ['filter' => $submitRoles]);
     $routes->get('data-forms/(:num)/export', 'DataFormController::export/$1', ['filter' => $submitRoles]);
     $routes->post('data-forms/(:num)/clear', 'DataFormController::clear/$1', ['filter' => $submitRoles]);
+    $routes->post('data-forms/(:num)/submit', 'DataFormController::submit/$1', ['filter' => $submitRoles]);
+
+    // Data reviews (PPDO): queue, validate, return, publish
+    $reviewRoles = 'role:system_administrator,ppdo_administrator,ppdo_reviewer,ppdo_approver';
+    $routes->get('data-forms/review', 'DataFormReviewController::index', ['filter' => $reviewRoles]);
+    $routes->get('data-forms/review/(:num)', 'DataFormReviewController::show/$1', ['filter' => $reviewRoles]);
+    $routes->post('data-forms/review/(:num)/validate', 'DataFormReviewController::validateSubmission/$1', ['filter' => 'role:system_administrator,ppdo_administrator,ppdo_reviewer']);
+    $routes->post('data-forms/review/(:num)/return', 'DataFormReviewController::returnForCorrection/$1', ['filter' => 'role:system_administrator,ppdo_administrator,ppdo_reviewer']);
+    $routes->post('data-forms/review/(:num)/publish', 'DataFormReviewController::publish/$1', ['filter' => 'role:system_administrator,ppdo_administrator,ppdo_approver']);
 
     // The table register and its questions (administrators)
     $routes->group('admin/data-forms', ['filter' => 'role:system_administrator,ppdo_administrator'], static function (RouteCollection $routes): void {

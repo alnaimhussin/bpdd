@@ -19,7 +19,7 @@ class FormSubmissionModel extends Model
     protected $returnType = 'array';
     protected $allowedFields = [
         'form_id', 'version_no', 'period_id', 'office_id', 'geography_id', 'classification',
-        'workflow_status', 'source_name', 'source_url', 'notes',
+        'workflow_status', 'source_name', 'source_url', 'notes', 'review_note',
         'submitted_by', 'submitted_at', 'validated_by', 'validated_at', 'published_by', 'published_at',
         'created_at', 'updated_at',
     ];
@@ -28,6 +28,96 @@ class FormSubmissionModel extends Model
     protected $updatedField  = 'updated_at';
 
     public const WORKFLOW = ['draft', 'submitted', 'validated', 'returned_for_correction', 'published'];
+
+    public const STATUS_LABELS = [
+        'draft' => 'Draft',
+        'submitted' => 'Submitted',
+        'validated' => 'Validated',
+        'returned_for_correction' => 'Returned for correction',
+        'published' => 'Published',
+    ];
+
+    /** Once submitted, the office may not change the rows until it is returned. */
+    public static function isLocked(string $status): bool
+    {
+        return in_array($status, ['submitted', 'validated', 'published'], true);
+    }
+
+    /** The review queue: submissions waiting to be validated, then validated ones waiting to be published. */
+    public function reviewQueue(int $limit = 100): array
+    {
+        return $this->db->table('form_submissions s')
+            ->select('s.*, f.code AS form_code, f.title AS form_title, p.label AS period_label, o.name AS office_name, '
+                . '(SELECT COUNT(*) FROM ' . $this->db->DBPrefix . 'form_rows r WHERE r.submission_id = s.id) AS row_count')
+            ->join('data_forms f', 'f.id = s.form_id')
+            ->join('reporting_periods p', 'p.id = s.period_id', 'left')
+            ->join('offices o', 'o.id = s.office_id', 'left')
+            ->whereIn('s.workflow_status', ['submitted', 'validated'])
+            ->orderBy('s.submitted_at', 'ASC')
+            ->orderBy('s.id', 'ASC')
+            ->limit($limit)
+            ->get()->getResultArray();
+    }
+
+    /** One submission with its table, period and office resolved. */
+    public function withLabels(int $id): ?array
+    {
+        $row = $this->db->table('form_submissions s')
+            ->select('s.*, f.code AS form_code, f.title AS form_title, f.classification AS form_classification, f.current_version AS form_version, '
+                . 'sec.name AS sector_name, p.label AS period_label, p.starts_on AS period_start, p.ends_on AS period_end, o.name AS office_name, '
+                . '(SELECT COUNT(*) FROM ' . $this->db->DBPrefix . 'form_rows r WHERE r.submission_id = s.id) AS row_count')
+            ->join('data_forms f', 'f.id = s.form_id')
+            ->join('reporting_periods p', 'p.id = s.period_id', 'left')
+            ->join('offices o', 'o.id = s.office_id', 'left')
+            ->join('sectors sec', 'sec.id = f.sector_id', 'left')
+            ->where('s.id', $id)
+            ->get()->getRowArray();
+
+        return $row ?: null;
+    }
+
+    /** The snapshot history of one submission, newest first. */
+    public function revisions(int $submissionId): array
+    {
+        return $this->db->table('form_revisions')
+            ->where('submission_id', $submissionId)
+            ->orderBy('revision_no', 'DESC')
+            ->get()->getResultArray();
+    }
+
+    /**
+     * Keep a JSON snapshot of the submission and its rows. Called when the
+     * office submits the table, so the reviewer's decision refers to a fixed
+     * set of rows.
+     */
+    public function snapshot(int $submissionId, ?int $userId, string $reason): int
+    {
+        $submission = $this->find($submissionId);
+        if (! $submission) {
+            return 0;
+        }
+
+        $rows = $this->rows($submissionId, 20000);
+        $values = array_map(static fn ($row) => $row['values'], $rows);
+
+        $max = (int) ($this->db->table('form_revisions')
+            ->selectMax('revision_no', 'max_no')
+            ->where('submission_id', $submissionId)
+            ->get()->getRowArray()['max_no'] ?? 0);
+
+        $no = $max + 1;
+        $this->db->table('form_revisions')->insert([
+            'submission_id' => $submissionId,
+            'revision_no'   => $no,
+            'snapshot_json' => json_encode(['submission' => $submission, 'rows' => $values], JSON_UNESCAPED_UNICODE),
+            'changed_by'    => $userId,
+            'change_reason' => $reason,
+            'created_at'    => date('Y-m-d H:i:s'),
+        ]);
+
+        return $no;
+    }
+
 
     /** The submission for one form, period and office, or null. */
     public function findFor(int $formId, int $periodId, int $officeId): ?array

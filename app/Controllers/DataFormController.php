@@ -67,8 +67,13 @@ class DataFormController extends BaseController
             }
         }
 
+        $locked     = $submission !== null && FormSubmissionModel::isLocked((string) $submission['workflow_status']);
+        $statusLabel = $submission ? (FormSubmissionModel::STATUS_LABELS[$submission['workflow_status']] ?? $submission['workflow_status']) : 'Not started';
+
         return view('data_forms/show', [
             'title'      => $form['title'],
+            'locked'     => $locked,
+            'statusLabel' => $statusLabel,
             'user'       => $this->currentUser(),
             'form'       => $form,
             'periods'    => $periods,
@@ -115,6 +120,12 @@ class DataFormController extends BaseController
         $periodId = (int) $this->request->getPost('period_id');
         if ($periodId < 1 || ! $this->periodIsOpen($periodId)) {
             return redirect()->back()->with('error', 'Choose an open reporting period.');
+        }
+
+        $current = $this->submissions->findFor($id, $periodId, $officeId);
+        if ($current && FormSubmissionModel::isLocked((string) $current['workflow_status'])) {
+            return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))
+                ->with('error', 'This submission has been sent for review, so its rows cannot be changed unless it is returned for correction.');
         }
 
         $file = $this->request->getFile('sheet');
@@ -170,6 +181,12 @@ class DataFormController extends BaseController
         $periodId = (int) $this->request->getPost('period_id');
         if ($periodId < 1 || ! $this->periodIsOpen($periodId)) {
             return redirect()->back()->with('error', 'Choose an open reporting period.');
+        }
+
+        $current = $this->submissions->findFor($id, $periodId, $officeId);
+        if ($current && FormSubmissionModel::isLocked((string) $current['workflow_status'])) {
+            return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))
+                ->with('error', 'This submission has been sent for review, so its rows cannot be changed unless it is returned for correction.');
         }
 
         $checked = $this->readStash($id, $periodId, $officeId);
@@ -262,12 +279,66 @@ class DataFormController extends BaseController
         if (! $submission) {
             return redirect()->to(site_url('data-forms/' . $id))->with('error', 'There is no data to clear for that period.');
         }
+        if (FormSubmissionModel::isLocked((string) $submission['workflow_status'])) {
+            return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))
+                ->with('error', 'This submission has been sent for review, so its rows cannot be cleared.');
+        }
 
         $had = $this->submissions->clearRows((int) $submission['id']);
         $this->audit('clear', 'data_form', $id, ['period_id' => $periodId, 'rows' => $had]);
 
         return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))
             ->with('message', $had . ' row(s) cleared.');
+    }
+
+    /** Send a saved table to PPDO for review. */
+    public function submit(int $id)
+    {
+        $context = $this->context($id);
+        if (is_string($context)) {
+            return redirect()->to(site_url('data-forms'))->with('error', $context);
+        }
+        [$form, $officeId] = $context;
+
+        $periodId = (int) $this->request->getPost('period_id');
+        if ($periodId < 1 || ! $this->periodIsOpen($periodId)) {
+            return redirect()->back()->with('error', 'Choose an open reporting period.');
+        }
+
+        $submission = $this->submissions->findFor($id, $periodId, $officeId);
+        if (! $submission) {
+            return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))
+                ->with('error', 'Save some rows before sending the table for review.');
+        }
+
+        $status = (string) $submission['workflow_status'];
+        if (! in_array($status, ['draft', 'returned_for_correction'], true)) {
+            return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))
+                ->with('error', 'This submission is already with PPDO (' . FormSubmissionModel::STATUS_LABELS[$status] . ').');
+        }
+
+        $rows = $this->submissions->countRows((int) $submission['id']);
+        if ($rows < 1) {
+            return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))
+                ->with('error', 'There are no rows to send for review yet.');
+        }
+
+        $userId    = (int) ($this->currentUser()['id'] ?? 0) ?: null;
+        $revision  = $this->submissions->snapshot((int) $submission['id'], $userId, 'Submitted for review');
+
+        $this->submissions->update((int) $submission['id'], [
+            'workflow_status' => 'submitted',
+            'submitted_by'    => $userId,
+            'submitted_at'    => date('Y-m-d H:i:s'),
+            'validated_by'    => null,
+            'validated_at'    => null,
+            'review_note'     => null,
+        ]);
+
+        $this->audit('submit', 'data_form', $id, ['submission_id' => (int) $submission['id'], 'rows' => $rows, 'revision' => $revision]);
+
+        return redirect()->to(site_url('data-forms/' . $id . '?period_id=' . $periodId))
+            ->with('message', 'Table sent to PPDO for review.');
     }
 
     // =====================================================================

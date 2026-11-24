@@ -25,6 +25,7 @@ $isActive    = static fn (string $path): string => $currentPath === $path ? 'act
 
 $canEnterData = in_array($sbRole, ['system_administrator', 'ppdo_administrator', 'office_submitter', 'office_data_steward'], true);
 $isAdmin      = in_array($sbRole, ['system_administrator', 'ppdo_administrator'], true);
+$canReview    = in_array($sbRole, ['system_administrator', 'ppdo_administrator', 'ppdo_reviewer', 'ppdo_approver'], true);
 
 $menu = [
     'Overview' => [
@@ -50,13 +51,23 @@ if ($isAdmin) {
     ];
 }
 
+if ($canReview) {
+    $menu['Reviews'] = [
+        'data-forms/review' => ['Data reviews', 'fa-clipboard-check'],
+    ];
+}
+
 $isActiveFor = static function (string $path) use ($currentPath): string {
     if ($path === 'observations') {
         return str_starts_with($currentPath, 'observations') && ! str_starts_with($currentPath, 'observations/new') ? 'active' : '';
     }
 
+    if ($path === 'data-forms/review') {
+        return str_starts_with($currentPath, 'data-forms/review') ? 'active' : '';
+    }
+
     if ($path === 'data-forms') {
-        return str_starts_with($currentPath, 'data-forms') ? 'active' : '';
+        return str_starts_with($currentPath, 'data-forms') && ! str_starts_with($currentPath, 'data-forms/review') ? 'active' : '';
     }
 
     if ($path === 'data') {

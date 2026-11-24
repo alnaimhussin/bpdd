@@ -32,15 +32,23 @@
         <ul class="simple-list" style="margin-top:14px;">
             <li><strong>Questions</strong><span><?= count($currentColumns) ?> (version <?= (int) $currentVersion ?>)</span></li>
             <li><strong>This period</strong><span><?= $submission ? 'Started · ' . number_format($rowCount) . ' row(s) · version ' . (int) $version : 'Not filled yet' ?></span></li>
+            <li><strong>Status</strong><span><span class="status status-<?= esc($submission['workflow_status'] ?? 'draft') ?>"><?= esc($statusLabel) ?></span></span></li>
             <?php if ($submission && (int) $version !== (int) $currentVersion): ?>
                 <li><strong>Shape changed</strong><span>The questions changed after this period was started. Uploading will replace the old rows with the new shape.</span></li>
             <?php endif ?>
         </ul>
     </section>
 
+    <?php if ($locked): ?>
+        <div class="callout"><strong>With PPDO</strong><span>This table has been sent for review, so its rows are locked. It can be changed only if PPDO returns it for correction.</span></div>
+    <?php elseif ($submission && $submission['workflow_status'] === 'returned_for_correction'): ?>
+        <div class="callout"><strong>Returned for correction</strong><span><?= esc($submission['review_note'] ?: 'PPDO asked for a correction. Fix the rows and send the table again.') ?></span></div>
+    <?php endif ?>
+
     <?php if (! $currentColumns): ?>
         <div class="callout"><strong>Questions not set</strong><span>An administrator must set this table's questions before it can be filled.</span></div>
     <?php else: ?>
+        <?php if (! $locked): ?>
         <section class="panel">
             <h2>Take the template, then upload the filled sheet</h2>
             <p class="muted small-note">The template carries this table's own headings, plus one example line that is ignored when uploaded. Nothing is saved until the check passes.</p>
@@ -122,6 +130,7 @@
                 <?php endif ?>
             </section>
         <?php endif ?>
+        <?php endif ?>
     <?php endif ?>
 
     <?php if ($submission && $rowCount > 0): ?>
@@ -139,12 +148,23 @@
             </div>
             <div class="form-actions" style="padding:0 20px 18px;justify-content:flex-start;">
                 <a class="button secondary" href="<?= site_url('data-forms/' . $form['id'] . '/export?period_id=' . (int) $periodId) ?>">Download the saved data (CSV)</a>
-                <form method="post" action="<?= site_url('data-forms/' . $form['id'] . '/clear') ?>" onsubmit="return confirm('Clear every row saved for this period?');">
+                <?php if (! $locked): ?>
+                    <form method="post" action="<?= site_url('data-forms/' . $form['id'] . '/clear') ?>" onsubmit="return confirm('Clear every row saved for this period?');">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="period_id" value="<?= (int) $periodId ?>">
+                        <button class="button danger">Clear the rows</button>
+                    </form>
+                <?php endif ?>
+            </div>
+            <?php if (! $locked): ?>
+                <form method="post" action="<?= site_url('data-forms/' . $form['id'] . '/submit') ?>" class="form-actions" style="padding:0 20px 18px;justify-content:flex-start;">
                     <?= csrf_field() ?>
                     <input type="hidden" name="period_id" value="<?= (int) $periodId ?>">
-                    <button class="button danger">Clear the rows</button>
+                    <button class="button primary">Send to PPDO for review</button>
                 </form>
-            </div>
+            <?php else: ?>
+                <p class="muted small-note" style="padding:0 20px 18px;">Rows are locked while PPDO reviews this table.</p>
+            <?php endif ?>
             <?php if ($rowCount > count($rows)): ?>
                 <p class="muted small-note" style="padding:0 20px 18px;">Showing the first <?= number_format(count($rows)) ?> of <?= number_format($rowCount) ?> rows. Download the CSV for all of them.</p>
             <?php endif ?>
