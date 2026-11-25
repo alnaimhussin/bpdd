@@ -5,7 +5,7 @@ namespace App\Controllers;
 use CodeIgniter\HTTP\ResponseInterface;
 
 /**
- * Register of PDPFP/PDIP maps. Each record carries its source page and an
+ * Register of PDPFP/PDIP maps. Each record carries its title, image and an
  * optional uploaded image; images live outside the web root and are served
  * through an authenticated route.
  */
@@ -140,8 +140,6 @@ class MapController extends BaseController
             'sub_sector_id' => 'permit_empty|is_natural_no_zero',
             'office_id' => 'permit_empty|is_natural_no_zero',
             'geographic_unit_id' => 'permit_empty|is_natural_no_zero',
-            'source_document' => 'permit_empty|max_length[190]',
-            'source_page' => 'permit_empty|is_natural',
             'description' => 'permit_empty|max_length[5000]',
         ];
         if (! $this->validate($rules)) {
@@ -158,8 +156,6 @@ class MapController extends BaseController
             'office_id' => (int) $this->request->getPost('office_id') ?: null,
             'geographic_unit_id' => (int) $this->request->getPost('geographic_unit_id') ?: null,
             'map_type' => trim((string) $this->request->getPost('map_type')) ?: null,
-            'source_document' => trim((string) $this->request->getPost('source_document')) ?: null,
-            'source_page' => (int) $this->request->getPost('source_page') ?: null,
             'is_active' => $this->request->getPost('is_active') ? 1 : 0,
         ];
     }

@@ -4,7 +4,7 @@
     <div>
         <div class="eyebrow">ADMINISTRATION</div>
         <h1>Maps</h1>
-        <p class="muted">PDPFP and PDIP map register. Add a map, upload its image, and keep its source page on record.</p>
+        <p class="muted">PDPFP and PDIP map register. Add a map, upload its image, and keep the register current.</p>
     </div>
 </div>
 
@@ -58,12 +58,7 @@
                 <?php endforeach ?>
             </select>
         </label>
-        <label>Source document
-            <input type="text" name="source_document" maxlength="190" value="<?= esc(old('source_document', $edit['source_document'] ?? 'PDPFP 2017-2025')) ?>" placeholder="PDPFP 2017-2025">
-        </label>
-        <label>Source page
-            <input type="number" name="source_page" min="0" value="<?= esc(old('source_page', $edit['source_page'] ?? '')) ?>" placeholder="22">
-        </label>
+
         <label class="wide">Description
             <textarea name="description" rows="3" placeholder="What the map shows and any notes for users."><?= esc(old('description', $edit['description'] ?? '')) ?></textarea>
         </label>
@@ -88,7 +83,7 @@
     <h2 style="padding:18px 20px 8px;">Map register <small><?= count($maps) ?></small></h2>
     <div class="table-scroll">
         <table class="map-table">
-            <thead><tr><th>Preview</th><th>Code</th><th>Title</th><th>Type</th><th>Sector</th><th>Source</th><th>Status</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Preview</th><th>Code</th><th>Title</th><th>Type</th><th>Sector</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>
             <?php if (! $maps): ?>
                 <tr><td colspan="8" class="empty">No map has been added yet.</td></tr>
@@ -108,7 +103,6 @@
                     <td><?= esc($map['title']) ?></td>
                     <td><?= esc($map['map_type'] ? ucwords(str_replace('_', ' ', $map['map_type'])) : '—') ?></td>
                     <td><?= esc($map['sector_name'] ?: '—') ?></td>
-                    <td><?= esc($map['source_document'] ?: '—') ?><?= $map['source_page'] ? '<small>p. ' . (int) $map['source_page'] . '</small>' : '' ?></td>
                     <td><?= $map['is_active'] ? 'Active' : 'Inactive' ?></td>
                     <td>
                         <div class="inline-action" style="margin:0;justify-content:flex-end">
