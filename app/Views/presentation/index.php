@@ -165,11 +165,14 @@
     .role-chip span { display: block; margin-top: 3px; font-size: 10.5px; color: var(--muted); }
     .presenting .stage { width: 100vw; height: 100vh; max-width: none; aspect-ratio: auto; }
     .presenting .slide { padding: clamp(28px, 3.2vw, 60px); }
-    .presenting .display { font-size: clamp(36px, 5.1vw, 78px); }
-    .presenting .display.sm { font-size: clamp(30px, 4.1vw, 58px); }
-    .presenting .lede { font-size: clamp(15px, 1.45vw, 21px); }
-    .presenting .stat strong { font-size: clamp(30px, 3.9vw, 54px); }
+    .presenting .display { font-size: clamp(42px, 6vw, 96px); }
+    .presenting .display.sm { font-size: clamp(36px, 4.9vw, 76px); }
+    .presenting .lede { font-size: clamp(17px, 1.6vw, 24px); }
+    .presenting .stat strong { font-size: clamp(34px, 4.4vw, 64px); }
     .presenting .cover h1 { font-size: clamp(90px, 15vw, 210px); }
+    .presenting .cols { height: auto; align-items: center; }
+    .presenting .shot img { max-height: 58vh; object-fit: contain; }
+    .maps-cols { grid-template-columns: .85fr 1.15fr; }
     .card h3 i, .model-node h4 i, .pipe-step h4 i { color: var(--rust); margin-right: 7px; font-size: 13px; }
     .model-node h4 i { font-size: 15px; }
     .roles td:first-child i { color: var(--olive); width: 18px; margin-right: 5px; }
@@ -381,7 +384,7 @@
             <div class="kicker">Place matters</div>
             <div class="rule"></div>
             <h2 class="display sm">Every figure can be placed on the map.</h2>
-            <div class="cols">
+            <div class="cols maps-cols">
                 <div class="col">
                     <div class="stats" style="grid-template-columns:1fr 1fr;margin-top:8px">
                         <div class="stat"><strong><?= number_format($c['units']) ?></strong><span>Geographic units</span></div>
@@ -506,7 +509,7 @@
                     <h2 class="display">Evidence for<br>better decisions.</h2>
                 </div>
                 <div class="cover foot" style="border-top:1px solid rgba(244,239,229,.2)">
-                    Provincial Planning and Development Office · Province of Basilan<br>
+                    Information Communication Technology (ICT) Division · Province of Basilan<br>
                     User guide and presentation available under Help in BPDD.
                 </div>
             </div>
