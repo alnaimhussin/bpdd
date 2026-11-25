@@ -40,7 +40,7 @@ For production, set `app.forceGlobalSecureRequests = true` and `session.cookieSe
 4. Ensure `writable/` and its cache, log, session, and upload directories are writable by the web-server account.
 5. Run the schema migration with `php spark migrate`.
 6. Set `BPDD_ADMIN_EMAIL`, `BPDD_ADMIN_NAME`, and a one-time `BPDD_ADMIN_PASSWORD` of at least 8 characters in the process environment, then run `php spark bpdd:create-admin`. Remove the password variable after the command succeeds.
-7. For local WAMP access under `http://localhost/bpdd/`, the project-root front controller and `.htaccess` route requests into CodeIgniter and block direct access to private folders. Apache `mod_rewrite` and `AllowOverride All` must be enabled. For production, point the web server document root directly to `public/` and set `app.baseURL` to the production URL.
+7. For local WAMP access under `http://localhost/bpdd/`, the project-root front controller and `.htaccess` route requests into CodeIgniter and block direct access to private folders. Apache `mod_rewrite` and `AllowOverride All` must be enabled. For production, set `app.baseURL` to the production HTTPS URL. On shared Hostinger hosting, serve the application root (the folder with `index.php` and `.htaccess`) as the document root; the root `.htaccess` blocks `app/`, `system/`, `vendor/`, `writable/` and `.env`.
 
 On Windows PowerShell, the initial password can be entered through a secure credential prompt for the current shell only:
 
@@ -256,7 +256,7 @@ real data; never treat it as official.
    create the first reporting period.
 4. **Backups** — schedule `php spark bpdd:backup` (cron or Task Scheduler), copy
    archives off the server, and verify a `bpdd:restore` on a staging copy.
-5. **Web server** — point the document root at `public/` if possible; the shipped
+5. **Web server** — point the document root at the application root; the shipped
    `.htaccess` also blocks `app`, `system`, `vendor`, `writable`, `exports`,
    `.env`, `composer.*` and `spark`. Keep `writable/` outside the web root.
 6. **Smoke test** — sign in, enter and submit one observation, submit one data
@@ -264,6 +264,9 @@ real data; never treat it as official.
    CSV/PDF, request and approve an export, and open the audit log.
 7. **CI** — enable `.github/workflows/ci.yml` when the repository is ready; it
    runs lint and the MySQL-backed test suite.
+8. **Hostinger** — follow `docs/deploy-hostinger.md` and the
+   `.github/workflows/deploy-hostinger.yml` workflow; add the FTP secrets in
+   GitHub and create the production `.env` on the server.
 ## Design and discovery
 
 See [docs/discovery-and-design.md](docs/discovery-and-design.md) for the discovery report, initial data model, workflow, and decisions requiring Provincial confirmation. See [docs/data-dictionary.md](docs/data-dictionary.md) for initial table meanings and data-state/classification behavior.
