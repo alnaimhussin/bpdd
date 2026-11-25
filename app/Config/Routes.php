@@ -28,6 +28,7 @@ $routes->get('published-observations/(:num)', 'PublicObservationsController::sho
 $routes->group('', ['filter' => 'auth'], static function (RouteCollection $routes): void {
     $routes->post('logout', 'AuthController::logout');
     $routes->get('dashboard', 'DashboardController::index');
+  $routes->get('presentation', 'PresentationController::index');
   $routes->get('user-guide', 'GuideController::index');
     $routes->get('account/password', 'AuthController::changePassword');
     $routes->post('account/password', 'AuthController::savePassword');

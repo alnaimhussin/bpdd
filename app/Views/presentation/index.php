@@ -1,0 +1,448 @@
+<?php $c = $counts; ?>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>BPDD Presentation · Basilan Provincial Development Data Bank</title>
+<style>
+    :root {
+        --paper: #f4efe5;
+        --paper-2: #ece4d5;
+        --ink: #17231f;
+        --muted: #6d7469;
+        --olive: #2f5b4a;
+        --olive-dark: #1d3a30;
+        --rust: #b4552f;
+        --line: #d5cbb9;
+        --white: #fffdf8;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "Source Sans Pro", "Segoe UI", system-ui, sans-serif;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    .bar {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 10px 22px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(244, 239, 229, .94);
+        backdrop-filter: blur(8px);
+        z-index: 5;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand img { width: 34px; height: 34px; border-radius: 50%; }
+    .brand b { font-size: 14px; letter-spacing: .04em; }
+    .brand small { display: block; color: var(--muted); font-size: 11px; }
+    .spacer { flex: 1 1 auto; }
+    .counter { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--rust); white-space: nowrap; }
+    .slide-title-bar { color: var(--muted); font-size: 12px; max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .btn {
+        display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px;
+        border: 1px solid var(--line); border-radius: 7px; background: var(--white); color: var(--ink);
+        font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { border-color: var(--olive); }
+    .btn.primary { background: var(--olive); border-color: var(--olive); color: #fff; }
+    .btn.primary:hover { background: var(--olive-dark); }
+    .stage-area { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 20px 20px 8px; }
+    .stage { position: relative; width: min(1180px, 96vw, calc((100vh - 170px) * 16 / 9)); aspect-ratio: 16 / 9; }
+    .slide {
+        position: absolute; inset: 0; display: none; overflow: hidden;
+        background: var(--paper); border: 1px solid var(--line); border-radius: 4px;
+        box-shadow: 0 28px 70px rgba(31, 41, 35, .18);
+        padding: clamp(28px, 4.4vw, 64px);
+    }
+    .slide.active { display: block; animation: rise .28s ease both; }
+    @keyframes rise { from { opacity: .2; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .slide.dark { background: var(--olive-dark); color: #f4efe5; border-color: var(--olive-dark); }
+    .slide.dark .kicker, .slide.dark .muted { color: #b9c9c0; }
+    .slide.dark .rule { background: rgba(244, 239, 229, .22); }
+    .num-ghost {
+        position: absolute; right: 2.4%; bottom: -7%; font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(120px, 20vw, 290px); line-height: 1; color: rgba(47, 91, 74, .07); pointer-events: none;
+    }
+    .kicker { font-size: clamp(10px, .9vw, 12px); letter-spacing: .16em; text-transform: uppercase; color: var(--rust); font-weight: 700; }
+    .rule { width: 54px; height: 3px; background: var(--rust); margin: 14px 0 18px; }
+    .display { font-family: Georgia, "Times New Roman", serif; font-weight: 400; line-height: 1.03; letter-spacing: -.02em; margin: 0; font-size: clamp(30px, 4.6vw, 58px); }
+    .display.sm { font-size: clamp(25px, 3.3vw, 40px); }
+    .lede { font-size: clamp(13px, 1.3vw, 17px); line-height: 1.55; color: #4e584f; max-width: 58ch; margin: 16px 0 0; }
+    .muted { color: var(--muted); }
+    .cover { display: flex; flex-direction: column; justify-content: space-between; }
+    .cover .seal { width: 64px; height: 64px; border-radius: 50%; border: 2px solid rgba(244, 239, 229, .35); }
+    .cover h1 { font-family: Georgia, serif; font-size: clamp(64px, 11vw, 158px); letter-spacing: -.05em; line-height: .86; margin: 14px 0 10px; }
+    .cover .province { font-size: clamp(15px, 1.8vw, 24px); letter-spacing: .12em; text-transform: uppercase; color: #d9c7aa; }
+    .cover .foot { font-size: 12px; color: #b9c9c0; border-top: 1px solid rgba(244, 239, 229, .2); padding-top: 12px; }
+    .cols { display: grid; grid-template-columns: 1.2fr .8fr; gap: clamp(20px, 3vw, 44px); height: 100%; }
+    .cols.equal { grid-template-columns: 1fr 1fr; }
+    .col { min-width: 0; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 26px; }
+    .stat { border-top: 2px solid var(--olive); padding-top: 10px; }
+    .stat strong { display: block; font-family: Georgia, serif; font-size: clamp(26px, 3.4vw, 44px); font-weight: 400; line-height: 1; }
+    .stat span { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; margin-top: 6px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 22px; }
+    .card { border: 1px solid var(--line); background: var(--white); padding: 16px 18px; border-radius: 4px; }
+    .card h3 { margin: 0 0 5px; font-family: Georgia, serif; font-weight: 400; font-size: 17px; }
+    .card p { margin: 0; color: #59635a; font-size: 12.5px; line-height: 1.5; }
+    .chain { display: flex; align-items: stretch; gap: 8px; margin-top: 26px; }
+    .chain div { flex: 1; border: 1px solid var(--line); background: var(--white); padding: 14px; }
+    .chain b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .09em; color: var(--olive); }
+    .chain span { display: block; margin-top: 6px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .chain i { align-self: center; color: var(--rust); font-style: normal; font-size: 18px; }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 24px; }
+    .step { background: var(--white); border: 1px solid var(--line); padding: 14px; position: relative; }
+    .step b { color: var(--rust); font-family: Georgia, serif; font-size: 24px; font-weight: 400; }
+    .step h4 { margin: 8px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+    .step p { margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+    .roles { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 12px; }
+    .roles th, .roles td { text-align: left; border-bottom: 1px solid var(--line); padding: 7px 8px; vertical-align: top; }
+    .roles th { color: var(--olive); text-transform: uppercase; letter-spacing: .07em; font-size: 10px; }
+    .quote { font-family: Georgia, serif; font-size: clamp(22px, 2.7vw, 34px); line-height: 1.3; max-width: 22ch; }
+    .list { margin: 16px 0 0; padding: 0; list-style: none; }
+    .list li { padding: 8px 0 8px 24px; position: relative; border-bottom: 1px solid var(--line); font-size: 13px; }
+    .list li::before { content: "—"; position: absolute; left: 0; color: var(--rust); }
+    .pager { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 6px 22px 12px; }
+    .arrow { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--white); cursor: pointer; font-size: 16px; }
+    .arrow:hover { border-color: var(--olive); }
+    .dots { flex: 1; display: flex; gap: 4px; align-items: center; }
+    .dot { flex: 1; height: 4px; border: 0; background: #d9cfbf; cursor: pointer; padding: 0; border-radius: 2px; }
+    .dot.active { background: var(--rust); }
+    .dot:hover { background: var(--olive); }
+    .presenting .bar, .presenting .pager { display: none; }
+    .presenting .stage-area { padding: 0; }
+    .presenting .stage { width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; }
+    .presenting .slide { border-radius: 0; border: 0; box-shadow: none; }
+    .presenting .present-counter { display: block; }
+    .present-counter { display: none; position: fixed; right: 18px; bottom: 14px; z-index: 9; color: var(--olive-dark); font-weight: 700; font-size: 13px; background: rgba(255,255,255,.72); padding: 4px 9px; border-radius: 20px; }
+    @media (max-width: 900px) {
+        .cols, .cols.equal { grid-template-columns: 1fr; }
+        .stats { grid-template-columns: repeat(2, 1fr); }
+        .steps { grid-template-columns: 1fr 1fr; }
+        .chain { flex-direction: column; }
+        .chain i { transform: rotate(90deg); }
+        .slide-title-bar { display: none; }
+        .stage-area { padding: 10px; gap: 0; }
+        .arrow { position: absolute; z-index: 4; opacity: .7; }
+        .arrow.prev { left: 16px; } .arrow.next { right: 16px; }
+        .stage-area { position: relative; }
+    }
+    @media print {
+        body { overflow: visible; display: block; background: #fff; }
+        .bar, .pager, .present-counter { display: none !important; }
+        .stage-area { display: block; padding: 0; }
+        .stage { width: 100%; aspect-ratio: auto; position: static; }
+        .slide { position: static; display: block !important; page-break-after: always; box-shadow: none; border: 1px solid #ccc; margin-bottom: 10mm; min-height: 150mm; }
+        .slide:last-child { page-break-after: auto; }
+        .num-ghost { display: none; }
+    }
+</style>
+</head>
+<body>
+<header class="bar">
+    <div class="brand">
+        <img src="<?= base_url('img/seal_128x128.png') ?>" alt="Province of Basilan seal">
+        <div><b>BPDD</b><small>Basilan Provincial Development Data Bank</small></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="counter" id="counter">1 / 13</div>
+    <div class="slide-title-bar" id="slideTitle"></div>
+    <button type="button" class="btn primary" id="presentBtn" title="Present full screen (F)">Present</button>
+    <button type="button" class="btn" id="printBtn" title="Print all slides">Print</button>
+    <a class="btn" href="<?= site_url('dashboard') ?>" title="Back to BPDD">Close</a>
+</header>
+
+<main class="stage-area">
+    <button type="button" class="arrow prev" id="prevBtn" aria-label="Previous slide">&#8249;</button>
+    <div class="stage" id="stage">
+        <section class="slide dark cover active" data-title="Cover">
+            <div>
+                <img class="seal" src="<?= base_url('img/seal_128x128.png') ?>" alt="Province of Basilan seal">
+                <h1>BPDD</h1>
+                <div class="province">Basilan Provincial Development Data Bank</div>
+            </div>
+            <div>
+                <p class="lede" style="color:#d9c7aa">A source-attributed evidence base for planning, investment programming and the PDPFP/PDIP — built by the Provincial Planning and Development Office.</p>
+                <div class="foot">Province of Basilan · Planning overview · <?= date('F Y') ?></div>
+            </div>
+        </section>
+
+        <section class="slide" data-title="Why an evidence base">
+            <div class="num-ghost">01</div>
+            <div class="cols">
+                <div class="col">
+                    <div class="kicker">The purpose</div>
+                    <div class="rule"></div>
+                    <h2 class="display sm">One province.<br>One evidence base.</h2>
+                    <p class="lede">Planning decisions are only as strong as the evidence behind them. BPDD brings indicators, tables, maps and projects into one place — with the period, geography, office and source attached to every value.</p>
+                </div>
+                <div class="col">
+                    <ul class="list">
+                        <li>Replace scattered spreadsheets and one-off requests.</li>
+                        <li>Keep every figure traceable to its source.</li>
+                        <li>Give offices a single, consistent entry route.</li>
+                        <li>Publish official data only after review and approval.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide" data-title="What BPDD holds">
+            <div class="kicker">The contents</div>
+            <div class="rule"></div>
+            <h2 class="display sm">Four kinds of evidence, one system.</h2>
+            <div class="grid-2">
+                <div class="card"><h3>Indicators &amp; observations</h3><p>Single values with a unit, period, geography, office, source and workflow state — the monitoring layer.</p></div>
+                <div class="card"><h3>Data tables</h3><p>Structured registers with questions and many rows, the way PDPFP and PDIP annexes are actually filled.</p></div>
+                <div class="card"><h3>Maps</h3><p>The PDPFP/PDIP map register, plus geography boundaries drawn over an OpenStreetMap basemap.</p></div>
+                <div class="card"><h3>Projects</h3><p>Programmed and ongoing projects with funding, schedule, accomplishment and source documents.</p></div>
+            </div>
+        </section>
+
+        <section class="slide" data-title="The data bank today">
+            <div class="kicker">Current coverage</div>
+            <div class="rule"></div>
+            <h2 class="display sm">The data bank today.</h2>
+            <div class="stats">
+                <div class="stat"><strong><?= number_format($c['sectors']) ?></strong><span>Planning sectors</span></div>
+                <div class="stat"><strong><?= number_format($c['indicators']) ?></strong><span>Active indicators</span></div>
+                <div class="stat"><strong><?= number_format($c['observations']) ?></strong><span>Observations</span></div>
+                <div class="stat"><strong><?= number_format($c['tables']) ?></strong><span>Data tables</span></div>
+                <div class="stat"><strong><?= number_format($c['submissions']) ?></strong><span>Table submissions</span></div>
+                <div class="stat"><strong><?= number_format($c['rows']) ?></strong><span>Rows collected</span></div>
+                <div class="stat"><strong><?= number_format($c['maps']) ?></strong><span>Maps registered</span></div>
+                <div class="stat"><strong><?= number_format($c['units']) ?></strong><span>Geographic units</span></div>
+            </div>
+            <p class="lede">The catalogue is in place. The next step is filling it: every indicator, table and map has an owner and a route into the bank.</p>
+        </section>
+
+        <section class="slide" data-title="From sector to value">
+            <div class="kicker">The data model</div>
+            <div class="rule"></div>
+            <h2 class="display sm">Every value knows where it belongs.</h2>
+            <div class="chain">
+                <div><b>Sector</b><span>Social, economic, infrastructure, environment, institutional, peace and tourism.</span></div>
+                <i>&rarr;</i>
+                <div><b>Indicator</b><span>A defined measure with a unit, computation and classification.</span></div>
+                <i>&rarr;</i>
+                <div><b>Observation</b><span>One value for one period and geographic unit, supplied by one office.</span></div>
+                <i>&rarr;</i>
+                <div><b>Evidence</b><span>Source, quality note, revision history and workflow state.</span></div>
+            </div>
+            <p class="lede">The same structure powers the overview, the sector cards, the charts and every report.</p>
+        </section>
+
+        <section class="slide" data-title="Tables that keep their answers">
+            <div class="kicker">Data tables</div>
+            <div class="rule"></div>
+            <h2 class="display sm">A register — and the answers inside it.</h2>
+            <div class="steps">
+                <div class="step"><b>01</b><h4>Register</h4><p>The PPDO defines the table, its questions and the office that supplies it.</p></div>
+                <div class="step"><b>02</b><h4>Fill</h4><p>The office downloads the template, enters one row per LGU or record, and uploads it.</p></div>
+                <div class="step"><b>03</b><h4>Check</h4><p>Headings, numbers, geography and duplicates are validated before anything is saved.</p></div>
+                <div class="step"><b>04</b><h4>Publish</h4><p>Submit, review, validate, approve — then the table becomes official.</p></div>
+            </div>
+            <p class="lede"><?= number_format($c['tables']) ?> tables in the register · <?= number_format($c['submissions']) ?> submissions · <?= number_format($c['rows']) ?> rows collected.</p>
+        </section>
+
+        <section class="slide" data-title="Maps and geography">
+            <div class="kicker">Place matters</div>
+            <div class="rule"></div>
+            <h2 class="display sm">Every figure can be placed on the map.</h2>
+            <div class="cols">
+                <div class="col">
+                    <div class="stats" style="grid-template-columns:1fr 1fr;margin-top:8px">
+                        <div class="stat"><strong><?= number_format($c['units']) ?></strong><span>Geographic units</span></div>
+                        <div class="stat"><strong><?= number_format($c['drawn']) ?></strong><span>With boundaries</span></div>
+                        <div class="stat"><strong><?= number_format($c['maps']) ?></strong><span>Registered maps</span></div>
+                        <div class="stat"><strong><?= number_format($c['map_images']) ?></strong><span>Images uploaded</span></div>
+                    </div>
+                </div>
+                <div class="col">
+                    <p class="lede" style="margin-top:0">Basilan’s municipal and barangay boundaries are drawn over OpenStreetMap. The map register records the PDPFP/PDIP maps, their source page and the department that owns them.</p>
+                </div>
+            </div>
+            <p class="lede">Geography filters connect tables, maps and reports to the same LGUs.</p>
+        </section>
+
+        <section class="slide" data-title="The workflow">
+            <div class="kicker">Accountability</div>
+            <div class="rule"></div>
+            <h2 class="display sm">Draft to published — with a trail.</h2>
+            <div class="steps">
+                <div class="step"><b>1</b><h4>Draft</h4><p>The office enters or imports its data.</p></div>
+                <div class="step"><b>2</b><h4>Submitted</h4><p>The office sends it to the PPDO for review.</p></div>
+                <div class="step"><b>3</b><h4>Validated</h4><p>Reviewers accept it, or return it with a note.</p></div>
+                <div class="step"><b>4</b><h4>Published</h4><p>An approver publishes it as the official record.</p></div>
+            </div>
+            <p class="lede">Every step is recorded in the revision and audit trail. Published tables are visible in the Data library according to their classification.</p>
+        </section>
+
+        <section class="slide" data-title="Reports that answer questions">
+            <div class="kicker">Reporting</div>
+            <div class="rule"></div>
+            <h2 class="display sm">From raw entries to a briefing.</h2>
+            <div class="grid-2">
+                <div class="card"><h3>Data dashboard</h3><p>Coverage, workflow, sector and map charts, plus a chart of the values entered in any published table.</p></div>
+                <div class="card"><h3>Summary report</h3><p>A one-page overview of indicators, tables, submissions, rows and maps — printable or PDF.</p></div>
+                <div class="card"><h3>Submission progress</h3><p>Every submission, its owner, status and review note, with a workflow bar and CSV export.</p></div>
+                <div class="card"><h3>Data register report</h3><p>All tables and maps filtered by sector, sub-sector, department and city/municipality — with printable answers.</p></div>
+            </div>
+        </section>
+
+        <section class="slide" data-title="Data protection">
+            <div class="kicker">Trust</div>
+            <div class="rule"></div>
+            <h2 class="display sm">Protection is part of the design.</h2>
+            <div class="cols equal">
+                <div class="col">
+                    <ul class="list">
+                        <li><strong>Classification on every record</strong> — public, internal, confidential or restricted.</li>
+                        <li><strong>Restricted vault</strong> — restricted fields can be sealed with authenticated encryption.</li>
+                        <li><strong>Export approvals</strong> — confidential and restricted downloads are requested and decided, not assumed.</li>
+                    </ul>
+                </div>
+                <div class="col">
+                    <ul class="list">
+                        <li><strong>Audit trail</strong> — sign-ins, edits, restricted access and exports are recorded.</li>
+                        <li><strong>Role-based access</strong> — offices see their own data; PPDO and the DPO see what their role allows.</li>
+                        <li><strong>Backups</strong> — database and uploaded files can be captured in one ZIP.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide" data-title="Roles and responsibilities">
+            <div class="kicker">Who does what</div>
+            <div class="rule"></div>
+            <h2 class="display sm">A role for every step.</h2>
+            <table class="roles">
+                <thead><tr><th>Role</th><th>Responsibility</th></tr></thead>
+                <tbody>
+                <tr><td>Office submitter / data steward</td><td>Enter and submit their office’s indicator values, tables and projects.</td></tr>
+                <tr><td>PPDO reviewer</td><td>Check sources and values; validate or return submissions.</td></tr>
+                <tr><td>PPDO approver</td><td>Publish validated records.</td></tr>
+                <tr><td>PPDO administrator</td><td>Configure catalogs, tables and maps; manage accounts.</td></tr>
+                <tr><td>Data protection officer</td><td>Restricted data, export approvals and audit.</td></tr>
+                <tr><td>System administrator</td><td>Users, mail, backups and the platform.</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="slide" data-title="What comes next">
+            <div class="kicker">The next 90 days</div>
+            <div class="rule"></div>
+            <h2 class="display sm">The catalogue is built. Now fill it.</h2>
+            <div class="grid-2">
+                <div class="card"><h3>Complete indicator encoding</h3><p>Every active indicator should have a value for every LGU and period, with a source.</p></div>
+                <div class="card"><h3>Assign tables to offices</h3><p>Move the PDPFP tables from PPDO to the department that actually supplies them.</p></div>
+                <div class="card"><h3>Upload the map images</h3><p>Attach the Basilan version to each PDPFP map record.</p></div>
+                <div class="card"><h3>Train and review</h3><p>Walk each office through the guide, then run the first review cycle.</p></div>
+            </div>
+        </section>
+
+        <section class="slide dark" data-title="Close">
+            <div class="num-ghost" style="color:rgba(244,239,229,.06)">B</div>
+            <div style="display:flex;flex-direction:column;justify-content:space-between;height:100%">
+                <div>
+                    <div class="kicker" style="color:#d9c7aa">Basilan Provincial Development Data Bank</div>
+                    <div class="rule" style="background:#d9c7aa"></div>
+                    <h2 class="display">Evidence for<br>better decisions.</h2>
+                </div>
+                <div class="cover foot" style="border-top:1px solid rgba(244,239,229,.2)">
+                    Provincial Planning and Development Office · Province of Basilan<br>
+                    User guide and presentation available under Help in BPDD.
+                </div>
+            </div>
+        </section>
+    </div>
+    <button type="button" class="arrow next" id="nextBtn" aria-label="Next slide">&#8250;</button>
+    <div class="present-counter" id="presentCounter">1 / 13</div>
+</main>
+
+<nav class="pager" aria-label="Slides">
+    <button type="button" class="arrow" id="prevBtn2" aria-label="Previous slide">&#8249;</button>
+    <div class="dots" id="dots"></div>
+    <button type="button" class="arrow" id="nextBtn2" aria-label="Next slide">&#8250;</button>
+</nav>
+
+<script>
+(function () {
+    var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+    var dots = document.getElementById('dots');
+    var counter = document.getElementById('counter');
+    var title = document.getElementById('slideTitle');
+    var presentCounter = document.getElementById('presentCounter');
+    var index = 0;
+
+    slides.forEach(function (slide, i) {
+        var dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'dot' + (i === 0 ? ' active' : '');
+        dot.title = slide.dataset.title || ('Slide ' + (i + 1));
+        dot.setAttribute('aria-label', dot.title);
+        dot.addEventListener('click', function () { show(i); });
+        dots.appendChild(dot);
+    });
+    var dotEls = Array.prototype.slice.call(dots.children);
+
+    function show(next) {
+        index = Math.max(0, Math.min(slides.length - 1, next));
+        slides.forEach(function (slide, i) { slide.classList.toggle('active', i === index); });
+        dotEls.forEach(function (dot, i) { dot.classList.toggle('active', i === index); });
+        counter.textContent = (index + 1) + ' / ' + slides.length;
+        presentCounter.textContent = (index + 1) + ' / ' + slides.length;
+        title.textContent = slides[index].dataset.title || '';
+        if (history.replaceState) { history.replaceState(null, '', '#' + (index + 1)); }
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', function () { show(index - 1); });
+    document.getElementById('nextBtn').addEventListener('click', function () { show(index + 1); });
+    document.getElementById('prevBtn2').addEventListener('click', function () { show(index - 1); });
+    document.getElementById('nextBtn2').addEventListener('click', function () { show(index + 1); });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'ArrowRight' || event.key === 'PageDown' || event.key === ' ') { event.preventDefault(); show(index + 1); }
+        if (event.key === 'ArrowLeft' || event.key === 'PageUp') { event.preventDefault(); show(index - 1); }
+        if (event.key === 'Home') { event.preventDefault(); show(0); }
+        if (event.key === 'End') { event.preventDefault(); show(slides.length - 1); }
+        if (event.key === 'f' || event.key === 'F') { event.preventDefault(); togglePresent(); }
+    });
+
+    var startX = null;
+    document.getElementById('stage').addEventListener('touchstart', function (event) { startX = event.touches[0].clientX; }, { passive: true });
+    document.getElementById('stage').addEventListener('touchend', function (event) {
+        if (startX === null) return;
+        var delta = event.changedTouches[0].clientX - startX;
+        if (Math.abs(delta) > 45) { show(index + (delta < 0 ? 1 : -1)); }
+        startX = null;
+    }, { passive: true });
+
+    function togglePresent() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().then(function () { document.body.classList.add('presenting'); }).catch(function () { document.body.classList.add('presenting'); });
+        } else {
+            document.exitFullscreen().then(function () { document.body.classList.remove('presenting'); }).catch(function () { document.body.classList.remove('presenting'); });
+        }
+    }
+    document.getElementById('presentBtn').addEventListener('click', togglePresent);
+    document.addEventListener('fullscreenchange', function () {
+        if (!document.fullscreenElement) { document.body.classList.remove('presenting'); }
+    });
+    document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+
+    var hash = parseInt((location.hash || '').replace('#', ''), 10);
+    show(isFinite(hash) && hash > 0 ? hash - 1 : 0);
+})();
+</script>
+</body>
+</html>

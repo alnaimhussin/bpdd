@@ -89,6 +89,7 @@ if ($isAdmin) {
 }
 
 $menu['Help'] = [
+    'presentation' => ['Presentation', 'fa-person-chalkboard'],
     'user-guide' => ['User guide', 'fa-book-open'],
 ];
 
