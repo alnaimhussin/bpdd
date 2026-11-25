@@ -378,6 +378,11 @@ final class FormUploader
     public function resolveGeography(string $value): ?array
     {
         $db  = db_connect();
+        if (str_starts_with($value, 'geo:')) {
+            $row = $db->table('geographic_units')->where('id', (int) substr($value, 4))->where('is_active', 1)->get()->getRowArray();
+
+            return $row ?: null;
+        }
         $row = $db->table('geographic_units')
             ->groupStart()
                 ->where('name', $value)

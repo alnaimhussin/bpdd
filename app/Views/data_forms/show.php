@@ -169,9 +169,30 @@
             <form method="post" action="<?= site_url('data-forms/' . $form['id'] . '/rows') ?>" class="admin-form">
                 <?= csrf_field() ?>
                 <input type="hidden" name="period_id" value="<?= (int) $periodId ?>">
+                <?php $cityNames = array_column($cities ?? [], 'name', 'id'); ?>
                 <?php foreach ($currentColumns as $column): ?>
+                    <?php
+                    $geoKey = strtolower($column['heading'] . ' ' . $column['column_key']);
+                    $isBarangayGeo = $column['data_type'] === 'GEOGRAPHY' && str_contains($geoKey, 'barangay');
+                    ?>
                     <label><?= esc($column['heading']) ?><?= $column['unit'] ? ' (' . esc($column['unit']) . ')' : '' ?>
-                        <?php if ($column['data_type'] === 'SELECT'): ?>
+                        <?php if ($column['data_type'] === 'GEOGRAPHY'): ?>
+                            <?php if ($isBarangayGeo): ?>
+                                <select class="geo-city" data-target="geo-br-<?= esc($column['column_key'], 'attr') ?>">
+                                    <option value="">Select city / municipality</option>
+                                    <?php foreach ($cities as $city): ?><option value="<?= (int) $city['id'] ?>"><?= esc($city['name']) ?></option><?php endforeach ?>
+                                </select>
+                                <select id="geo-br-<?= esc($column['column_key'], 'attr') ?>" name="q[<?= esc($column['column_key'], 'attr') ?>]" <?= (int) $column['is_required'] === 1 ? 'required' : '' ?>>
+                                    <option value="">Select barangay</option>
+                                    <?php foreach ($barangays as $barangay): ?><option value="geo:<?= (int) $barangay['id'] ?>" data-city="<?= (int) $barangay['parent_id'] ?>"><?= esc($barangay['name']) ?> · <?= esc($cityNames[$barangay['parent_id']] ?? '') ?></option><?php endforeach ?>
+                                </select>
+                            <?php else: ?>
+                                <select name="q[<?= esc($column['column_key'], 'attr') ?>]" <?= (int) $column['is_required'] === 1 ? 'required' : '' ?>>
+                                    <option value="">Select city / municipality</option>
+                                    <?php foreach ($cities as $city): ?><option value="geo:<?= (int) $city['id'] ?>"><?= esc($city['name']) ?></option><?php endforeach ?>
+                                </select>
+                            <?php endif ?>
+                        <?php elseif ($column['data_type'] === 'SELECT'): ?>
                             <?php $choices = json_decode((string) ($column['options_json'] ?? ''), true) ?: []; ?>
                             <select name="q[<?= esc($column['column_key'], 'attr') ?>]" <?= (int) $column['is_required'] === 1 ? 'required' : '' ?>>
                                 <option value="">—</option>
@@ -268,4 +289,26 @@
     <?= $this->include('partials/source_documents') ?>
 <?php endif ?>
 
+
+<script>
+(function () {
+    document.querySelectorAll('.geo-city').forEach(function (city) {
+        var target = document.getElementById(city.dataset.target);
+        if (!target) return;
+        var all = Array.prototype.slice.call(target.options).slice(1);
+        function filter() {
+            var selected = target.value;
+            target.innerHTML = '<option value="">Select barangay</option>';
+            all.forEach(function (option) {
+                if (option.dataset.city === city.value) target.appendChild(option.cloneNode(true));
+            });
+            for (var i = 0; i < target.options.length; i++) {
+                if (target.options[i].value === selected) { target.value = selected; break; }
+            }
+        }
+        city.addEventListener('change', filter);
+        filter();
+    });
+})();
+</script>
 <?= $this->endSection() ?>

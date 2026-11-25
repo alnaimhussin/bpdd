@@ -104,6 +104,8 @@ class DataFormController extends BaseController
             'rowCount'   => $submission ? $this->submissions->countRows((int) $submission['id']) : 0,
             'uploads'    => $uploads,
             'preview'    => session()->getFlashdata('form_preview'),
+            'cities'     => db_connect()->table('geographic_units')->where('is_active', 1)->whereIn('level', ['city', 'municipality'])->orderBy('name')->get()->getResultArray(),
+            'barangays'  => db_connect()->table('geographic_units')->where('is_active', 1)->where('level', 'barangay')->orderBy('name')->get()->getResultArray(),
         ]);
     }
 
