@@ -35,7 +35,7 @@ class ImportSql extends BaseCommand
 
         $db = db_connect();
         $conn = $db->connID;
-        if (! $conn instanceof \mysqli) {
+        if (! is_object($conn) || ! method_exists($conn, 'multi_query')) {
             CLI::error('This importer requires the MySQLi driver.');
             return EXIT_ERROR;
         }
