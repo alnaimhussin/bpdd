@@ -1,6 +1,7 @@
 <?= $this->extend('layouts/main') ?>
 <?= $this->section('styles') ?>
 <style>
+    section.panel + section.panel{margin-top:24px}
     .columns-table { min-width: 1320px; }
     .columns-table input[type="text"], .columns-table input[type="number"], .columns-table select {
         width: 100%; min-width: 100px; padding: 7px 8px; font-size: 12px;
