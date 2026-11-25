@@ -245,7 +245,7 @@
         <div><b>BPDD</b><small>Basilan Provincial Development Data Bank</small></div>
     </div>
     <div class="spacer"></div>
-    <div class="counter" id="counter">1 / 17</div>
+    <div class="counter" id="counter">1 / 18</div>
     <div class="slide-title-bar" id="slideTitle"></div>
     <button type="button" class="btn primary" id="presentBtn" title="Present full screen (F)">Present</button>
     <button type="button" class="btn" id="printBtn" title="Print all slides">Print</button>
@@ -404,6 +404,31 @@
                 </div>
             </div>
         </section>
+        <section class="slide" data-title="Cross-cutting lens">
+            <div class="cols">
+                <div class="col">
+                    <div class="kicker">Cross-cutting tags</div>
+                    <div class="rule"></div>
+                    <h2 class="display sm">One indicator, many lenses.</h2>
+                    <p class="lede">Sectors say where a measure belongs. Cross-cutting tags say which policy lens also applies — GAD, climate, DRRM, SDGs, vulnerable groups and more.</p>
+                    <ul class="list">
+                        <li><strong><?= number_format($c['tags']) ?> tags</strong> across <?= number_format($c['tagged_indicators']) ?> tagged indicators.</li>
+                        <li>One indicator can carry several tags; one tag can span many sectors.</li>
+                        <li>Select a tag on <strong>Indicator data</strong> for a cross-sector view.</li>
+                        <li>Tag totals now appear on the dashboard, summary report and data register.</li>
+                    </ul>
+                </div>
+                <div class="col">
+                    <div class="grid-2">
+                        <div class="card"><h3><i class="fa-solid fa-venus-mars" aria-hidden="true"></i>GAD / GESI</h3><p>Gender equality and social inclusion.</p></div>
+                        <div class="card"><h3><i class="fa-solid fa-cloud-sun-rain" aria-hidden="true"></i>Climate</h3><p>Climate change adaptation.</p></div>
+                        <div class="card"><h3><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>DRRM</h3><p>Disaster risk reduction and management.</p></div>
+                        <div class="card"><h3><i class="fa-solid fa-bullseye" aria-hidden="true"></i>SDGs</h3><p>Sustainable Development Goals.</p></div>
+                    </div>
+                    <p class="shot-cap" style="margin-top:12px">Indicators can belong to more than one lens at the same time.</p>
+                </div>
+            </div>
+        </section>
 <section class="slide" data-title="Register to publish">
             <div class="kicker">The reporting chain</div>
             <div class="rule"></div>
@@ -555,7 +580,7 @@
         </section>
     </div>
     <button type="button" class="arrow next" id="nextBtn" aria-label="Next slide">&#8250;</button>
-    <div class="present-counter" id="presentCounter">1 / 17</div>
+    <div class="present-counter" id="presentCounter">1 / 18</div>
 </main>
 
 <nav class="pager" aria-label="Slides">

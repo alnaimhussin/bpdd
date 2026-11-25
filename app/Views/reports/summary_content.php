@@ -33,6 +33,16 @@
         </tbody>
     </table>
 
+    <h2>Cross-cutting tags</h2>
+    <table class="summary-table">
+        <thead><tr><th>Tag</th><th>Indicators</th><th>Observations</th><th>Published observations</th></tr></thead>
+        <tbody>
+        <?php foreach ($tagRows as $tag): ?>
+            <tr><td><?= esc($tag['name']) ?> <small><?= esc($tag['code']) ?></small></td><td><?= number_format((int) $tag['indicators']) ?></td><td><?= number_format((int) $tag['observations']) ?></td><td><?= number_format((int) $tag['published_observations']) ?></td></tr>
+        <?php endforeach ?>
+        <?php if (! $tagRows): ?><tr><td colspan="4">No cross-cutting tags yet.</td></tr><?php endif ?>
+        </tbody>
+    </table>
     <h2>Maps by sector</h2>
     <table class="summary-table">
         <thead><tr><th>Sector</th><th>Maps</th><th>Images uploaded</th></tr></thead>

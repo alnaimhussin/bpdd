@@ -143,6 +143,7 @@ class SummaryReportController extends BaseController
             'mapSectors' => array_values($mapSectors),
             'mapTypes' => $mapTypes,
             'statusRows' => $statusRows,
+            'tagRows' => \App\Libraries\TagSummary::rows($db),
         ];
     }
 }

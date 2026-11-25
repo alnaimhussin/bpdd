@@ -50,22 +50,28 @@
             <option value="active" <?= $filters['state'] === 'active' ? 'selected' : '' ?>>Active</option>
             <option value="inactive" <?= $filters['state'] === 'inactive' ? 'selected' : '' ?>>Inactive</option>
         </select>
+        <select name="tag_id" style="max-width:230px">
+            <option value="">Any cross-cutting tag</option>
+            <?php foreach ($tags as $tag): ?><option value="<?= (int) $tag['id'] ?>" <?= $filters['tag_id'] === (int) $tag['id'] ? 'selected' : '' ?>><?= esc($tag['name']) ?></option><?php endforeach ?>
+        </select>
         <button class="button secondary compact">Filter</button>
         <?php if ($query !== ''): ?><a class="button secondary compact" href="<?= site_url('admin/table-report') ?>">Clear</a><?php endif ?>
     </form>
     <div class="table-scroll">
         <table class="report-table">
-            <thead><tr><th>Code</th><th>Table</th><th>Sector</th><th>Sub-sector</th><th>Supplied by</th><th>Questions</th><th>Submissions</th><th>Rows</th><th>Latest status</th><th>State</th></tr></thead>
+            <thead><tr><th>Code</th><th>Table</th><th>Sector</th><th>Sub-sector</th><th>Supplied by</th><th>Tags</th><th>Questions</th><th>Submissions</th><th>Rows</th><th>Latest status</th><th>State</th></tr></thead>
             <tbody>
             <?php if (! $rows): ?>
-                <tr><td colspan="10" class="empty">No table matches these filters.</td></tr>
+                <tr><td colspan="11" class="empty">No table matches these filters.</td></tr>
             <?php endif ?>
             <?php foreach ($rows as $row): ?>
                 <tr>
                     <td><code><?= esc($row['code']) ?></code></td>
                     <td><?= esc($row['title']) ?><small><?= esc(ucfirst($row['classification'])) ?><?= $row['is_required'] ? ' · required' : '' ?></small></td>
                     <td><?= esc($row['sector_name'] ?: '—') ?></td>
+                    <td><?= esc($row['sub_sector_name'] ?: '—') ?></td>
                     <td><?= esc($row['office_name'] ?: '—') ?></td>
+                    <td><?= esc($row['tag_names'] ?: '—') ?></td>
                     <td><?= number_format((int) $row['columns_count']) ?></td>
                     <td><?= number_format((int) $row['submissions']) ?></td>
                     <td><?= number_format((int) $row['rows_count']) ?></td>

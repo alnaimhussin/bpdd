@@ -69,6 +69,27 @@ $pct = static fn (int $part, int $total): int => $total > 0 ? (int) round($part 
     <div class="chart-box" style="height:420px"><canvas id="chart-table-data"></canvas></div>
     <p id="chart-table-note" class="muted small-note"></p>
 </section>
+<section class="panel table-panel" style="margin-top:24px">
+    <h2 style="padding:18px 20px 8px;">Cross-cutting tags <small><?= count($tagRows) ?></small></h2>
+    <p class="muted small-note" style="padding:0 20px 8px;">A cross-sector lens on the indicator catalog. Select a tag on Indicator data to see its values.</p>
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th>Tag</th><th>Code</th><th>Indicators</th><th>Observations</th><th>Published</th></tr></thead>
+            <tbody>
+            <?php if (! $tagRows): ?><tr><td colspan="5" class="empty">No cross-cutting tags yet.</td></tr><?php endif ?>
+            <?php foreach ($tagRows as $tag): ?>
+                <tr>
+                    <td><a class="table-link" href="<?= site_url('indicator-data?tag_id=' . (int) $tag['id']) ?>"><?= esc($tag['name']) ?></a></td>
+                    <td><code><?= esc($tag['code']) ?></code></td>
+                    <td><?= number_format((int) $tag['indicators']) ?></td>
+                    <td><?= number_format((int) $tag['observations']) ?></td>
+                    <td><?= number_format((int) $tag['published_observations']) ?></td>
+                </tr>
+            <?php endforeach ?>
+            </tbody>
+        </table>
+    </div>
+</section>
 <div class="chart-grid">
     <section class="panel">
         <h2>Data tables by sector</h2>

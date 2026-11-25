@@ -28,6 +28,8 @@ class PresentationController extends BaseController
                 'units' => $units,
                 'drawn' => $drawn,
                 'users' => $db->table('users')->where('is_active', 1)->countAllResults(),
+                'tags' => $db->table('cross_cutting_tags')->countAllResults(),
+                'tagged_indicators' => $db->table('indicator_tags')->select('COUNT(DISTINCT indicator_id) AS total')->get()->getRowArray()['total'] ?? 0,
             ],
         ]);
     }

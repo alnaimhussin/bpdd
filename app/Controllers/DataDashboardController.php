@@ -104,6 +104,7 @@ class DataDashboardController extends BaseController
             'mapSectors' => $mapSectorRows,
             'chartTables' => $chartTables,
             'initialChart' => $initialChart,
+            'tagRows' => \App\Libraries\TagSummary::rows($db),
             'counts' => [
                 'tables' => count($forms),
                 'submissions' => array_sum($statusCounts),

@@ -29,6 +29,7 @@ class TableReportController extends BaseController
             'projects' => $this->projects($db, $filters),
             'filters' => $filters,
             'offices' => $db->table('offices')->where('is_active', 1)->orderBy('name')->get()->getResultArray(),
+            'tags' => $db->table('cross_cutting_tags')->orderBy('name')->get()->getResultArray(),
             'sectors' => $db->table('sectors')->orderBy('sort_order')->get()->getResultArray(),
             'subsectors' => $db->table('sub_sectors')->where('is_active', 1)->orderBy('name')->get()->getResultArray(),
             'geographies' => $db->table('geographic_units')->where('is_active', 1)->whereIn('level', ['province', 'city', 'municipality'])->orderBy('level')->orderBy('name')->get()->getResultArray(),
@@ -107,13 +108,15 @@ class TableReportController extends BaseController
         $rows = $this->rows($db, $filters);
 
         $stream = fopen('php://temp', 'r+');
-        fputcsv($stream, ['code', 'table', 'sector', 'supplied_by', 'classification', 'state', 'questions', 'submissions', 'rows', 'last_status', 'required']);
+        fputcsv($stream, ['code', 'table', 'sector', 'sub_sector', 'supplied_by', 'tags', 'classification', 'state', 'questions', 'submissions', 'rows', 'last_status', 'required']);
         foreach ($rows as $row) {
             fputcsv($stream, [
                 $row['code'],
                 $row['title'],
                 $row['sector_name'] ?? '',
+                $row['sub_sector_name'] ?? '',
                 $row['office_name'] ?? '',
+                $row['tag_names'] ?? '',
                 $row['classification'],
                 $row['status'],
                 (int) $row['columns_count'],
@@ -144,6 +147,7 @@ class TableReportController extends BaseController
             'office_id' => (int) ($this->request->getGet('office_id') ?? 0),
             'geography_id' => (int) ($this->request->getGet('geography_id') ?? 0),
             'state' => trim((string) ($this->request->getGet('state') ?? '')),
+            'tag_id' => (int) ($this->request->getGet('tag_id') ?? 0),
         ];
     }
 
@@ -156,6 +160,8 @@ class TableReportController extends BaseController
         $sectors = $db->prefixTable('sectors');
         $subsectors = $db->prefixTable('sub_sectors');
         $offices = $db->prefixTable('offices');
+        $indicatorTags = $db->prefixTable('indicator_tags');
+        $tagsTable = $db->prefixTable('cross_cutting_tags');
 
         $sql = "SELECT f.id, f.code, f.title, f.classification, f.status, f.is_required,
                        s.name AS sector_name, ss.name AS sub_sector_name, o.name AS office_name,
@@ -165,7 +171,12 @@ class TableReportController extends BaseController
                          JOIN {$submissions} fs2 ON fs2.id = fr.submission_id
                          WHERE fs2.form_id = f.id) AS rows_count,
                        (SELECT fs3.workflow_status FROM {$submissions} fs3
-                         WHERE fs3.form_id = f.id ORDER BY fs3.id DESC LIMIT 1) AS last_status
+                         WHERE fs3.form_id = f.id ORDER BY fs3.id DESC LIMIT 1) AS last_status,
+                       (SELECT GROUP_CONCAT(DISTINCT t.name ORDER BY t.name SEPARATOR ', ')
+                          FROM {$columnsTable} fc
+                          JOIN {$indicatorTags} it ON it.indicator_id = fc.linked_indicator_id
+                          JOIN {$tagsTable} t ON t.id = it.tag_id
+                         WHERE fc.form_id = f.id) AS tag_names
                 FROM {$forms} f
                 LEFT JOIN {$sectors} s ON s.id = f.sector_id
                 LEFT JOIN {$subsectors} ss ON ss.id = f.sub_sector_id
@@ -192,6 +203,10 @@ class TableReportController extends BaseController
         if ($filters['office_id'] > 0) {
             $sql .= ' AND f.owner_office_id = ?';
             $params[] = $filters['office_id'];
+        }
+        if ($filters['tag_id'] > 0) {
+            $sql .= " AND EXISTS (SELECT 1 FROM {$columnsTable} fc2 JOIN {$indicatorTags} it2 ON it2.indicator_id = fc2.linked_indicator_id WHERE fc2.form_id = f.id AND it2.tag_id = ?)";
+            $params[] = $filters['tag_id'];
         }
         if (in_array($filters['state'], ['active', 'inactive'], true)) {
             $sql .= ' AND f.status = ?';

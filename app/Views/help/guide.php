@@ -262,7 +262,7 @@
         <li>Open <strong>Data configuration → Cross-cutting tags</strong>.</li>
         <li>On the <strong>Tags</strong> tab add or edit a tag with its code, name and description.</li>
         <li>On <strong>Indicator tagging</strong> choose an indicator and tick the tags that apply; save.</li>
-        <li>Tags drive the cross-cutting views and reports.</li>
+        <li>Tags appear on the Data dashboard and Summary report, and the Data register report can filter tables by tag and shows each table's tags.</li>
     </ol>
     <figure><img src="<?= base_url('assets/img/guide/tags.jpg') ?>" alt="Cross-cutting tags"><figcaption>Creating tags and attaching them to indicators.</figcaption></figure>
 </section>

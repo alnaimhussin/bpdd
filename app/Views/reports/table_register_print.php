@@ -63,6 +63,7 @@
             <strong>Department:</strong> <?= esc($table['office_name'] ?: '—') ?>
             · <strong>Sector:</strong> <?= esc($table['sector_name'] ?: '—') ?>
             <?php if (! empty($table['sub_sector_name'])): ?>· <strong>Sub-sector:</strong> <?= esc($table['sub_sector_name']) ?><?php endif ?>
+            <?php if (! empty($table['tag_names'])): ?>· <strong>Cross-cutting tags:</strong> <?= esc($table['tag_names']) ?><?php endif ?>
             <?php if ($table['submission']): ?>
                 · <strong>Period:</strong> <?= esc($table['submission']['period_label'] ?: '—') ?>
                 · <strong>Status:</strong> <?= esc(ucwords(str_replace('_', ' ', $table['submission']['workflow_status']))) ?>
