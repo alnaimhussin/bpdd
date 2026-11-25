@@ -24,10 +24,10 @@
 <section class="panel table-panel">
     <div class="table-scroll">
         <table class="indicator-table">
-            <thead><tr><th>Code</th><th>Indicator</th><th>Sector</th><th>Unit</th><th>Classification</th><th>Observations</th></tr></thead>
+            <thead><tr><th>Code</th><th>Indicator</th><th>Sector</th><th>Unit</th><th>Classification</th><th>Entries</th><th>Latest value</th><th>Period</th><th>Geography</th><th>Status</th></tr></thead>
             <tbody>
             <?php if (! $indicators): ?>
-                <tr><td colspan="6" class="empty">No indicator is visible yet.</td></tr>
+                <tr><td colspan="10" class="empty">No indicator is visible yet.</td></tr>
             <?php endif ?>
             <?php foreach ($indicators as $indicator): ?>
                 <tr>
@@ -37,6 +37,18 @@
                     <td><?= esc($indicator['unit']) ?></td>
                     <td><?= esc(ucfirst($indicator['default_classification'])) ?></td>
                     <td><?= number_format((int) $indicator['observation_count']) ?></td>
+                    <td>
+                        <?php if ($indicator['latest']): ?>
+                            <?php if ($indicator['latest']['numeric_value'] !== null): ?>
+                                <a class="table-link" href="<?= site_url('observations/' . $indicator['latest']['id']) ?>"><?= esc(\App\Libraries\Display::number($indicator['latest']['numeric_value'], (string) $indicator['unit'])) ?><?= $indicator['unit'] ? ' ' . esc($indicator['unit']) : '' ?></a>
+                            <?php else: ?>
+                                <?= esc(ucwords(str_replace('_', ' ', $indicator['latest']['value_state']))) ?>
+                            <?php endif ?>
+                        <?php else: ?>—<?php endif ?>
+                    </td>
+                    <td><?= esc($indicator['latest']['period_label'] ?? '—') ?></td>
+                    <td><?= esc($indicator['latest']['geo_name'] ?? '—') ?></td>
+                    <td><?= esc($indicator['latest'] ? ucwords(str_replace('_', ' ', $indicator['latest']['workflow_status'])) : '—') ?></td>
                 </tr>
             <?php endforeach ?>
             </tbody>
@@ -48,6 +60,6 @@
     .indicator-table td{vertical-align:top}
     .indicator-table td small{display:block;color:#81909b;font-size:11px;margin-top:2px;max-width:520px}
     .indicator-table th:nth-child(1){width:130px}
-    .indicator-table th:nth-child(4),.indicator-table th:nth-child(5),.indicator-table th:nth-child(6){width:120px}
+    .indicator-table th:nth-child(4),.indicator-table th:nth-child(5),.indicator-table th:nth-child(6),.indicator-table th:nth-child(10){width:110px}
 </style>
 <?= $this->endSection() ?>

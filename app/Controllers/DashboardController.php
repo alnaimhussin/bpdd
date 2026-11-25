@@ -58,6 +58,34 @@ class DashboardController extends BaseController
             $indicatorRows = array_values(array_filter($indicatorRows, static fn ($row) => (int) $row['observation_count'] > 0));
         }
 
+        $latestQuery = $db->table('indicator_observations o')
+            ->select('o.id, o.indicator_id, o.numeric_value, o.value_state, o.workflow_status, p.label AS period_label, g.name AS geo_name')
+            ->join('reporting_periods p', 'p.id = o.period_id', 'left')
+            ->join('geographic_units g', 'g.id = o.geographic_unit_id', 'left')
+            ->orderBy('p.starts_on', 'DESC')
+            ->orderBy('o.id', 'DESC');
+        if ($role === 'public_viewer') {
+            $latestQuery->where('o.classification', 'public')->where('o.workflow_status', 'published');
+        } elseif ($role === 'executive_read_only') {
+            $latestQuery->whereIn('o.classification', ['public', 'internal'])->where('o.workflow_status', 'published');
+        } elseif (in_array($role, ['ppdo_administrator', 'ppdo_reviewer', 'ppdo_approver'], true)) {
+            $latestQuery->whereIn('o.classification', ['public', 'internal', 'confidential']);
+        } elseif (! in_array($role, ['system_administrator', 'data_protection_officer'], true)) {
+            $latestQuery->where('o.office_id', (int) ($this->currentUser()['office_id'] ?? 0))
+                ->whereIn('o.classification', ['public', 'internal', 'confidential']);
+        }
+        $latestByIndicator = [];
+        foreach ($latestQuery->get()->getResultArray() as $observation) {
+            $indicatorId = (int) $observation['indicator_id'];
+            if (! isset($latestByIndicator[$indicatorId])) {
+                $latestByIndicator[$indicatorId] = $observation;
+            }
+        }
+        foreach ($indicatorRows as &$indicatorRow) {
+            $indicatorRow['latest'] = $latestByIndicator[(int) $indicatorRow['id']] ?? null;
+        }
+        unset($indicatorRow);
+
         return view('dashboard', [
             'title' => 'Planning overview',
             'user' => $this->currentUser(),
