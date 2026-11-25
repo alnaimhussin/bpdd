@@ -53,10 +53,21 @@ $menu['Data library'] = [
     'data-tables'  => ['Published tables', 'fa-book-open'],
 ];
 
+$reports = [];
+if ($isAdmin || $canReview) {
+    $reports['summary-report'] = ['Summary report', 'fa-file-lines'];
+    $reports['submission-progress'] = ['Submission progress', 'fa-list-check'];
+}
+if ($isAdmin) {
+    $reports['admin/table-report'] = ['Data register report', 'fa-table-list'];
+}
+if ($reports !== []) {
+    $menu['Reports'] = $reports;
+}
+
 $reviews = [];
 if ($canReview) {
     $reviews['data-forms/review'] = ['Data reviews', 'fa-clipboard-check'];
-    $reviews['submission-progress'] = ['Submission progress', 'fa-list-check'];
 }
 $reviews['export-approvals'] = ['Export approvals', 'fa-file-signature'];
 $menu['Reviews and approvals'] = $reviews;
@@ -85,7 +96,6 @@ if ($isDataProtection) {
 }
 if ($isAdmin || $canReview) {
     $menu['Overview']['data-dashboard'] = ['Data dashboard', 'fa-chart-pie'];
-    $menu['Overview']['summary-report'] = ['Summary report', 'fa-file-lines'];
 }
 
 $isActiveFor = static function (string $path) use ($currentPath): string {
@@ -137,6 +147,10 @@ $isActiveFor = static function (string $path) use ($currentPath): string {
         return str_starts_with($currentPath, 'admin/backups') ? 'active' : '';
     }
 
+    if ($path === 'admin/table-report') {
+        return str_starts_with($currentPath, 'admin/table-report') ? 'active' : '';
+    }
+
     if ($path === 'admin/geo-map') {
         return str_starts_with($currentPath, 'admin/geo-map') ? 'active' : '';
     }
@@ -154,7 +168,7 @@ $isActiveFor = static function (string $path) use ($currentPath): string {
     }
 
     if ($path === 'admin/catalog') {
-        return str_starts_with($currentPath, 'admin/') && ! str_starts_with($currentPath, 'admin/data-forms') && ! str_starts_with($currentPath, 'admin/tags') && ! str_starts_with($currentPath, 'admin/geo-map') && ! str_starts_with($currentPath, 'admin/maps') && ! str_starts_with($currentPath, 'admin/users') && ! str_starts_with($currentPath, 'admin/backups') && ! str_starts_with($currentPath, 'admin/audit') && ! str_starts_with($currentPath, 'admin/mail') ? 'active' : '';
+        return str_starts_with($currentPath, 'admin/') && ! str_starts_with($currentPath, 'admin/data-forms') && ! str_starts_with($currentPath, 'admin/tags') && ! str_starts_with($currentPath, 'admin/geo-map') && ! str_starts_with($currentPath, 'admin/maps') && ! str_starts_with($currentPath, 'admin/table-report') && ! str_starts_with($currentPath, 'admin/users') && ! str_starts_with($currentPath, 'admin/backups') && ! str_starts_with($currentPath, 'admin/audit') && ! str_starts_with($currentPath, 'admin/mail') ? 'active' : '';
     }
 
     return $currentPath === $path ? 'active' : '';

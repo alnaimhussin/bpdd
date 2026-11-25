@@ -25,10 +25,14 @@ class TableReportController extends BaseController
             'title' => 'Table register report',
             'user' => $this->currentUser(),
             'rows' => $rows,
+            'maps' => $this->maps($db, $filters),
             'filters' => $filters,
             'offices' => $db->table('offices')->where('is_active', 1)->orderBy('name')->get()->getResultArray(),
             'sectors' => $db->table('sectors')->orderBy('sort_order')->get()->getResultArray(),
+            'subsectors' => $db->table('sub_sectors')->where('is_active', 1)->orderBy('name')->get()->getResultArray(),
+            'geographies' => $db->table('geographic_units')->where('is_active', 1)->whereIn('level', ['province', 'city', 'municipality'])->orderBy('level')->orderBy('name')->get()->getResultArray(),
             'counts' => [
+                'maps' => count($this->maps($db, $filters)),
                 'tables' => $total,
                 'active' => $active,
                 'questions' => $withQuestions,
@@ -78,7 +82,9 @@ class TableReportController extends BaseController
         return [
             'q' => trim((string) ($this->request->getGet('q') ?? '')),
             'sector_id' => (int) ($this->request->getGet('sector_id') ?? 0),
+            'sub_sector_id' => (int) ($this->request->getGet('sub_sector_id') ?? 0),
             'office_id' => (int) ($this->request->getGet('office_id') ?? 0),
+            'geography_id' => (int) ($this->request->getGet('geography_id') ?? 0),
             'state' => trim((string) ($this->request->getGet('state') ?? '')),
         ];
     }
@@ -90,10 +96,11 @@ class TableReportController extends BaseController
         $rowsTable = $db->prefixTable('form_rows');
         $columnsTable = $db->prefixTable('form_columns');
         $sectors = $db->prefixTable('sectors');
+        $subsectors = $db->prefixTable('sub_sectors');
         $offices = $db->prefixTable('offices');
 
         $sql = "SELECT f.id, f.code, f.title, f.classification, f.status, f.is_required,
-                       s.name AS sector_name, o.name AS office_name,
+                       s.name AS sector_name, ss.name AS sub_sector_name, o.name AS office_name,
                        (SELECT COUNT(*) FROM {$columnsTable} c WHERE c.form_id = f.id) AS columns_count,
                        (SELECT COUNT(*) FROM {$submissions} fs WHERE fs.form_id = f.id) AS submissions,
                        (SELECT COUNT(*) FROM {$rowsTable} fr
@@ -103,6 +110,7 @@ class TableReportController extends BaseController
                          WHERE fs3.form_id = f.id ORDER BY fs3.id DESC LIMIT 1) AS last_status
                 FROM {$forms} f
                 LEFT JOIN {$sectors} s ON s.id = f.sector_id
+                LEFT JOIN {$subsectors} ss ON ss.id = f.sub_sector_id
                 LEFT JOIN {$offices} o ON o.id = f.owner_office_id
                 WHERE 1 = 1";
         $params = [];
@@ -115,6 +123,14 @@ class TableReportController extends BaseController
             $sql .= ' AND f.sector_id = ?';
             $params[] = $filters['sector_id'];
         }
+        if ($filters['sub_sector_id'] > 0) {
+            $sql .= ' AND f.sub_sector_id = ?';
+            $params[] = $filters['sub_sector_id'];
+        }
+        if ($filters['geography_id'] > 0) {
+            $sql .= " AND EXISTS (SELECT 1 FROM {$rowsTable} r2 JOIN {$submissions} fs4 ON fs4.id = r2.submission_id WHERE fs4.form_id = f.id AND r2.geography_id = ?)";
+            $params[] = $filters['geography_id'];
+        }
         if ($filters['office_id'] > 0) {
             $sql .= ' AND f.owner_office_id = ?';
             $params[] = $filters['office_id'];
@@ -124,6 +140,45 @@ class TableReportController extends BaseController
             $params[] = $filters['state'];
         }
         $sql .= ' ORDER BY f.code';
+
+        return $db->query($sql, $params)->getResultArray();
+    }
+
+    private function maps($db, array $filters): array
+    {
+        $mapsTable = $db->prefixTable('maps');
+        $sectors = $db->prefixTable('sectors');
+        $subsectors = $db->prefixTable('sub_sectors');
+        $offices = $db->prefixTable('offices');
+        $geographies = $db->prefixTable('geographic_units');
+
+        $sql = "SELECT m.id, m.code, m.title, m.map_type, m.image_path,
+                       s.name AS sector_name, ss.name AS sub_sector_name,
+                       o.name AS office_name, g.name AS geography_name
+                FROM {$mapsTable} m
+                LEFT JOIN {$sectors} s ON s.id = m.sector_id
+                LEFT JOIN {$subsectors} ss ON ss.id = m.sub_sector_id
+                LEFT JOIN {$offices} o ON o.id = m.office_id
+                LEFT JOIN {$geographies} g ON g.id = m.geographic_unit_id
+                WHERE 1 = 1";
+        $params = [];
+        if ($filters['sector_id'] > 0) {
+            $sql .= ' AND m.sector_id = ?';
+            $params[] = $filters['sector_id'];
+        }
+        if ($filters['sub_sector_id'] > 0) {
+            $sql .= ' AND m.sub_sector_id = ?';
+            $params[] = $filters['sub_sector_id'];
+        }
+        if ($filters['office_id'] > 0) {
+            $sql .= ' AND m.office_id = ?';
+            $params[] = $filters['office_id'];
+        }
+        if ($filters['geography_id'] > 0) {
+            $sql .= ' AND m.geographic_unit_id = ?';
+            $params[] = $filters['geography_id'];
+        }
+        $sql .= ' ORDER BY m.code';
 
         return $db->query($sql, $params)->getResultArray();
     }

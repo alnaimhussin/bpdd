@@ -26,8 +26,32 @@
                 <?php endforeach ?>
             </select>
         </label>
-        <label>Map type
-            <select name="map_type">
+
+                    <label>Sub-sector
+            <select name="sub_sector_id">
+                <option value="">No sub-sector</option>
+                <?php foreach ($subsectors as $subsector): ?>
+                    <option value="<?= (int) $subsector['id'] ?>" <?= (int) (old('sub_sector_id', $edit['sub_sector_id'] ?? 0)) === (int) $subsector['id'] ? 'selected' : '' ?>><?= esc($subsector['name']) ?></option>
+                <?php endforeach ?>
+            </select>
+        </label>
+        <label>Supplying office
+            <select name="office_id">
+                <option value="">No office</option>
+                <?php foreach ($offices as $office): ?>
+                    <option value="<?= (int) $office['id'] ?>" <?= (int) (old('office_id', $edit['office_id'] ?? 0)) === (int) $office['id'] ? 'selected' : '' ?>><?= esc($office['name']) ?></option>
+                <?php endforeach ?>
+            </select>
+        </label>
+        <label>City / municipality
+            <select name="geographic_unit_id">
+                <option value="">No geography</option>
+                <?php foreach ($geographies as $geo): ?>
+                    <option value="<?= (int) $geo['id'] ?>" <?= (int) (old('geographic_unit_id', $edit['geographic_unit_id'] ?? 0)) === (int) $geo['id'] ? 'selected' : '' ?>><?= esc($geo['name']) ?> · <?= esc($geo['level']) ?></option>
+                <?php endforeach ?>
+            </select>
+        </label>
+        <label>Map type<select name="map_type">
                 <option value="">Unspecified</option>
                 <?php foreach ($types as $type): ?>
                     <option value="<?= esc($type, 'attr') ?>" <?= old('map_type', $edit['map_type'] ?? '') === $type ? 'selected' : '' ?>><?= esc(ucwords(str_replace('_', ' ', $type))) ?></option>

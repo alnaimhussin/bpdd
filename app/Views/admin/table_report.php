@@ -4,8 +4,8 @@
 <div class="page-heading">
     <div>
         <div class="eyebrow">DATA CONFIGURATION</div>
-        <h1>Table register report</h1>
-        <p class="muted">Every table, its supplying office, question count and collection progress.</p>
+        <h1>Data register report</h1>
+        <p class="muted">All data tables and maps, filterable by sector, sub-sector, department and city or municipality.</p>
     </div>
     <div class="form-actions" style="margin-top:0">
         <a class="button secondary" href="<?= site_url('admin/data-forms') ?>">Back to register</a>
@@ -19,7 +19,7 @@
     <article class="metric"><span>Active</span><strong><?= number_format($counts['active']) ?></strong><small>Open for collection</small></article>
     <article class="metric"><span>With questions</span><strong><?= number_format($counts['questions']) ?></strong><small>Form shape defined</small></article>
     <article class="metric"><span>With submissions</span><strong><?= number_format($counts['submitted']) ?></strong><small>At least one entry</small></article>
-    <article class="metric"><span>Published</span><strong><?= number_format($counts['published']) ?></strong><small>Latest submission published</small></article>
+    <article class="metric"><span>Published</span><strong><?= number_format($counts['published']) ?></strong><small>Latest submission published</small></article>`n    <article class="metric"><span>Maps</span><strong><?= number_format($counts['maps']) ?></strong><small>Matching the filters</small></article>
 </section>
 
 <section class="panel table-panel" style="margin-top:24px">
@@ -29,6 +29,14 @@
         <select name="sector_id" style="max-width:230px">
             <option value="">Any sector</option>
             <?php foreach ($sectors as $sector): ?><option value="<?= (int) $sector['id'] ?>" <?= $filters['sector_id'] === (int) $sector['id'] ? 'selected' : '' ?>><?= esc($sector['name']) ?></option><?php endforeach ?>
+        </select>
+        <select name="sub_sector_id" style="max-width:230px">
+            <option value="">Any sub-sector</option>
+            <?php foreach ($subsectors as $subsector): ?><option value="<?= (int) $subsector['id'] ?>" <?= $filters['sub_sector_id'] === (int) $subsector['id'] ? 'selected' : '' ?>><?= esc($subsector['name']) ?></option><?php endforeach ?>
+        </select>
+        <select name="geography_id" style="max-width:230px">
+            <option value="">Any city / municipality</option>
+            <?php foreach ($geographies as $geo): ?><option value="<?= (int) $geo['id'] ?>" <?= $filters['geography_id'] === (int) $geo['id'] ? 'selected' : '' ?>><?= esc($geo['name']) ?></option><?php endforeach ?>
         </select>
         <select name="office_id" style="max-width:260px">
             <option value="">Any office</option>
@@ -44,10 +52,10 @@
     </form>
     <div class="table-scroll">
         <table class="report-table">
-            <thead><tr><th>Code</th><th>Table</th><th>Sector</th><th>Supplied by</th><th>Questions</th><th>Submissions</th><th>Rows</th><th>Latest status</th><th>State</th></tr></thead>
+            <thead><tr><th>Code</th><th>Table</th><th>Sector</th><th>Sub-sector</th><th>Supplied by</th><th>Questions</th><th>Submissions</th><th>Rows</th><th>Latest status</th><th>State</th></tr></thead>
             <tbody>
             <?php if (! $rows): ?>
-                <tr><td colspan="9" class="empty">No table matches these filters.</td></tr>
+                <tr><td colspan="10" class="empty">No table matches these filters.</td></tr>
             <?php endif ?>
             <?php foreach ($rows as $row): ?>
                 <tr>
@@ -67,6 +75,31 @@
     </div>
 </section>
 
+<section class="panel table-panel" style="margin-top:24px">
+    <h2 style="padding:18px 20px 8px;">Maps <small><?= count($maps) ?></small></h2>
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th>Code</th><th>Map</th><th>Type</th><th>Sector</th><th>Sub-sector</th><th>Department</th><th>City / municipality</th><th>Image</th></tr></thead>
+            <tbody>
+            <?php if (! $maps): ?>
+                <tr><td colspan="8" class="empty">No map matches these filters.</td></tr>
+            <?php endif ?>
+            <?php foreach ($maps as $map): ?>
+                <tr>
+                    <td><code><?= esc($map['code']) ?></code></td>
+                    <td><?= esc($map['title']) ?></td>
+                    <td><?= esc($map['map_type'] ? ucwords(str_replace('_', ' ', $map['map_type'])) : '—') ?></td>
+                    <td><?= esc($map['sector_name'] ?: '—') ?></td>
+                    <td><?= esc($map['sub_sector_name'] ?: '—') ?></td>
+                    <td><?= esc($map['office_name'] ?: '—') ?></td>
+                    <td><?= esc($map['geography_name'] ?: '—') ?></td>
+                    <td><?= $map['image_path'] ? 'Uploaded' : 'Missing' ?></td>
+                </tr>
+            <?php endforeach ?>
+            </tbody>
+        </table>
+    </div>
+</section>
 <style>
     .report-table td{vertical-align:middle}
     .report-table td small{display:block;color:#81909b;font-size:11px;margin-top:2px}
