@@ -73,6 +73,17 @@
         </tr>
     <?php endforeach ?>
     </tbody>
+    <?php $totalColumns = \App\Libraries\FormTotals::totalColumns($columns); $totals = \App\Libraries\FormTotals::sums($totalRows ?? $rows, $columns); ?>
+    <?php if ($totalColumns): ?>
+        <tfoot>
+        <tr style="font-weight:700;background:#eef2f5">
+            <td><strong>TOTAL</strong></td>
+            <?php foreach ($columns as $column): ?>
+                <td class="num"><?= isset($totals[$column['column_key']]) ? esc(\App\Libraries\FormTotals::format($totals[$column['column_key']], $column)) : '' ?></td>
+            <?php endforeach ?>
+        </tr>
+        </tfoot>
+    <?php endif ?>
 </table>
 
 

@@ -67,6 +67,7 @@ class DataFormController extends BaseController
             if ($submission) {
                 $version = (int) $submission['version_no'];
                 $rows    = $this->submissions->rows((int) $submission['id'], 200);
+                $totalRows = $this->submissions->rows((int) $submission['id'], 100000);
                 $uploads = $this->submissions->uploads((int) $submission['id']);
             }
         }
@@ -101,6 +102,7 @@ class DataFormController extends BaseController
             'currentVersion' => (int) $form['current_version'],
             'version'    => $version,
             'rows'       => $rows,
+            'totalRows'  => $totalRows ?? [],
             'rowCount'   => $submission ? $this->submissions->countRows((int) $submission['id']) : 0,
             'uploads'    => $uploads,
             'preview'    => session()->getFlashdata('form_preview'),

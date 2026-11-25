@@ -235,6 +235,18 @@
                         </tr>
                     <?php endforeach ?>
                     </tbody>
+                    <?php $totalColumns = \App\Libraries\FormTotals::totalColumns($columns); $totals = \App\Libraries\FormTotals::sums($totalRows ?? $rows, $columns); ?>
+                    <?php if ($totalColumns): ?>
+                        <tfoot>
+                        <tr style="font-weight:700;background:#eef2f5">
+                            <td><strong>TOTAL</strong><?php if (isset($totals[$columns[0]['column_key']])): ?> <?= esc(\App\Libraries\FormTotals::format($totals[$columns[0]['column_key']], $columns[0])) ?><?php endif ?></td>
+                            <?php foreach (array_slice($columns, 1) as $column): ?>
+                                <td><?= isset($totals[$column['column_key']]) ? esc(\App\Libraries\FormTotals::format($totals[$column['column_key']], $column)) : '' ?></td>
+                            <?php endforeach ?>
+                            <?php if (! $locked): ?><td></td><?php endif ?>
+                        </tr>
+                        </tfoot>
+                    <?php endif ?>
                 </table>
             </div>
             <div class="form-actions" style="padding:0 20px 18px;justify-content:flex-start;">

@@ -51,6 +51,7 @@ class PublicTablesController extends BaseController
             'submission' => $submission,
             'columns' => $this->forms->columns((int) $submission['form_id'], (int) $submission['version_no']),
             'rows' => $this->submissions->rows((int) $submission['id'], 1000),
+            'totalRows' => $this->submissions->rows((int) $submission['id'], 100000),
             'rowCount' => $this->submissions->countRows((int) $submission['id']),
         ]);
     }
@@ -83,6 +84,7 @@ class PublicTablesController extends BaseController
             'submission' => $submission,
             'columns' => $this->forms->columns((int) $submission['form_id'], (int) $submission['version_no']),
             'rows' => $this->submissions->rows((int) $submission['id'], 1000),
+            'totalRows' => $this->submissions->rows((int) $submission['id'], 100000),
             'rowCount' => $this->submissions->countRows((int) $submission['id']),
         ]);
 

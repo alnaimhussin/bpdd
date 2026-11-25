@@ -278,7 +278,8 @@ class DataFormAdminController extends BaseController
                 'max_value' => $max,
                 'help_text' => trim((string) ($row['help_text'] ?? '')),
                 'is_required' => $this->anyTicked($row['is_required'] ?? null),
-                'is_total' => $this->anyTicked($row['is_total'] ?? null),
+                'is_total' => $this->anyTicked($row['is_total'] ?? null)
+                    && in_array($type, \App\Libraries\FormTotals::NUMERIC_TYPES, true),
                 'linked_indicator_id' => ($row['linked_indicator_id'] ?? '') !== '' ? (int) $row['linked_indicator_id'] : null,
             ];
         }
