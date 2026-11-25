@@ -64,6 +64,8 @@
         padding: clamp(28px, 4.4vw, 64px);
     }
     .slide.active { display: block; animation: rise .28s ease both; }
+    .slide.active:not(.cover) { display: flex; flex-direction: column; justify-content: center; }
+    .slide.cover.active { justify-content: space-between; }
     @keyframes rise { from { opacity: .2; transform: translateY(10px); } to { opacity: 1; transform: none; } }
     .slide.dark { background: var(--olive-dark); color: #f4efe5; border-color: var(--olive-dark); }
     .slide.dark .kicker, .slide.dark .muted { color: #b9c9c0; }
@@ -85,6 +87,7 @@
     .cover .foot { font-size: 12px; color: #b9c9c0; border-top: 1px solid rgba(244, 239, 229, .2); padding-top: 12px; }
     .cols { display: grid; grid-template-columns: 1.2fr .8fr; gap: clamp(20px, 3vw, 44px); height: 100%; }
     .cols.equal { grid-template-columns: 1fr 1fr; }
+    .cols .steps { grid-template-columns: 1fr 1fr; margin-top: 14px; }
     .col { min-width: 0; }
     .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 26px; }
     .stat { border-top: 2px solid var(--olive); padding-top: 10px; }
@@ -136,6 +139,32 @@
         .arrow.prev { left: 16px; } .arrow.next { right: 16px; }
         .stage-area { position: relative; }
     }
+    .shot { border: 1px solid var(--line); background: var(--white); padding: 7px; border-radius: 3px; box-shadow: 0 16px 36px rgba(31,41,35,.12); }
+    .shot img { display: block; width: 100%; height: auto; border: 1px solid #e4dccb; }
+    .shot-cap { font-size: 9px; color: var(--muted); padding: 6px 2px 0; letter-spacing: .04em; text-transform: uppercase; }
+    .pipeline { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; margin-top: 24px; align-items: stretch; }
+    .pipe-step { position: relative; background: var(--white); border: 1px solid var(--line); padding: 12px 10px; }
+    .pipe-step b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--olive); color: #fff; font-size: 10px; }
+    .pipe-step h4 { margin: 8px 0 4px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; }
+    .pipe-step p { margin: 0; font-size: 10px; line-height: 1.4; color: var(--muted); }
+    .pipe-step:not(:last-child)::after { content: "›"; position: absolute; right: -8px; top: 50%; transform: translateY(-50%); color: var(--rust); font-size: 18px; z-index: 2; }
+    .model-flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; gap: 8px; align-items: stretch; margin-top: 24px; }
+    .model-node { background: var(--white); border: 1px solid var(--line); padding: 14px; }
+    .model-node b { color: var(--rust); font-family: Georgia, serif; font-size: 22px; font-weight: 400; }
+    .model-node h4 { margin: 5px 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; }
+    .model-node p { margin: 0; font-size: 10.5px; color: var(--muted); line-height: 1.4; }
+    .model-arrow { align-self: center; color: var(--rust); font-size: 22px; }
+    .role-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 22px; }
+    .role-chip { border-left: 3px solid var(--rust); background: var(--white); padding: 10px 12px; }
+    .role-chip b { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+    .role-chip span { display: block; margin-top: 3px; font-size: 10.5px; color: var(--muted); }
+    .presenting .stage { width: 100vw; height: 100vh; max-width: none; aspect-ratio: auto; }
+    .presenting .slide { padding: clamp(28px, 3.2vw, 60px); }
+    .presenting .display { font-size: clamp(36px, 5.1vw, 78px); }
+    .presenting .display.sm { font-size: clamp(30px, 4.1vw, 58px); }
+    .presenting .lede { font-size: clamp(15px, 1.45vw, 21px); }
+    .presenting .stat strong { font-size: clamp(30px, 3.9vw, 54px); }
+    .presenting .cover h1 { font-size: clamp(90px, 15vw, 210px); }
     @media print {
         body { overflow: visible; display: block; background: #fff; }
         .bar, .pager, .present-counter { display: none !important; }
@@ -154,7 +183,7 @@
         <div><b>BPDD</b><small>Basilan Provincial Development Data Bank</small></div>
     </div>
     <div class="spacer"></div>
-    <div class="counter" id="counter">1 / 13</div>
+    <div class="counter" id="counter">1 / 16</div>
     <div class="slide-title-bar" id="slideTitle"></div>
     <button type="button" class="btn primary" id="presentBtn" title="Present full screen (F)">Present</button>
     <button type="button" class="btn" id="printBtn" title="Print all slides">Print</button>
@@ -225,36 +254,76 @@
             <p class="lede">The catalogue is in place. The next step is filling it: every indicator, table and map has an owner and a route into the bank.</p>
         </section>
 
-        <section class="slide" data-title="From sector to value">
+                <section class="slide" data-title="Inside BPDD">
+            <div class="cols">
+                <div class="col">
+                    <div class="kicker">The working screen</div>
+                    <div class="rule"></div>
+                    <h2 class="display sm">One place to see the province.</h2>
+                    <p class="lede">The overview brings the whole evidence base together: sectors, indicators, observations and the latest values, with the source and period attached.</p>
+                    <ul class="list">
+                        <li>Spot gaps by sector at a glance.</li>
+                        <li>Open an indicator straight from its row.</li>
+                        <li>See what is waiting for PPDO review.</li>
+                    </ul>
+                </div>
+                <div class="col">
+                    <div class="shot"><img src="<?= base_url('assets/img/guide/overview.jpg') ?>" alt="BPDD planning overview"><div class="shot-cap">Planning overview · live BPDD screen</div></div>
+                </div>
+            </div>
+        </section>
+<section class="slide" data-title="From sector to value">
             <div class="kicker">The data model</div>
             <div class="rule"></div>
             <h2 class="display sm">Every value knows where it belongs.</h2>
-            <div class="chain">
-                <div><b>Sector</b><span>Social, economic, infrastructure, environment, institutional, peace and tourism.</span></div>
-                <i>&rarr;</i>
-                <div><b>Indicator</b><span>A defined measure with a unit, computation and classification.</span></div>
-                <i>&rarr;</i>
-                <div><b>Observation</b><span>One value for one period and geographic unit, supplied by one office.</span></div>
-                <i>&rarr;</i>
-                <div><b>Evidence</b><span>Source, quality note, revision history and workflow state.</span></div>
+            <div class="model-flow">
+                <div class="model-node"><b>01</b><h4>Sector</h4><p>Social, economic, infrastructure, environment, institutional, peace and tourism.</p></div>
+                <div class="model-arrow">&rarr;</div>
+                <div class="model-node"><b>02</b><h4>Indicator</h4><p>A defined measure with a unit, computation and classification.</p></div>
+                <div class="model-arrow">&rarr;</div>
+                <div class="model-node"><b>03</b><h4>Observation</h4><p>One value for one period and geographic unit, supplied by one office.</p></div>
+                <div class="model-arrow">&rarr;</div>
+                <div class="model-node"><b>04</b><h4>Evidence</h4><p>Source, quality note, revision history and workflow state.</p></div>
             </div>
-            <p class="lede">The same structure powers the overview, the sector cards, the charts and every report.</p>
+            <p class="lede">Every layer points back to the one before it — so a published figure can always be traced to its sector, its definition and the office that supplied it.</p>
         </section>
 
         <section class="slide" data-title="Tables that keep their answers">
             <div class="kicker">Data tables</div>
             <div class="rule"></div>
             <h2 class="display sm">A register — and the answers inside it.</h2>
-            <div class="steps">
-                <div class="step"><b>01</b><h4>Register</h4><p>The PPDO defines the table, its questions and the office that supplies it.</p></div>
-                <div class="step"><b>02</b><h4>Fill</h4><p>The office downloads the template, enters one row per LGU or record, and uploads it.</p></div>
-                <div class="step"><b>03</b><h4>Check</h4><p>Headings, numbers, geography and duplicates are validated before anything is saved.</p></div>
-                <div class="step"><b>04</b><h4>Publish</h4><p>Submit, review, validate, approve — then the table becomes official.</p></div>
+            <div class="cols">
+                <div class="col">
+                    <div class="steps">
+                        <div class="step"><b>01</b><h4>Register</h4><p>The PPDO defines the table, its questions and the office that supplies it.</p></div>
+                        <div class="step"><b>02</b><h4>Fill</h4><p>The office downloads the template, enters one row per LGU or record, and uploads it.</p></div>
+                        <div class="step"><b>03</b><h4>Check</h4><p>Headings, numbers, geography and duplicates are validated before anything is saved.</p></div>
+                        <div class="step"><b>04</b><h4>Publish</h4><p>Submit, review, validate, approve — then the table becomes official.</p></div>
+                    </div>
+                    <p class="lede"><?= number_format($c['tables']) ?> tables · <?= number_format($c['submissions']) ?> submissions · <?= number_format($c['rows']) ?> rows collected.</p>
+                </div>
+                <div class="col">
+                    <div class="shot"><img src="<?= base_url('assets/img/guide/table-entry.jpg') ?>" alt="Data table entry screen"><div class="shot-cap">Data table · source, template and upload</div></div>
+                </div>
             </div>
-            <p class="lede"><?= number_format($c['tables']) ?> tables in the register · <?= number_format($c['submissions']) ?> submissions · <?= number_format($c['rows']) ?> rows collected.</p>
         </section>
 
-        <section class="slide" data-title="Maps and geography">
+                <section class="slide" data-title="Register to publish">
+            <div class="kicker">The reporting chain</div>
+            <div class="rule"></div>
+            <h2 class="display sm">From register to report — one controlled path.</h2>
+            <div class="pipeline">
+                <div class="pipe-step"><b>1</b><h4>Register</h4><p>The PPDO creates the table, questions, sector and owner.</p></div>
+                <div class="pipe-step"><b>2</b><h4>Fill</h4><p>The office downloads the template and enters every row.</p></div>
+                <div class="pipe-step"><b>3</b><h4>Check</h4><p>Headings, geography and numbers are validated.</p></div>
+                <div class="pipe-step"><b>4</b><h4>Submit</h4><p>The office sends the completed table to the PPDO.</p></div>
+                <div class="pipe-step"><b>5</b><h4>Review</h4><p>A reviewer checks the source and content.</p></div>
+                <div class="pipe-step"><b>6</b><h4>Validate</h4><p>Accepted records move to approval; errors are returned.</p></div>
+                <div class="pipe-step"><b>7</b><h4>Publish</h4><p>An approver makes it official — and reportable.</p></div>
+            </div>
+            <p class="lede">No step can be skipped. Each one records who acted, when, and on which version — and only published data reaches the reports.</p>
+        </section>
+<section class="slide" data-title="Maps and geography">
             <div class="kicker">Place matters</div>
             <div class="rule"></div>
             <h2 class="display sm">Every figure can be placed on the map.</h2>
@@ -268,23 +337,30 @@
                     </div>
                 </div>
                 <div class="col">
-                    <p class="lede" style="margin-top:0">Basilan’s municipal and barangay boundaries are drawn over OpenStreetMap. The map register records the PDPFP/PDIP maps, their source page and the department that owns them.</p>
+                    <div class="shot"><img src="<?= base_url('assets/img/guide/geography.jpg') ?>" alt="Basilan geography map"><div class="shot-cap">Basilan boundaries · OpenStreetMap</div></div>
                 </div>
             </div>
-            <p class="lede">Geography filters connect tables, maps and reports to the same LGUs.</p>
+            <p class="lede">The map register records the PDPFP/PDIP maps, their source page and the department that owns them. Geography filters connect tables, maps and reports to the same LGUs.</p>
         </section>
 
         <section class="slide" data-title="The workflow">
             <div class="kicker">Accountability</div>
             <div class="rule"></div>
             <h2 class="display sm">Draft to published — with a trail.</h2>
-            <div class="steps">
-                <div class="step"><b>1</b><h4>Draft</h4><p>The office enters or imports its data.</p></div>
-                <div class="step"><b>2</b><h4>Submitted</h4><p>The office sends it to the PPDO for review.</p></div>
-                <div class="step"><b>3</b><h4>Validated</h4><p>Reviewers accept it, or return it with a note.</p></div>
-                <div class="step"><b>4</b><h4>Published</h4><p>An approver publishes it as the official record.</p></div>
+            <div class="cols">
+                <div class="col">
+                    <div class="steps">
+                        <div class="step"><b>1</b><h4>Draft</h4><p>The office enters or imports its data.</p></div>
+                        <div class="step"><b>2</b><h4>Submitted</h4><p>The office sends it to the PPDO for review.</p></div>
+                        <div class="step"><b>3</b><h4>Validated</h4><p>Reviewers accept it, or return it with a note.</p></div>
+                        <div class="step"><b>4</b><h4>Published</h4><p>An approver publishes it as the official record.</p></div>
+                    </div>
+                    <p class="lede">Every step records who acted, when, and why. Published tables are visible in the Data library according to their classification.</p>
+                </div>
+                <div class="col">
+                    <div class="shot"><img src="<?= base_url('assets/img/guide/reviews.jpg') ?>" alt="Data review screen"><div class="shot-cap">Data reviews · validate, return or publish</div></div>
+                </div>
             </div>
-            <p class="lede">Every step is recorded in the revision and audit trail. Published tables are visible in the Data library according to their classification.</p>
         </section>
 
         <section class="slide" data-title="Reports that answer questions">
@@ -299,7 +375,25 @@
             </div>
         </section>
 
-        <section class="slide" data-title="Data protection">
+                <section class="slide" data-title="Reporting in action">
+            <div class="cols">
+                <div class="col">
+                    <div class="kicker">Reporting in action</div>
+                    <div class="rule"></div>
+                    <h2 class="display sm">The same data, shaped for the question.</h2>
+                    <p class="lede">Reports are not a separate spreadsheet. They read the same tables, apply the same filters and respect the same classification.</p>
+                    <ul class="list">
+                        <li>Filter tables and maps by sector, sub-sector, department and LGU.</li>
+                        <li>Print the register with the entered answers, or one map per page.</li>
+                        <li>Export the summary and submission progress for a briefing.</li>
+                    </ul>
+                </div>
+                <div class="col">
+                    <div class="shot"><img src="<?= base_url('assets/img/guide/data-report.jpg') ?>" alt="Data register report"><div class="shot-cap">Data register report · tables and maps</div></div>
+                </div>
+            </div>
+        </section>
+<section class="slide" data-title="Data protection">
             <div class="kicker">Trust</div>
             <div class="rule"></div>
             <h2 class="display sm">Protection is part of the design.</h2>
@@ -366,7 +460,7 @@
         </section>
     </div>
     <button type="button" class="arrow next" id="nextBtn" aria-label="Next slide">&#8250;</button>
-    <div class="present-counter" id="presentCounter">1 / 13</div>
+    <div class="present-counter" id="presentCounter">1 / 16</div>
 </main>
 
 <nav class="pager" aria-label="Slides">
