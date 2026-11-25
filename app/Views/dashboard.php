@@ -62,4 +62,11 @@
     .indicator-table th:nth-child(1){width:130px}
     .indicator-table th:nth-child(4),.indicator-table th:nth-child(5),.indicator-table th:nth-child(6),.indicator-table th:nth-child(10){width:110px}
 </style>
+<style>
+    .metric-grid { margin-bottom: 10px; }
+    .section-head { margin: 30px 0 14px; }
+    .sector-grid { margin-bottom: 10px; }
+    .panel.table-panel { margin-bottom: 0; }
+    .callout { margin-top: 28px; }
+</style>
 <?= $this->endSection() ?>
