@@ -6,6 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>BPDD Presentation · Basilan Provincial Development Data Bank</title>
+<link rel="stylesheet" href="<?= base_url('assets/vendor/font-awesome/css/fontawesome.min.css') ?>">
+<link rel="stylesheet" href="<?= base_url('assets/vendor/font-awesome/css/solid.min.css') ?>">
 <style>
     :root {
         --paper: #f4f8fb;
@@ -168,6 +170,9 @@
     .presenting .lede { font-size: clamp(15px, 1.45vw, 21px); }
     .presenting .stat strong { font-size: clamp(30px, 3.9vw, 54px); }
     .presenting .cover h1 { font-size: clamp(90px, 15vw, 210px); }
+    .card h3 i, .model-node h4 i, .pipe-step h4 i { color: var(--rust); margin-right: 7px; font-size: 13px; }
+    .model-node h4 i { font-size: 15px; }
+    .roles td:first-child i { color: var(--olive); width: 18px; margin-right: 5px; }
     body { background: radial-gradient(900px 520px at 8% 0%, #e8f4f4 0%, transparent 55%), radial-gradient(900px 520px at 100% 20%, #fdf0dc 0%, transparent 55%), var(--paper); }
     .slide { background: linear-gradient(145deg, #ffffff 0%, #f7fbff 100%); }
     .slide::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: linear-gradient(90deg, var(--olive), var(--sun) 45%, var(--rust) 100%); }
@@ -261,14 +266,15 @@
                     <div class="rule"></div>
                     <h2 class="display sm">One province.<br>One evidence base.</h2>
                     <p class="lede">Planning decisions are only as strong as the evidence behind them. BPDD brings indicators, tables, maps and projects into one place — with the period, geography, office and source attached to every value.</p>
-                </div>
-                <div class="col">
                     <ul class="list">
                         <li>Replace scattered spreadsheets and one-off requests.</li>
                         <li>Keep every figure traceable to its source.</li>
                         <li>Give offices a single, consistent entry route.</li>
                         <li>Publish official data only after review and approval.</li>
                     </ul>
+                </div>
+                <div class="col">
+                    <div class="shot"><img src="<?= base_url('assets/img/guide/summary-report.jpg') ?>" alt="BPDD summary report"><div class="shot-cap">One evidence base · summary view</div></div>
                 </div>
             </div>
         </section>
@@ -278,10 +284,10 @@
             <div class="rule"></div>
             <h2 class="display sm">Four kinds of evidence, one system.</h2>
             <div class="grid-2">
-                <div class="card"><h3>Indicators &amp; observations</h3><p>Single values with a unit, period, geography, office, source and workflow state — the monitoring layer.</p></div>
-                <div class="card"><h3>Data tables</h3><p>Structured registers with questions and many rows, the way PDPFP and PDIP annexes are actually filled.</p></div>
-                <div class="card"><h3>Maps</h3><p>The PDPFP/PDIP map register, plus geography boundaries drawn over an OpenStreetMap basemap.</p></div>
-                <div class="card"><h3>Projects</h3><p>Programmed and ongoing projects with funding, schedule, accomplishment and source documents.</p></div>
+                <div class="card"><h3><i class="fa-solid fa-chart-line" aria-hidden="true"></i>Indicators &amp; observations</h3><p>Single values with a unit, period, geography, office, source and workflow state — the monitoring layer.</p></div>
+                <div class="card"><h3><i class="fa-solid fa-table" aria-hidden="true"></i>Data tables</h3><p>Structured registers with questions and many rows, the way PDPFP and PDIP annexes are actually filled.</p></div>
+                <div class="card"><h3><i class="fa-solid fa-map" aria-hidden="true"></i>Maps</h3><p>The PDPFP/PDIP map register, plus geography boundaries drawn over an OpenStreetMap basemap.</p></div>
+                <div class="card"><h3><i class="fa-solid fa-diagram-project" aria-hidden="true"></i>Projects</h3><p>Programmed and ongoing projects with funding, schedule, accomplishment and source documents.</p></div>
             </div>
         </section>
 
@@ -325,13 +331,13 @@
             <div class="rule"></div>
             <h2 class="display sm">Every value knows where it belongs.</h2>
             <div class="model-flow">
-                <div class="model-node"><b>01</b><h4>Sector</h4><p>Social, economic, infrastructure, environment, institutional, peace and tourism.</p></div>
+                <div class="model-node"><b>01</b><h4><i class="fa-solid fa-layer-group" aria-hidden="true"></i>Sector</h4><p>Social, economic, infrastructure, environment, institutional, peace and tourism.</p></div>
                 <div class="model-arrow">&rarr;</div>
-                <div class="model-node"><b>02</b><h4>Indicator</h4><p>A defined measure with a unit, computation and classification.</p></div>
+                <div class="model-node"><b>02</b><h4><i class="fa-solid fa-ruler-combined" aria-hidden="true"></i>Indicator</h4><p>A defined measure with a unit, computation and classification.</p></div>
                 <div class="model-arrow">&rarr;</div>
-                <div class="model-node"><b>03</b><h4>Observation</h4><p>One value for one period and geographic unit, supplied by one office.</p></div>
+                <div class="model-node"><b>03</b><h4><i class="fa-solid fa-location-dot" aria-hidden="true"></i>Observation</h4><p>One value for one period and geographic unit, supplied by one office.</p></div>
                 <div class="model-arrow">&rarr;</div>
-                <div class="model-node"><b>04</b><h4>Evidence</h4><p>Source, quality note, revision history and workflow state.</p></div>
+                <div class="model-node"><b>04</b><h4><i class="fa-solid fa-fingerprint" aria-hidden="true"></i>Evidence</h4><p>Source, quality note, revision history and workflow state.</p></div>
             </div>
             <p class="lede">Every layer points back to the one before it — so a published figure can always be traced to its sector, its definition and the office that supplied it.</p>
         </section>
@@ -344,7 +350,7 @@
                 <div class="col">
                     <div class="steps">
                         <div class="step"><b>01</b><h4>Register</h4><p>The PPDO defines the table, its questions and the office that supplies it.</p></div>
-                        <div class="step"><b>02</b><h4>Fill</h4><p>The office downloads the template, enters one row per LGU or record, and uploads it.</p></div>
+                        <div class="step"><b>02</b><h4><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>Fill</h4><p>The office downloads the template, enters one row per LGU or record, and uploads it.</p></div>
                         <div class="step"><b>03</b><h4>Check</h4><p>Headings, numbers, geography and duplicates are validated before anything is saved.</p></div>
                         <div class="step"><b>04</b><h4>Publish</h4><p>Submit, review, validate, approve — then the table becomes official.</p></div>
                     </div>
@@ -361,13 +367,13 @@
             <div class="rule"></div>
             <h2 class="display sm">From register to report — one controlled path.</h2>
             <div class="pipeline">
-                <div class="pipe-step"><b>1</b><h4>Register</h4><p>The PPDO creates the table, questions, sector and owner.</p></div>
-                <div class="pipe-step"><b>2</b><h4>Fill</h4><p>The office downloads the template and enters every row.</p></div>
-                <div class="pipe-step"><b>3</b><h4>Check</h4><p>Headings, geography and numbers are validated.</p></div>
-                <div class="pipe-step"><b>4</b><h4>Submit</h4><p>The office sends the completed table to the PPDO.</p></div>
-                <div class="pipe-step"><b>5</b><h4>Review</h4><p>A reviewer checks the source and content.</p></div>
-                <div class="pipe-step"><b>6</b><h4>Validate</h4><p>Accepted records move to approval; errors are returned.</p></div>
-                <div class="pipe-step"><b>7</b><h4>Publish</h4><p>An approver makes it official — and reportable.</p></div>
+                <div class="pipe-step"><b>1</b><h4><i class="fa-solid fa-plus" aria-hidden="true"></i>Register</h4><p>The PPDO creates the table, questions, sector and owner.</p></div>
+                <div class="pipe-step"><b>2</b><h4><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>Fill</h4><p>The office downloads the template and enters every row.</p></div>
+                <div class="pipe-step"><b>3</b><h4><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>Check</h4><p>Headings, geography and numbers are validated.</p></div>
+                <div class="pipe-step"><b>4</b><h4><i class="fa-solid fa-paper-plane" aria-hidden="true"></i>Submit</h4><p>The office sends the completed table to the PPDO.</p></div>
+                <div class="pipe-step"><b>5</b><h4><i class="fa-solid fa-user-check" aria-hidden="true"></i>Review</h4><p>A reviewer checks the source and content.</p></div>
+                <div class="pipe-step"><b>6</b><h4><i class="fa-solid fa-check-double" aria-hidden="true"></i>Validate</h4><p>Accepted records move to approval; errors are returned.</p></div>
+                <div class="pipe-step"><b>7</b><h4><i class="fa-solid fa-globe" aria-hidden="true"></i>Publish</h4><p>An approver makes it official — and reportable.</p></div>
             </div>
             <p class="lede">No step can be skipped. Each one records who acted, when, and on which version — and only published data reaches the reports.</p>
         </section>
@@ -416,10 +422,10 @@
             <div class="rule"></div>
             <h2 class="display sm">From raw entries to a briefing.</h2>
             <div class="grid-2">
-                <div class="card"><h3>Data dashboard</h3><p>Coverage, workflow, sector and map charts, plus a chart of the values entered in any published table.</p></div>
-                <div class="card"><h3>Summary report</h3><p>A one-page overview of indicators, tables, submissions, rows and maps — printable or PDF.</p></div>
-                <div class="card"><h3>Submission progress</h3><p>Every submission, its owner, status and review note, with a workflow bar and CSV export.</p></div>
-                <div class="card"><h3>Data register report</h3><p>All tables and maps filtered by sector, sub-sector, department and city/municipality — with printable answers.</p></div>
+                <div class="card"><h3><i class="fa-solid fa-chart-pie" aria-hidden="true"></i>Data dashboard</h3><p>Coverage, workflow, sector and map charts, plus a chart of the values entered in any published table.</p></div>
+                <div class="card"><h3><i class="fa-solid fa-file-lines" aria-hidden="true"></i>Summary report</h3><p>A one-page overview of indicators, tables, submissions, rows and maps — printable or PDF.</p></div>
+                <div class="card"><h3><i class="fa-solid fa-list-check" aria-hidden="true"></i>Submission progress</h3><p>Every submission, its owner, status and review note, with a workflow bar and CSV export.</p></div>
+                <div class="card"><h3><i class="fa-solid fa-table-list" aria-hidden="true"></i>Data register report</h3><p>All tables and maps filtered by sector, sub-sector, department and city/municipality — with printable answers.</p></div>
             </div>
         </section>
 
@@ -445,20 +451,19 @@
             <div class="kicker">Trust</div>
             <div class="rule"></div>
             <h2 class="display sm">Protection is part of the design.</h2>
-            <div class="cols equal">
+            <div class="cols">
                 <div class="col">
                     <ul class="list">
                         <li><strong>Classification on every record</strong> — public, internal, confidential or restricted.</li>
                         <li><strong>Restricted vault</strong> — restricted fields can be sealed with authenticated encryption.</li>
                         <li><strong>Export approvals</strong> — confidential and restricted downloads are requested and decided, not assumed.</li>
-                    </ul>
-                </div>
-                <div class="col">
-                    <ul class="list">
                         <li><strong>Audit trail</strong> — sign-ins, edits, restricted access and exports are recorded.</li>
                         <li><strong>Role-based access</strong> — offices see their own data; PPDO and the DPO see what their role allows.</li>
                         <li><strong>Backups</strong> — database and uploaded files can be captured in one ZIP.</li>
                     </ul>
+                </div>
+                <div class="col">
+                    <div class="shot"><img src="<?= base_url('assets/img/guide/restricted.jpg') ?>" alt="Restricted data register"><div class="shot-cap">Restricted data · authorised roles only</div></div>
                 </div>
             </div>
         </section>
@@ -470,12 +475,12 @@
             <table class="roles">
                 <thead><tr><th>Role</th><th>Responsibility</th></tr></thead>
                 <tbody>
-                <tr><td>Office submitter / data steward</td><td>Enter and submit their office’s indicator values, tables and projects.</td></tr>
-                <tr><td>PPDO reviewer</td><td>Check sources and values; validate or return submissions.</td></tr>
-                <tr><td>PPDO approver</td><td>Publish validated records.</td></tr>
-                <tr><td>PPDO administrator</td><td>Configure catalogs, tables and maps; manage accounts.</td></tr>
-                <tr><td>Data protection officer</td><td>Restricted data, export approvals and audit.</td></tr>
-                <tr><td>System administrator</td><td>Users, mail, backups and the platform.</td></tr>
+                <tr><td><i class="fa-solid fa-user-pen" aria-hidden="true"></i>Office submitter / data steward</td><td>Enter and submit their office’s indicator values, tables and projects.</td></tr>
+                <tr><td><i class="fa-solid fa-magnifying-glass-chart" aria-hidden="true"></i>PPDO reviewer</td><td>Check sources and values; validate or return submissions.</td></tr>
+                <tr><td><i class="fa-solid fa-stamp" aria-hidden="true"></i>PPDO approver</td><td>Publish validated records.</td></tr>
+                <tr><td><i class="fa-solid fa-gears" aria-hidden="true"></i>PPDO administrator</td><td>Configure catalogs, tables and maps; manage accounts.</td></tr>
+                <tr><td><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>Data protection officer</td><td>Restricted data, export approvals and audit.</td></tr>
+                <tr><td><i class="fa-solid fa-server" aria-hidden="true"></i>System administrator</td><td>Users, mail, backups and the platform.</td></tr>
                 </tbody>
             </table>
         </section>
@@ -485,10 +490,10 @@
             <div class="rule"></div>
             <h2 class="display sm">The catalogue is built. Now fill it.</h2>
             <div class="grid-2">
-                <div class="card"><h3>Complete indicator encoding</h3><p>Every active indicator should have a value for every LGU and period, with a source.</p></div>
-                <div class="card"><h3>Assign tables to offices</h3><p>Move the PDPFP tables from PPDO to the department that actually supplies them.</p></div>
-                <div class="card"><h3>Upload the map images</h3><p>Attach the Basilan version to each PDPFP map record.</p></div>
-                <div class="card"><h3>Train and review</h3><p>Walk each office through the guide, then run the first review cycle.</p></div>
+                <div class="card"><h3><i class="fa-solid fa-chart-simple" aria-hidden="true"></i>Complete indicator encoding</h3><p>Every active indicator should have a value for every LGU and period, with a source.</p></div>
+                <div class="card"><h3><i class="fa-solid fa-building-columns" aria-hidden="true"></i>Assign tables to offices</h3><p>Move the PDPFP tables from PPDO to the department that actually supplies them.</p></div>
+                <div class="card"><h3><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>Upload the map images</h3><p>Attach the Basilan version to each PDPFP map record.</p></div>
+                <div class="card"><h3><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i>Train and review</h3><p>Walk each office through the guide, then run the first review cycle.</p></div>
             </div>
         </section>
 
