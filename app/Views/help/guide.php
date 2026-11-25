@@ -352,5 +352,44 @@
         .guide-section{break-inside:avoid;margin-top:16px}
         .guide-section img{max-height:110mm;object-fit:contain}
     }
-</style>
+    .guide-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start;margin-top:18px}
+    .guide-split .guide-text h3{margin-top:0}
+    .guide-split .guide-figure{position:sticky;top:16px}
+    .guide-split .guide-figure figure{margin:0}
+    .guide-split.no-figure{grid-template-columns:1fr}
+    @media(max-width:900px){.guide-split{grid-template-columns:1fr}.guide-split .guide-figure{position:static}}
+    @media print{.guide-split{grid-template-columns:1fr}.guide-split .guide-figure{position:static}}</style>
+
+<script>
+(function () {
+    document.querySelectorAll('.guide-section').forEach(function (section) {
+        const children = Array.from(section.children);
+        let text = null;
+        let figure = null;
+        children.forEach(function (node) {
+            if (node.tagName === 'H3') {
+                const split = document.createElement('div');
+                split.className = 'guide-split';
+                text = document.createElement('div');
+                text.className = 'guide-text';
+                figure = document.createElement('div');
+                figure.className = 'guide-figure';
+                split.appendChild(text);
+                split.appendChild(figure);
+                section.insertBefore(split, node);
+                text.appendChild(node);
+            } else if (text && ['P', 'OL', 'UL', 'TABLE'].indexOf(node.tagName) !== -1) {
+                text.appendChild(node);
+            } else if (figure && node.tagName === 'FIGURE') {
+                figure.appendChild(node);
+            }
+        });
+        section.querySelectorAll('.guide-split').forEach(function (split) {
+            if (! split.querySelector('.guide-figure figure')) {
+                split.classList.add('no-figure');
+            }
+        });
+    });
+})();
+</script>
 <?= $this->endSection() ?>
