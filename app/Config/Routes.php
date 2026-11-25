@@ -75,6 +75,7 @@ $routes->group('', ['filter' => 'auth'], static function (RouteCollection $route
   $routes->get('admin/table-report', 'TableReportController::index', ['filter' => 'role:system_administrator,ppdo_administrator']);
   $routes->get('admin/table-report.csv', 'TableReportController::csv', ['filter' => 'role:system_administrator,ppdo_administrator']);
   $routes->get('admin/table-report/print', 'TableReportController::printable', ['filter' => 'role:system_administrator,ppdo_administrator']);
+  $routes->get('admin/table-report/print-maps', 'TableReportController::printMaps', ['filter' => 'role:system_administrator,ppdo_administrator']);
   $routes->get('admin/maps', 'MapController::index', ['filter' => 'role:system_administrator,ppdo_administrator']);
   $routes->post('admin/maps', 'MapController::store', ['filter' => 'role:system_administrator,ppdo_administrator']);
   $routes->post('admin/maps/(:num)/update', 'MapController::update/$1', ['filter' => 'role:system_administrator,ppdo_administrator']);

@@ -79,6 +79,20 @@ class TableReportController extends BaseController
             'tables' => $tables,
             'generatedAt' => date('Y-m-d H:i'),
             'filters' => $filters,
+            'maps' => $this->maps($db, $filters),
+        ]);
+    }
+
+    /** Printable pages of every matching map, one map per page. */
+    public function printMaps()
+    {
+        $db = db_connect();
+        $filters = $this->filters();
+
+        return view('reports/map_register_print', [
+            'maps' => $this->maps($db, $filters),
+            'generatedAt' => date('Y-m-d H:i'),
+            'filters' => $filters,
         ]);
     }
 

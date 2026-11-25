@@ -99,6 +99,29 @@
     </div>
 <?php endforeach ?>
 
+<?php if (! empty($maps)): ?>
+    <div class="table-block" style="page-break-before:always">
+        <div class="table-head"><h3>Map register</h3><span class="code"><?= count($maps) ?> map(s)</span></div>
+        <table>
+            <thead><tr><th>Code</th><th>Map</th><th>Type</th><th>Sector</th><th>Sub-sector</th><th>Department</th><th>City / municipality</th><th>Image</th></tr></thead>
+            <tbody>
+            <?php foreach ($maps as $map): ?>
+                <tr>
+                    <td><code><?= esc($map['code']) ?></code></td>
+                    <td><?= esc($map['title']) ?></td>
+                    <td><?= esc($map['map_type'] ? ucwords(str_replace('_', ' ', $map['map_type'])) : '—') ?></td>
+                    <td><?= esc($map['sector_name'] ?: '—') ?></td>
+                    <td><?= esc($map['sub_sector_name'] ?: '—') ?></td>
+                    <td><?= esc($map['office_name'] ?: '—') ?></td>
+                    <td><?= esc($map['geography_name'] ?: '—') ?></td>
+                    <td><?= $map['image_path'] ? 'Uploaded' : 'Missing' ?></td>
+                </tr>
+            <?php endforeach ?>
+            </tbody>
+        </table>
+    </div>
+<?php endif ?>
+
 <?php if (! empty($_GET['auto'])): ?>
 <script>window.addEventListener('load', function () { window.print(); });</script>
 <?php endif ?>

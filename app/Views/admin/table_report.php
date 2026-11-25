@@ -11,6 +11,7 @@
         <a class="button secondary" href="<?= site_url('admin/data-forms') ?>">Back to register</a>
         <a class="button secondary" href="<?= site_url('admin/table-report.csv' . ($query !== '' ? '?' . $query : '')) ?>">Export CSV</a>
         <a class="button secondary" href="<?= site_url('admin/table-report/print' . ($query !== '' ? '?' . $query . '&' : '?') . 'auto=1') ?>" target="_blank" rel="noopener">Print with data</a>
+        <a class="button secondary" href="<?= site_url('admin/table-report/print-maps' . ($query !== '' ? '?' . $query . '&' : '?') . 'auto=1') ?>" target="_blank" rel="noopener">Print all maps</a>
         <button type="button" class="button primary" onclick="window.print()">Print</button>
     </div>
 </div>
