@@ -1,0 +1,55 @@
+name: Import local accounts
+
+# One-time migration of the local offices and user accounts into the live
+# database. Uses the same SSH secrets as deploy.yml plus:
+#   LOCAL_ACCOUNTS_B64 - base64 JSON export of local offices/users.
+#
+# The command skips accounts that already exist by username or email, so it is
+# safe to run more than once.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-hostinger
+  cancel-in-progress: false
+
+env:
+  TARGET_DIR: ${{ vars.TARGET_DIR || 'domains/bpdd.basilan.gov.ph/public_html/' }}
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Set up SSH
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST_KEY: ${{ secrets.SSH_HOST_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '[%s]:%s %s\n' "$SSH_HOST" "${SSH_PORT:-65002}" "$SSH_HOST_KEY" > ~/.ssh/known_hosts
+
+      - name: Upload the account export
+        env:
+          LOCAL_ACCOUNTS_B64: ${{ secrets.LOCAL_ACCOUNTS_B64 }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+        run: |
+          printf '%s' "$LOCAL_ACCOUNTS_B64" | ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-65002}" -o BatchMode=yes \
+            "$SSH_USERNAME@$SSH_HOST" "cat > $TARGET_DIR/writable/import-accounts.json.b64"
+
+      - name: Import offices and users
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-65002}" -o BatchMode=yes \
+            "$SSH_USERNAME@$SSH_HOST" "cd $TARGET_DIR && base64 -d writable/import-accounts.json.b64 > writable/import-accounts.json && BPDD_ACCOUNTS_FILE=writable/import-accounts.json php spark bpdd:import-accounts; status=\$?; rm -f writable/import-accounts.json writable/import-accounts.json.b64; exit \$status"
