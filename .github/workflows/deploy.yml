@@ -141,6 +141,15 @@ jobs:
           done
           exit "$status"
 
+      - name: Prepare writable directories
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-65002}" -o BatchMode=yes \
+            "$SSH_USERNAME@$SSH_HOST" "cd $TARGET_DIR && mkdir -p writable/cache writable/debugbar writable/logs writable/session writable/uploads writable/backups && chmod -R 775 writable"
+
       - name: Run database migrations
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
