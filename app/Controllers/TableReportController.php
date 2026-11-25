@@ -42,6 +42,46 @@ class TableReportController extends BaseController
         ]);
     }
 
+    /** Printable register with the latest entered data for every matching table. */
+    public function printable()
+    {
+        $db = db_connect();
+        $filters = $this->filters();
+        $tables = $this->rows($db, $filters);
+
+        foreach ($tables as &$table) {
+            $submission = $db->table('form_submissions fs')
+                ->select('fs.id, fs.version_no, fs.workflow_status, fs.classification, fs.source_name, fs.published_at, p.label AS period_label, o.name AS office_name')
+                ->join('reporting_periods p', 'p.id = fs.period_id', 'left')
+                ->join('offices o', 'o.id = fs.office_id', 'left')
+                ->where('fs.form_id', (int) $table['id'])
+                ->orderBy('fs.id', 'DESC')
+                ->get()->getRowArray();
+            $table['submission'] = $submission;
+            $table['columns'] = [];
+            $table['data_rows'] = [];
+            if (! $submission) {
+                continue;
+            }
+            $table['columns'] = $db->table('form_columns')
+                ->where('form_id', (int) $table['id'])
+                ->where('version_no', (int) $submission['version_no'])
+                ->orderBy('sort_order')
+                ->get()->getResultArray();
+            foreach ($db->table('form_rows')->where('submission_id', (int) $submission['id'])->orderBy('row_no')->get()->getResultArray() as $row) {
+                $values = json_decode((string) $row['data_json'], true);
+                $table['data_rows'][] = ['label' => $row['row_label'], 'values' => is_array($values) ? $values : []];
+            }
+        }
+        unset($table);
+
+        return view('reports/table_register_print', [
+            'tables' => $tables,
+            'generatedAt' => date('Y-m-d H:i'),
+            'filters' => $filters,
+        ]);
+    }
+
     public function csv(): ResponseInterface
     {
         $db = db_connect();
