@@ -5,9 +5,11 @@ namespace App\Libraries;
 /**
  * Totals for data-table columns marked with the TOTAL checkbox.
  *
- * A total column is summed down the rows currently on the table. It is a
- * display/report total only: it is never saved as another data row, so it
- * cannot be double-counted when the table is exported or published again.
+ * A total column is aggregated down the rows currently on the table. Counts,
+ * amounts and areas are summed; percentages are averaged, because adding
+ * percentages together is meaningless. It is a display/report total only: it
+ * is never saved as another data row, so it cannot be double-counted when the
+ * table is exported or published again.
  */
 final class FormTotals
 {
@@ -34,6 +36,7 @@ final class FormTotals
         foreach (self::totalColumns($columns) as $column) {
             $key = (string) $column['column_key'];
             $total = 0.0;
+            $count = 0;
             foreach ($rows as $row) {
                 if (self::isTotalRow($row)) {
                     continue;
@@ -42,12 +45,22 @@ final class FormTotals
                 $number = self::number($value);
                 if ($number !== null) {
                     $total += $number;
+                    $count++;
                 }
             }
-            $totals[$key] = $total;
+            $totals[$key] = self::isPercentage($column) && $count > 0
+                ? $total / $count
+                : $total;
         }
 
         return $totals;
+    }
+
+    /** Percentages are averaged, not added. */
+    private static function isPercentage(array $column): bool
+    {
+        return (string) ($column['data_type'] ?? '') === 'PERCENT'
+            || trim((string) ($column['unit'] ?? '')) === '%';
     }
 
     /** A manually entered "Total" row must not be counted twice. */
