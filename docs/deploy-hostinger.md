@@ -6,13 +6,13 @@ the app lives at the domain root, e.g. `https://bpdd.basilan.gov.ph/`.
 ## 1. What you need
 
 - A Hostinger plan with **PHP 8.2 or newer**, **MySQL**, and either **SSH** or
-  **FTP** access.
+  **SSH** access (recommended) or FTP.
 - The domain or subdomain already pointed at Hostinger.
 - A GitHub repository containing this project.
 - The GitHub repository must not contain `.env` (it is git-ignored).
 
-Hostinger shared plans usually give you FTP; Business/Cloud/VPS plans also give
-SSH. SSH is strongly preferred for the first setup.
+Hostinger Business/Cloud/VPS plans provide SSH. SSH is strongly recommended for
+the first setup and for the included deployment workflow.
 
 ## 2. Push the project to GitHub
 
@@ -73,36 +73,50 @@ Never copy the local development key or the local `.env` to production.
 
 ## 5. Deploy the code
 
-### Option A — GitHub Actions over FTP (works on shared Hostinger)
+### Option A — GitHub Actions over SSH (recommended)
 
-The repository includes `.github/workflows/deploy-hostinger.yml`. It runs on
-every push to `main` and can also be started manually from the GitHub **Actions**
-tab.
+The repository includes:
 
-Add these repository secrets in **GitHub → Settings → Secrets and variables →
-Actions**:
+- `.github/workflows/deploy.yml` — deploys `main` over SSH (rsync), writes the
+  production `.env`, runs migrations and smoke-tests `/login`;
+- `.github/workflows/backup.yml` — runs `php spark bpdd:backup` nightly and
+  copies the newest ZIP off the server as an artifact.
 
-| Secret | Example |
+Add these **repository secrets** under **GitHub → Settings → Secrets and
+variables → Actions → Secrets**:
+
+| Secret | Value |
 |---|---|
-| `FTP_SERVER` | `ftp.your-domain.example` (or the Hostinger FTP host) |
-| `FTP_USERNAME` | `u123456` |
-| `FTP_PASSWORD` | your Hostinger FTP password |
+| `SSH_HOST` | Hostinger SSH host |
+| `SSH_USERNAME` | Hostinger SSH username |
+| `SSH_PRIVATE_KEY` | private key whose public key is in hPanel → Advanced → SSH Access |
+| `SSH_HOST_KEY` | Hostinger's public host key, from `ssh-keyscan -p 65002 <host>` |
+| `DB_DATABASE` | e.g. `u123456_bpdd` |
+| `DB_USERNAME` | e.g. `u123456_bpdd` |
+| `DB_PASSWORD` | database password |
+| `ENCRYPTION_KEY` | `hex2bin:...` generated for production |
 
-The workflow:
+Optional **repository variables**:
 
-1. checks out the repository,
-2. installs Composer dependencies with PHP 8.3,
-3. uploads the application to `/public_html/` over FTP.
+| Variable | Default |
+|---|---|
+| `TARGET_DIR` | `domains/bpdd.basilan.gov.ph/public_html/` |
+| `APP_URL` | `https://bpdd.basilan.gov.ph/` |
+| `OFFSITE_BACKUP` | set to `off` to stop uploading backup artifacts |
 
-It excludes `.env`, tests, docs, tools, `.git` and the contents of `writable/`.
-Existing uploads and backups are therefore not overwritten. Create the
-`writable/` folders once on the server (see step 6).
+The deploy workflow:
 
-If your Hostinger FTP uses FTPS, add this to the deploy step:
+1. checks the secrets,
+2. installs Composer production dependencies,
+3. writes the production `.env` from the secrets,
+4. syncs the app to Hostinger with rsync, excluding `.git`, `.github`, tests,
+   docs, tools and `writable/`,
+5. runs `php spark migrate` over SSH,
+6. requests `/login` and fails if the site does not answer.
 
-```yaml
-protocol: ftps
-```
+Create the `writable/` folders once on the server (step 6); they are never
+overwritten by deployments. The backup ZIP contains database data and uploads,
+so keep this repository and its Actions artifacts **private**.
 
 ### Option B — Hostinger Git deployment (VPS/Cloud)
 
@@ -245,6 +259,6 @@ tail -100 writable/logs/log-$(date +%F).log
 - `writable/` outside the public document root where the plan allows it;
   otherwise confirm the root `.htaccess` is active and blocks it.
 - Delete the local `bpdd.sql` after import.
-- Rotate FTP and database passwords if they were ever shared.
+- Rotate SSH and database passwords if they were ever shared.
 - Keep `vendor/` built by Composer; do not commit it.
 - Enable Hostinger backups in addition to the in-app backup command.

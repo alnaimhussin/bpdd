@@ -1,0 +1,79 @@
+name: Backup
+
+# Runs BPDD's backup command on the live server every night and copies the
+# newest backup off the server as a run artifact.
+#
+# Uses the same SSH secrets as deploy.yml:
+#   SSH_HOST, SSH_USERNAME, SSH_PRIVATE_KEY, SSH_PORT (optional), SSH_HOST_KEY
+#
+# This artifact contains database data and uploaded files, so the repository
+# and its Actions artifacts must remain private.
+
+on:
+  schedule:
+    - cron: '30 17 * * *' # 01:30 Philippine time
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-hostinger
+  cancel-in-progress: false
+
+env:
+  TARGET_DIR: ${{ vars.TARGET_DIR || 'domains/bpdd.basilan.gov.ph/public_html/' }}
+  # Do not upload the archive as an artifact when this variable is "off".
+  # Set it under Settings > Secrets and variables > Actions > Variables.
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Set up SSH
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST_KEY: ${{ secrets.SSH_HOST_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '[%s]:%s %s\n' "$SSH_HOST" "${SSH_PORT:-65002}" "$SSH_HOST_KEY" > ~/.ssh/known_hosts
+
+      - name: Create the backup on the server
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-65002}" -o BatchMode=yes \
+            "$SSH_USERNAME@$SSH_HOST" "cd $TARGET_DIR && php spark bpdd:backup"
+
+      - name: Copy the newest backup off the server
+        id: offsite
+        if: vars.OFFSITE_BACKUP != 'off'
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+        run: |
+          set -e
+          latest=$(ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-65002}" -o BatchMode=yes \
+            "$SSH_USERNAME@$SSH_HOST" "ls -1t $TARGET_DIR/writable/backups/*.zip 2>/dev/null | head -1")
+          if [ -z "$latest" ]; then
+            echo "::warning::No backup ZIP was found on the server."
+            exit 0
+          fi
+          mkdir -p offsite
+          scp -i ~/.ssh/deploy_key -P "${SSH_PORT:-65002}" -o BatchMode=yes \
+            "$SSH_USERNAME@$SSH_HOST:$latest" offsite/
+          echo "name=$(basename "$latest")" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the backup artifact
+        if: vars.OFFSITE_BACKUP != 'off' && steps.offsite.outputs.name != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: bpdd-backup-${{ steps.offsite.outputs.name }}
+          path: offsite/
+          retention-days: 30

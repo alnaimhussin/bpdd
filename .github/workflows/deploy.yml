@@ -1,0 +1,176 @@
+name: Deploy to Hostinger
+
+# Syncs BPDD to Hostinger over SSH (rsync) on every push to main.
+#
+# Repository secrets required:
+#   SSH_HOST, SSH_USERNAME, SSH_PRIVATE_KEY, SSH_PORT (optional, default 65002)
+#   SSH_HOST_KEY  (Hostinger's public host key)
+#   DB_DATABASE, DB_USERNAME, DB_PASSWORD
+#   ENCRYPTION_KEY (hex2bin:... generated for production)
+#
+# Optional repository variables:
+#   TARGET_DIR  (default domains/bpdd.basilan.gov.ph/public_html/)
+#   APP_URL     (default https://bpdd.basilan.gov.ph/)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-hostinger
+  cancel-in-progress: false
+
+env:
+  TARGET_DIR: ${{ vars.TARGET_DIR || 'domains/bpdd.basilan.gov.ph/public_html/' }}
+  APP_URL: ${{ vars.APP_URL || 'https://bpdd.basilan.gov.ph/' }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check required secrets
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST_KEY: ${{ secrets.SSH_HOST_KEY }}
+          DB_DATABASE: ${{ secrets.DB_DATABASE }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          ENCRYPTION_KEY: ${{ secrets.ENCRYPTION_KEY }}
+        run: |
+          missing=""
+          for name in SSH_HOST SSH_USERNAME SSH_PRIVATE_KEY SSH_HOST_KEY DB_DATABASE DB_USERNAME DB_PASSWORD ENCRYPTION_KEY; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Add these GitHub Actions secrets:$missing"
+            exit 1
+          fi
+          case "$DB_PASSWORD" in
+            *"'"*|*"\\"*) echo "::error::DB_PASSWORD must not contain a single quote or backslash."; exit 1;;
+          esac
+          case "$ENCRYPTION_KEY" in
+            hex2bin:*) ;;
+            *) echo "::error::ENCRYPTION_KEY must start with hex2bin:."; exit 1;;
+          esac
+
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, mbstring, mysqli, zip, gd, dom, xml
+          tools: composer
+          coverage: none
+
+      - name: Install production dependencies
+        run: composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
+
+      - name: Write production .env
+        env:
+          DB_DATABASE: ${{ secrets.DB_DATABASE }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          ENCRYPTION_KEY: ${{ secrets.ENCRYPTION_KEY }}
+          APP_URL: ${{ env.APP_URL }}
+        run: |
+          {
+            printf '%s\n' "CI_ENVIRONMENT = production"
+            printf "app.baseURL = '%s'\n" "$APP_URL"
+            printf '%s\n' "app.indexPage = ''"
+            printf '%s\n' "app.forceGlobalSecureRequests = true"
+            printf '%s\n' "database.default.hostname = localhost"
+            printf "database.default.database = '%s'\n" "$DB_DATABASE"
+            printf "database.default.username = '%s'\n" "$DB_USERNAME"
+            printf "database.default.password = '%s'\n" "$DB_PASSWORD"
+            printf '%s\n' "database.default.DBDriver = MySQLi"
+            printf '%s\n' "database.default.port = 3306"
+            printf '%s\n' "database.default.charset = utf8mb4"
+            printf '%s\n' "database.default.DBCollat = utf8mb4_unicode_ci"
+            printf "encryption.key = %s\n" "$ENCRYPTION_KEY"
+            printf '%s\n' "session.cookieSecure = true"
+            printf '%s\n' "session.cookieHTTPOnly = true"
+            printf '%s\n' "session.cookieSameSite = 'Lax'"
+          } > .env
+
+      - name: Set up SSH
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST_KEY: ${{ secrets.SSH_HOST_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '[%s]:%s %s\n' "$SSH_HOST" "${SSH_PORT:-65002}" "$SSH_HOST_KEY" > ~/.ssh/known_hosts
+
+      - name: Upload over SSH
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+        run: |
+          status=0
+          for attempt in 1 2 3; do
+            status=0
+            rsync -rlcz --chmod=D755,F644 --stats --delay-updates \
+              --exclude='.git*' \
+              --exclude='.github/' \
+              --exclude='README.md' \
+              --exclude='docs/' \
+              --exclude='tests/' \
+              --exclude='tools/' \
+              --exclude='writable/' \
+              --exclude='phpunit.xml.dist' \
+              -e "ssh -i ~/.ssh/deploy_key -p ${SSH_PORT:-65002} -o BatchMode=yes" \
+              ./ "$SSH_USERNAME@$SSH_HOST:$TARGET_DIR" || status=$?
+            if [ "$status" -eq 0 ]; then exit 0; fi
+            case "$status" in
+              12|23|24|30|35|255)
+                echo "Upload failed with status $status (attempt $attempt), retrying in 15s..."
+                sleep 15
+                ;;
+              *) exit "$status";;
+            esac
+          done
+          exit "$status"
+
+      - name: Run database migrations
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+        run: |
+          status=0
+          for attempt in 1 2 3 4; do
+            status=0
+            ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-65002}" -o BatchMode=yes \
+              "$SSH_USERNAME@$SSH_HOST" "cd $TARGET_DIR && php spark migrate" > migrate.log 2>&1 || status=$?
+            cat migrate.log
+            if grep -q -E 'Exception\]|Unable to connect|Access denied' migrate.log; then
+              echo "::error::Database migration failed. Check DB_DATABASE, DB_USERNAME and DB_PASSWORD."
+              exit 1
+            fi
+            if [ "$status" -eq 0 ]; then exit 0; fi
+            echo "Migration failed with status $status (attempt $attempt), retrying in 15s..."
+            sleep 15
+          done
+          exit "$status"
+
+      - name: Smoke test
+        run: |
+          for i in 1 2 3 4 5; do
+            if curl -fsS --max-time 20 "$APP_URL/login" > /dev/null; then
+              echo "Live site answered at $APP_URL/login"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::The live site did not answer at $APP_URL/login"
+          exit 1

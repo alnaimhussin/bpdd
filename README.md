@@ -264,9 +264,9 @@ real data; never treat it as official.
    CSV/PDF, request and approve an export, and open the audit log.
 7. **CI** — enable `.github/workflows/ci.yml` when the repository is ready; it
    runs lint and the MySQL-backed test suite.
-8. **Hostinger** — follow `docs/deploy-hostinger.md` and the
-   `.github/workflows/deploy-hostinger.yml` workflow; add the FTP secrets in
-   GitHub and create the production `.env` on the server.
+8. **Hostinger** — follow `docs/deploy-hostinger.md`; the `.github/workflows/deploy.yml`
+   and `backup.yml` workflows use SSH secrets and a production `.env` generated
+   from GitHub secrets.
 ## Design and discovery
 
 See [docs/discovery-and-design.md](docs/discovery-and-design.md) for the discovery report, initial data model, workflow, and decisions requiring Provincial confirmation. See [docs/data-dictionary.md](docs/data-dictionary.md) for initial table meanings and data-state/classification behavior.
