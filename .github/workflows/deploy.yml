@@ -172,6 +172,20 @@ jobs:
           done
           exit "$status"
 
+      - name: Create the first administrator
+        if: vars.CREATE_ADMIN == 'true'
+        env:
+          ADMIN_NAME: ${{ secrets.BPDD_ADMIN_NAME }}
+          ADMIN_EMAIL: ${{ secrets.BPDD_ADMIN_EMAIL }}
+          ADMIN_USERNAME: ${{ secrets.BPDD_ADMIN_USERNAME }}
+          ADMIN_PASSWORD: ${{ secrets.BPDD_ADMIN_PASSWORD }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-65002}" -o BatchMode=yes \
+            "$SSH_USERNAME@$SSH_HOST" "cd $TARGET_DIR && BPDD_ADMIN_NAME='$ADMIN_NAME' BPDD_ADMIN_EMAIL='$ADMIN_EMAIL' BPDD_ADMIN_USERNAME='$ADMIN_USERNAME' BPDD_ADMIN_PASSWORD='$ADMIN_PASSWORD' php spark bpdd:create-admin"
+
       - name: Smoke test
         run: |
           for i in 1 2 3 4 5; do

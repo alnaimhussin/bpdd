@@ -16,6 +16,7 @@ class CreateAdmin extends BaseCommand
     {
         $email = strtolower(trim((string) env('BPDD_ADMIN_EMAIL', '')));
         $name = trim((string) env('BPDD_ADMIN_NAME', ''));
+        $username = trim((string) env('BPDD_ADMIN_USERNAME', ''));
         $password = (string) env('BPDD_ADMIN_PASSWORD', '');
         if (! filter_var($email, FILTER_VALIDATE_EMAIL) || $name === '' || strlen($password) < 8) {
             CLI::error('Set BPDD_ADMIN_EMAIL, BPDD_ADMIN_NAME, and a BPDD_ADMIN_PASSWORD of at least 8 characters in the process environment.');
@@ -30,9 +31,14 @@ class CreateAdmin extends BaseCommand
             CLI::error('That email is already assigned to a user.');
             return EXIT_ERROR;
         }
+        if ($username !== '' && $users->where('username', $username)->first()) {
+            CLI::error('That username is already assigned to a user.');
+            return EXIT_ERROR;
+        }
         $adminId = (int) $users->insert([
             'full_name' => $name,
             'email' => $email,
+            'username' => $username !== '' ? $username : null,
             'password_hash' => password_hash($password, PASSWORD_DEFAULT),
             'role' => 'system_administrator',
             'is_active' => 1,
