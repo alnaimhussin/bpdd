@@ -43,6 +43,7 @@ jobs:
           database.default.database = bpdd_test
           database.default.DBDriver = MySQLi
           database.default.DBPrefix = bpdd_
+          encryption.key = hex2bin:7998ddb1e89483dd06a43f86a69cbe088b88548181c1aaf828d88f7aec15777a
           EOF
 
       - name: Install dependencies
