@@ -35,7 +35,7 @@
                 <?php endforeach ?>
             </select>
         </label>
-        <label>Supplying office
+        <label>Responsible office (Source)
             <select name="office_id">
                 <option value="">No office</option>
                 <?php foreach ($offices as $office): ?>
@@ -83,7 +83,7 @@
     <h2 style="padding:18px 20px 8px;">Map register <small><?= count($maps) ?></small></h2>
     <div class="table-scroll">
         <table class="map-table">
-            <thead><tr><th>Preview</th><th>Code</th><th>Title</th><th>Type</th><th>Sector</th><th>Status</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Preview</th><th>Code</th><th>Title</th><th>Type</th><th>Sector</th><th>Source</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>
             <?php if (! $maps): ?>
                 <tr><td colspan="8" class="empty">No map has been added yet.</td></tr>
@@ -103,6 +103,7 @@
                     <td><?= esc($map['title']) ?></td>
                     <td><?= esc($map['map_type'] ? ucwords(str_replace('_', ' ', $map['map_type'])) : '—') ?></td>
                     <td><?= esc($map['sector_name'] ?: '—') ?></td>
+                    <td><?= esc($map['office_name'] ?: '—') ?></td>
                     <td><?= $map['is_active'] ? 'Active' : 'Inactive' ?></td>
                     <td>
                         <div class="inline-action" style="margin:0;justify-content:flex-end">

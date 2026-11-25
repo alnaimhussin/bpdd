@@ -23,8 +23,9 @@ class MapController extends BaseController
             'title' => 'Maps',
             'user' => $this->currentUser(),
             'maps' => $db->table('maps m')
-                ->select('m.*, s.name AS sector_name')
+                ->select('m.*, s.name AS sector_name, o.name AS office_name')
                 ->join('sectors s', 's.id = m.sector_id', 'left')
+                ->join('offices o', 'o.id = m.office_id', 'left')
                 ->orderBy('m.code', 'ASC')
                 ->get()->getResultArray(),
             'sectors' => $db->table('sectors')->where('is_active', 1)->orderBy('sort_order')->get()->getResultArray(),
