@@ -45,7 +45,7 @@
 <div class="doc-head">
     <div class="republic">Republic of the Philippines · Provincial Government of Basilan</div>
     <h1>Basilan Provincial Development Data Bank</h1>
-    <h2>Table register with data</h2>
+    <h2>Data register with data</h2>
     <div>Generated <?= esc($generatedAt) ?></div>
 </div>
 
@@ -99,6 +99,30 @@
     </div>
 <?php endforeach ?>
 
+<?php if (! empty($projects)): ?>
+    <div class="table-block" style="page-break-before:always">
+        <div class="table-head"><h3>Projects</h3><span class="code"><?= count($projects) ?> project(s)</span></div>
+        <table>
+            <thead><tr><th>Project</th><th>Sector</th><th>Department</th><th>City / municipality</th><th>Status</th><th>Funding source</th><th>Approved amount</th><th>Physical</th><th>Financial</th><th>Schedule</th></tr></thead>
+            <tbody>
+            <?php foreach ($projects as $project): ?>
+                <tr>
+                    <td><?= esc($project['title']) ?></td>
+                    <td><?= esc($project['sector_name'] ?: '—') ?></td>
+                    <td><?= esc($project['office_name'] ?: '—') ?></td>
+                    <td><?= esc($project['geography_name'] ?: '—') ?></td>
+                    <td><?= esc(ucfirst($project['status'])) ?></td>
+                    <td><?= esc($project['funding_source'] ?: '—') ?></td>
+                    <td><?= $project['approved_amount'] !== null ? 'PHP ' . number_format((float) $project['approved_amount'], 2) : '—' ?></td>
+                    <td><?= $project['physical_accomplishment'] !== null ? esc($project['physical_accomplishment']) . '%' : '—' ?></td>
+                    <td><?= $project['financial_accomplishment'] !== null ? esc($project['financial_accomplishment']) . '%' : '—' ?></td>
+                    <td><?= esc(($project['starts_on'] ?: '—') . ' to ' . ($project['ends_on'] ?: '—')) ?></td>
+                </tr>
+            <?php endforeach ?>
+            </tbody>
+        </table>
+    </div>
+<?php endif ?>
 <?php if (! empty($maps)): ?>
     <div class="table-block" style="page-break-before:always">
         <div class="table-head"><h3>Map register</h3><span class="code"><?= count($maps) ?> map(s)</span></div>

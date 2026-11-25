@@ -26,6 +26,7 @@ class TableReportController extends BaseController
             'user' => $this->currentUser(),
             'rows' => $rows,
             'maps' => $this->maps($db, $filters),
+            'projects' => $this->projects($db, $filters),
             'filters' => $filters,
             'offices' => $db->table('offices')->where('is_active', 1)->orderBy('name')->get()->getResultArray(),
             'sectors' => $db->table('sectors')->orderBy('sort_order')->get()->getResultArray(),
@@ -33,6 +34,7 @@ class TableReportController extends BaseController
             'geographies' => $db->table('geographic_units')->where('is_active', 1)->whereIn('level', ['province', 'city', 'municipality'])->orderBy('level')->orderBy('name')->get()->getResultArray(),
             'counts' => [
                 'maps' => count($this->maps($db, $filters)),
+                'projects' => count($this->projects($db, $filters)),
                 'tables' => $total,
                 'active' => $active,
                 'questions' => $withQuestions,
@@ -80,6 +82,7 @@ class TableReportController extends BaseController
             'generatedAt' => date('Y-m-d H:i'),
             'filters' => $filters,
             'maps' => $this->maps($db, $filters),
+            'projects' => $this->projects($db, $filters),
         ]);
     }
 
@@ -91,6 +94,7 @@ class TableReportController extends BaseController
 
         return view('reports/map_register_print', [
             'maps' => $this->maps($db, $filters),
+            'projects' => $this->projects($db, $filters),
             'generatedAt' => date('Y-m-d H:i'),
             'filters' => $filters,
         ]);
@@ -233,6 +237,39 @@ class TableReportController extends BaseController
             $params[] = $filters['geography_id'];
         }
         $sql .= ' ORDER BY m.code';
+
+        return $db->query($sql, $params)->getResultArray();
+    }
+
+    private function projects($db, array $filters): array
+    {
+        $projects = $db->prefixTable('projects');
+        $sectors = $db->prefixTable('sectors');
+        $offices = $db->prefixTable('offices');
+        $geographies = $db->prefixTable('geographic_units');
+
+        $sql = "SELECT p.id, p.title, p.status, p.classification, p.funding_source, p.approved_amount,
+                       p.starts_on, p.ends_on, p.physical_accomplishment, p.financial_accomplishment,
+                       s.name AS sector_name, o.name AS office_name, g.name AS geography_name
+                FROM {$projects} p
+                LEFT JOIN {$sectors} s ON s.id = p.sector_id
+                LEFT JOIN {$offices} o ON o.id = p.office_id
+                LEFT JOIN {$geographies} g ON g.id = p.geographic_unit_id
+                WHERE 1 = 1";
+        $params = [];
+        if ($filters['sector_id'] > 0) {
+            $sql .= ' AND p.sector_id = ?';
+            $params[] = $filters['sector_id'];
+        }
+        if ($filters['office_id'] > 0) {
+            $sql .= ' AND p.office_id = ?';
+            $params[] = $filters['office_id'];
+        }
+        if ($filters['geography_id'] > 0) {
+            $sql .= ' AND p.geographic_unit_id = ?';
+            $params[] = $filters['geography_id'];
+        }
+        $sql .= ' ORDER BY p.title';
 
         return $db->query($sql, $params)->getResultArray();
     }

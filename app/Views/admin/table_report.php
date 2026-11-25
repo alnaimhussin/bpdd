@@ -22,6 +22,7 @@
     <article class="metric"><span>With questions</span><strong><?= number_format($counts['questions']) ?></strong><small>Form shape defined</small></article>
     <article class="metric"><span>With submissions</span><strong><?= number_format($counts['submitted']) ?></strong><small>At least one entry</small></article>
     <article class="metric"><span>Published</span><strong><?= number_format($counts['published']) ?></strong><small>Latest submission published</small></article>`n    <article class="metric"><span>Maps</span><strong><?= number_format($counts['maps']) ?></strong><small>Matching the filters</small></article>
+    <article class="metric"><span>Projects</span><strong><?= number_format($counts['projects']) ?></strong><small>Matching the filters</small></article>
 </section>
 
 <section class="panel table-panel" style="margin-top:24px">
@@ -77,6 +78,33 @@
     </div>
 </section>
 
+<section class="panel table-panel" style="margin-top:24px">
+    <h2 style="padding:18px 20px 8px;">Projects <small><?= count($projects) ?></small></h2>
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th>Project</th><th>Sector</th><th>Department</th><th>City / municipality</th><th>Status</th><th>Funding source</th><th>Approved amount</th><th>Physical</th><th>Financial</th><th>Schedule</th></tr></thead>
+            <tbody>
+            <?php if (! $projects): ?>
+                <tr><td colspan="10" class="empty">No project matches these filters.</td></tr>
+            <?php endif ?>
+            <?php foreach ($projects as $project): ?>
+                <tr>
+                    <td><?= esc($project['title']) ?><small><?= esc(ucfirst($project['classification'])) ?></small></td>
+                    <td><?= esc($project['sector_name'] ?: '—') ?></td>
+                    <td><?= esc($project['office_name'] ?: '—') ?></td>
+                    <td><?= esc($project['geography_name'] ?: '—') ?></td>
+                    <td><?= esc(ucfirst($project['status'])) ?></td>
+                    <td><?= esc($project['funding_source'] ?: '—') ?></td>
+                    <td><?= $project['approved_amount'] !== null ? 'PHP ' . number_format((float) $project['approved_amount'], 2) : '—' ?></td>
+                    <td><?= $project['physical_accomplishment'] !== null ? esc($project['physical_accomplishment']) . '%' : '—' ?></td>
+                    <td><?= $project['financial_accomplishment'] !== null ? esc($project['financial_accomplishment']) . '%' : '—' ?></td>
+                    <td><?= esc(($project['starts_on'] ?: '—') . ' to ' . ($project['ends_on'] ?: '—')) ?></td>
+                </tr>
+            <?php endforeach ?>
+            </tbody>
+        </table>
+    </div>
+</section>
 <section class="panel table-panel" style="margin-top:24px">
     <h2 style="padding:18px 20px 8px;">Maps <small><?= count($maps) ?></small></h2>
     <div class="table-scroll">
