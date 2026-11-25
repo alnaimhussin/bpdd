@@ -8,15 +8,18 @@
 <title>BPDD Presentation · Basilan Provincial Development Data Bank</title>
 <style>
     :root {
-        --paper: #f4efe5;
-        --paper-2: #ece4d5;
-        --ink: #17231f;
-        --muted: #6d7469;
-        --olive: #2f5b4a;
-        --olive-dark: #1d3a30;
-        --rust: #b4552f;
-        --line: #d5cbb9;
-        --white: #fffdf8;
+        --paper: #f4f8fb;
+        --paper-2: #e6eef7;
+        --ink: #102a43;
+        --muted: #5d7186;
+        --olive: #0f766e;
+        --olive-dark: #0b3b4a;
+        --rust: #e05d44;
+        --sun: #f2b84b;
+        --sky: #2f80ed;
+        --plum: #6b4c9a;
+        --line: #cad9e7;
+        --white: #ffffff;
     }
     * { box-sizing: border-box; }
     html, body { height: 100%; }
@@ -165,6 +168,51 @@
     .presenting .lede { font-size: clamp(15px, 1.45vw, 21px); }
     .presenting .stat strong { font-size: clamp(30px, 3.9vw, 54px); }
     .presenting .cover h1 { font-size: clamp(90px, 15vw, 210px); }
+    body { background: radial-gradient(900px 520px at 8% 0%, #e8f4f4 0%, transparent 55%), radial-gradient(900px 520px at 100% 20%, #fdf0dc 0%, transparent 55%), var(--paper); }
+    .slide { background: linear-gradient(145deg, #ffffff 0%, #f7fbff 100%); }
+    .slide::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: linear-gradient(90deg, var(--olive), var(--sun) 45%, var(--rust) 100%); }
+    .kicker { color: var(--rust); }
+    .rule { background: linear-gradient(90deg, var(--rust), var(--sun)); width: 72px; height: 4px; }
+    .card { border: 1px solid var(--line); border-top: 4px solid var(--olive); background: linear-gradient(180deg,#ffffff,#f4fbfb); }
+    .card:nth-child(2) { border-top-color: var(--sky); background: linear-gradient(180deg,#ffffff,#f1f6ff); }
+    .card:nth-child(3) { border-top-color: var(--sun); background: linear-gradient(180deg,#ffffff,#fff9ea); }
+    .card:nth-child(4) { border-top-color: var(--plum); background: linear-gradient(180deg,#ffffff,#f8f3ff); }
+    .stat:nth-child(1) { border-top-color: var(--olive); }
+    .stat:nth-child(2) { border-top-color: var(--sun); }
+    .stat:nth-child(3) { border-top-color: var(--rust); }
+    .stat:nth-child(4) { border-top-color: var(--sky); }
+    .stat:nth-child(5) { border-top-color: var(--plum); }
+    .stat:nth-child(6) { border-top-color: var(--olive); }
+    .stat:nth-child(7) { border-top-color: var(--sun); }
+    .stat:nth-child(8) { border-top-color: var(--rust); }
+    .stat strong { color: var(--ink); }
+    .model-node:nth-child(1) { border-top: 4px solid var(--olive); }
+    .model-node:nth-child(3) { border-top: 4px solid var(--sky); }
+    .model-node:nth-child(5) { border-top: 4px solid var(--sun); }
+    .model-node:nth-child(7) { border-top: 4px solid var(--rust); }
+    .model-arrow { color: var(--rust); }
+    .pipe-step { border-top: 4px solid var(--olive); background: linear-gradient(180deg,#ffffff,#f5fbfa); }
+    .pipe-step:nth-child(1) { border-top-color: var(--olive); }
+    .pipe-step:nth-child(2) { border-top-color: var(--sky); }
+    .pipe-step:nth-child(3) { border-top-color: var(--sun); }
+    .pipe-step:nth-child(4) { border-top-color: var(--rust); }
+    .pipe-step:nth-child(5) { border-top-color: var(--plum); }
+    .pipe-step:nth-child(6) { border-top-color: var(--olive); }
+    .pipe-step:nth-child(7) { border-top-color: var(--rust); }
+    .pipe-step b { background: var(--olive); }
+    .role-chip { border-left-color: var(--olive); background: linear-gradient(90deg,#ffffff,#f4fbfb); }
+    .role-chip:nth-child(2) { border-left-color: var(--sky); }
+    .role-chip:nth-child(3) { border-left-color: var(--sun); }
+    .shot { border-top: 5px solid var(--rust); box-shadow: 0 18px 40px rgba(16,42,67,.16); }
+    .slide.cover { background: radial-gradient(circle at 82% 18%, rgba(242,184,75,.35), transparent 28%), radial-gradient(circle at 12% 88%, rgba(224,93,68,.28), transparent 30%), linear-gradient(135deg, #082f49 0%, #0f766e 58%, #115e59 100%); }
+    .slide.cover .province { color: #ffd8a8; }
+    .slide.cover h1 { color: #fff8ec; text-shadow: 0 8px 30px rgba(0,0,0,.18); }
+    .slide.cover .lede { color: #d9f0ee; }
+    .slide.cover .foot { color: #c8e6e2; border-top-color: rgba(255,255,255,.25); }
+    .slide.dark:not(.cover) { background: radial-gradient(circle at 85% 20%, rgba(242,184,75,.18), transparent 30%), linear-gradient(135deg, #082f49 0%, #0b3b4a 60%, #14532d 100%); }
+    .slide.dark:not(.cover)::before { background: linear-gradient(90deg, var(--sun), var(--rust)); }
+    .roles th { color: var(--olive); border-bottom: 2px solid var(--sun); }
+    .roles tr:nth-child(odd) td { background: #f6fbfb; }
     @media print {
         body { overflow: visible; display: block; background: #fff; }
         .bar, .pager, .present-counter { display: none !important; }
@@ -200,8 +248,8 @@
                 <div class="province">Basilan Provincial Development Data Bank</div>
             </div>
             <div>
-                <p class="lede" style="color:#d9c7aa">A source-attributed evidence base for planning, investment programming and the PDPFP/PDIP — built by the Provincial Planning and Development Office.</p>
-                <div class="foot">Province of Basilan · Planning overview · <?= date('F Y') ?></div>
+                <p class="lede" style="color:#d9f0ee">A source-attributed evidence base for planning, investment programming and the PDPFP/PDIP of the Province of Basilan.</p>
+                <div class="foot">Built by the Information Communication Technology (ICT) Division · Province of Basilan · <?= date('F Y') ?></div>
             </div>
         </section>
 
