@@ -45,7 +45,27 @@ class DashboardController extends BaseController
         $sectors = $db->table('sectors s')->select("s.id, s.code, s.name, $indicatorCount AS indicator_count, COUNT(DISTINCT o.id) AS observation_count", false)
             ->join('indicators i', 'i.sector_id = s.id', 'left')->join('indicator_observations o', $observationJoin, 'left')
             ->where('s.is_active', 1)->groupBy('s.id')->orderBy('s.sort_order')->get()->getResultArray();
-        return view('dashboard', ['title' => 'Planning overview', 'user' => $this->currentUser(), 'counts' => $counts, 'sectors' => $sectors, 'reminders' => (new Reminders())->forUser($this->currentUser())]);
+        $indicatorRows = $db->table('indicators i')
+            ->select('i.id, i.code, i.name, i.definition, i.unit, i.default_classification, i.is_active, s.name AS sector_name, s.code AS sector_code, COUNT(DISTINCT o.id) AS observation_count', false)
+            ->join('sectors s', 's.id = i.sector_id')
+            ->join('indicator_observations o', $observationJoin, 'left')
+            ->where('i.is_active', 1)
+            ->groupBy('i.id')
+            ->orderBy('s.sort_order')
+            ->orderBy('i.code')
+            ->get()->getResultArray();
+        if (in_array($role, ['public_viewer', 'executive_read_only'], true)) {
+            $indicatorRows = array_values(array_filter($indicatorRows, static fn ($row) => (int) $row['observation_count'] > 0));
+        }
+
+        return view('dashboard', [
+            'title' => 'Planning overview',
+            'user' => $this->currentUser(),
+            'counts' => $counts,
+            'sectors' => $sectors,
+            'indicators' => $indicatorRows,
+            'reminders' => (new Reminders())->forUser($this->currentUser()),
+        ]);
     }
 
     private function visibleObservationQuery($db, string $role)

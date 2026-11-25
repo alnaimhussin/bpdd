@@ -20,5 +20,34 @@
 <div class="sector-grid">
 <?php foreach ($sectors as $sector): ?><article class="sector-card"><div class="sector-code"><?= esc($sector['code']) ?></div><h3><?= esc($sector['name']) ?></h3><div class="sector-stats"><span><strong><?= number_format($sector['indicator_count']) ?></strong> indicators</span><span><strong><?= number_format($sector['observation_count']) ?></strong> observations</span></div><a href="<?= site_url('observations') ?>">Open sector data →</a></article><?php endforeach ?>
 </div>
+<section class="section-head"><div><h2>Indicators</h2><p class="muted">Every active indicator, its sector, unit and visible observations.</p></div><a href="<?= site_url('observations') ?>">Open indicator data →</a></section>
+<section class="panel table-panel">
+    <div class="table-scroll">
+        <table class="indicator-table">
+            <thead><tr><th>Code</th><th>Indicator</th><th>Sector</th><th>Unit</th><th>Classification</th><th>Observations</th></tr></thead>
+            <tbody>
+            <?php if (! $indicators): ?>
+                <tr><td colspan="6" class="empty">No indicator is visible yet.</td></tr>
+            <?php endif ?>
+            <?php foreach ($indicators as $indicator): ?>
+                <tr>
+                    <td><a class="table-link" href="<?= site_url('observations?q=' . rawurlencode($indicator['code'])) ?>"><code><?= esc($indicator['code']) ?></code></a></td>
+                    <td><?= esc($indicator['name']) ?><small><?= esc($indicator['definition']) ?></small></td>
+                    <td><?= esc($indicator['sector_name']) ?></td>
+                    <td><?= esc($indicator['unit']) ?></td>
+                    <td><?= esc(ucfirst($indicator['default_classification'])) ?></td>
+                    <td><?= number_format((int) $indicator['observation_count']) ?></td>
+                </tr>
+            <?php endforeach ?>
+            </tbody>
+        </table>
+    </div>
+</section>
 <div class="callout"><strong>Data handling</strong><span>Values are not presented as official statistics until validated and published. Always check the source, reference period, geography, and classification.</span></div>
+<style>
+    .indicator-table td{vertical-align:top}
+    .indicator-table td small{display:block;color:#81909b;font-size:11px;margin-top:2px;max-width:520px}
+    .indicator-table th:nth-child(1){width:130px}
+    .indicator-table th:nth-child(4),.indicator-table th:nth-child(5),.indicator-table th:nth-child(6){width:120px}
+</style>
 <?= $this->endSection() ?>
