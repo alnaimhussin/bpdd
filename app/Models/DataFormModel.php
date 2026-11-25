@@ -254,6 +254,8 @@ class DataFormModel extends Model
 
         $order = 0;
         $saved = 0;
+        $totalKeys = [];
+        $plainKeys = [];
         foreach ($columns as $column) {
             $heading = trim((string) ($column['heading'] ?? ''));
             if ($heading === '') {
@@ -262,12 +264,18 @@ class DataFormModel extends Model
             $order += 10;
             $min = trim((string) ($column['min_value'] ?? ''));
             $max = trim((string) ($column['max_value'] ?? ''));
+            $columnKey = (string) $column['column_key'];
+            if (! empty($column['is_total'])) {
+                $totalKeys[] = $columnKey;
+            } else {
+                $plainKeys[] = $columnKey;
+            }
 
             $db->table('form_columns')->insert([
                 'form_id'            => $formId,
                 'version_no'         => $version,
                 'heading'            => substr($heading, 0, FormSchema::MAX_HEADING_LENGTH),
-                'column_key'         => (string) $column['column_key'],
+                'column_key'         => $columnKey,
                 'data_type'          => array_key_exists((string) $column['data_type'], FormSchema::COLUMN_TYPES) ? $column['data_type'] : 'TEXT',
                 'unit'               => trim((string) ($column['unit'] ?? '')) ?: null,
                 'options_json'       => ! empty($column['options']) ? json_encode(array_values($column['options']), JSON_UNESCAPED_UNICODE) : null,
@@ -282,6 +290,16 @@ class DataFormModel extends Model
                 'updated_at'         => date('Y-m-d H:i:s'),
             ]);
             $saved++;
+        }
+
+        // TOTAL is a display flag, not a new table shape. Carry it across every
+        // version with the same column key so a published submission still
+        // shows the total after questions are edited.
+        if ($totalKeys !== []) {
+            $db->table('form_columns')->where('form_id', $formId)->whereIn('column_key', $totalKeys)->update(['is_total' => 1]);
+        }
+        if ($plainKeys !== []) {
+            $db->table('form_columns')->where('form_id', $formId)->whereIn('column_key', $plainKeys)->update(['is_total' => 0]);
         }
 
         $db->transComplete();
