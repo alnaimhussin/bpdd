@@ -106,6 +106,13 @@
         <li>Fix any validation errors, then check again. On success the rows are saved as a draft.</li>
         <li>Review the rows and select <strong>Submit to PPDO</strong>.</li>
     </ol>
+    <p><strong>Automatic totals.</strong> When an administrator ticks <strong>TOTAL</strong> on a numeric question, the table shows a TOTAL row:</p>
+    <ul>
+        <li>Whole numbers, decimals, currency and land area are <strong>summed</strong>.</li>
+        <li>Questions with unit <strong>%</strong> are <strong>averaged</strong>, because adding percentages together is misleading.</li>
+        <li>A manually entered row labelled Total is excluded so it is not counted twice.</li>
+        <li>The TOTAL row appears on screen, in published tables and in printed reports; it is calculated, not saved as another row.</li>
+    </ul>
     <figure><img src="<?= base_url('assets/img/guide/table-entry.jpg') ?>" alt="Data table page"><figcaption>A data table with its period, source, template and upload panels.</figcaption></figure>
 
     <h3>3.3 Projects</h3>
@@ -123,7 +130,7 @@
     <ol>
         <li>Go to <strong>Data entry → Maps</strong>.</li>
         <li>Choose <strong>Add a map</strong> or <strong>Edit</strong> an existing record.</li>
-        <li>Enter code, title, sector, sub-sector, supplying office, city/municipality, type, source document, source page and description.</li>
+        <li>Enter code, title, sector, sub-sector, the responsible office, city/municipality, type and description. The <strong>Source</strong> column on the register shows the responsible office.</li>
         <li>Upload the map image as PNG, JPEG or WebP, up to 8 MB.</li>
         <li>Keep <strong>Active</strong> checked and save. The map then appears in the register and in the print-all-maps report.</li>
     </ol>
@@ -156,8 +163,8 @@
     <h3>4.2 Published tables</h3>
     <ol>
         <li>Go to <strong>Data library → Published tables</strong>.</li>
-        <li>Open a table to see its source, classification and all entered rows.</li>
-        <li>Use <strong>Download CSV</strong>, <strong>Excel</strong> or <strong>PDF</strong>, or <strong>Print</strong> for a clean printout of the table and answers.</li>
+        <li>Open a table to see its source, classification, all entered rows and any <strong>TOTAL</strong> row.</li>
+        <li>Use <strong>Download CSV</strong>, <strong>Excel</strong> or <strong>PDF</strong>, or <strong>Print</strong> for a clean printout of the table, answers and totals.</li>
         <li>The printout shows only the table and its source; it hides navigation and extra metadata.</li>
     </ol>
     <figure><img src="<?= base_url('assets/img/guide/published-tables.jpg') ?>" alt="Published tables"><figcaption>Published tables available to your role.</figcaption></figure>
@@ -186,8 +193,8 @@
     <ol>
         <li>Open <strong>Reports → Data register report</strong>.</li>
         <li>Filter by sector, sub-sector, department and city/municipality.</li>
-        <li>The page lists matching tables and maps with their metadata and progress.</li>
-        <li><strong>Print with data</strong> prints every table with its latest rows followed by the map register.</li>
+        <li>The page lists matching tables, projects and maps with their metadata and progress.</li>
+        <li><strong>Print with data</strong> prints every table with its latest rows, the Projects section and the map register.</li>
         <li><strong>Print all maps</strong> prints one map per page with its image and metadata, or a no-image notice.</li>
         <li><strong>Export CSV</strong> downloads the filtered table register.</li>
     </ol>

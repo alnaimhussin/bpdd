@@ -221,6 +221,12 @@
     .slide.dark:not(.cover)::before { background: linear-gradient(90deg, var(--sun), var(--rust)); }
     .roles th { color: var(--olive); border-bottom: 2px solid var(--sun); }
     .roles tr:nth-child(odd) td { background: #f6fbfb; }
+    .demo-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .demo-table th, .demo-table td { border-bottom: 1px solid var(--line); padding: 8px 7px; text-align: left; }
+    .demo-table th { font-size: 9px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+    .demo-table tbody tr:nth-child(even) td { background: #f6fbfb; }
+    .demo-table tfoot td { font-weight: 700; background: #e8f0f7; color: var(--ink); border-top: 2px solid var(--olive); }
+    .demo-table td:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
     @media print {
         body { overflow: visible; display: block; background: #fff; }
         .bar, .pager, .present-counter { display: none !important; }
@@ -239,7 +245,7 @@
         <div><b>BPDD</b><small>Basilan Provincial Development Data Bank</small></div>
     </div>
     <div class="spacer"></div>
-    <div class="counter" id="counter">1 / 16</div>
+    <div class="counter" id="counter">1 / 17</div>
     <div class="slide-title-bar" id="slideTitle"></div>
     <button type="button" class="btn primary" id="presentBtn" title="Present full screen (F)">Present</button>
     <button type="button" class="btn" id="printBtn" title="Print all slides">Print</button>
@@ -365,7 +371,40 @@
             </div>
         </section>
 
-                <section class="slide" data-title="Register to publish">
+                        <section class="slide" data-title="Totals that add up">
+            <div class="cols">
+                <div class="col">
+                    <div class="kicker">Automatic totals</div>
+                    <div class="rule"></div>
+                    <h2 class="display sm">One tick. A trustworthy total.</h2>
+                    <p class="lede">Administrators mark a numeric question <strong>TOTAL</strong> once. BPDD calculates the row, so nobody retypes a provincial figure.</p>
+                    <div class="grid-2" style="margin-top:18px">
+                        <div class="card"><h3><i class="fa-solid fa-plus" aria-hidden="true"></i>Counts &amp; amounts</h3><p>Population, households, land area, currency — summed down every row.</p></div>
+                        <div class="card"><h3><i class="fa-solid fa-percent" aria-hidden="true"></i>Percentages</h3><p>Averaged, not added. A column of shares can never total 10 times itself.</p></div>
+                    </div>
+                    <ul class="list" style="margin-top:16px">
+                        <li>A manual row labelled <strong>Total</strong> is ignored, so nothing is counted twice.</li>
+                        <li>The total appears on entry, published and printed tables — and is never stored as a row.</li>
+                    </ul>
+                </div>
+                <div class="col">
+                    <div class="shot" style="padding:18px 20px">
+                        <table class="demo-table">
+                            <thead><tr><th>City / municipality</th><th>Population</th><th>Growth</th></tr></thead>
+                            <tbody>
+                                <tr><td>Akbar</td><td>23,098</td><td>5.98%</td></tr>
+                                <tr><td>Al-Barka</td><td>23,736</td><td>2.71%</td></tr>
+                                <tr><td>Isabela City</td><td>130,379</td><td>3.10%</td></tr>
+                                <tr><td>Lamitan City</td><td>100,150</td><td>6.34%</td></tr>
+                            </tbody>
+                            <tfoot><tr><td>TOTAL</td><td>556,586</td><td>3.9%</td></tr></tfoot>
+                        </table>
+                        <div class="shot-cap">Calculated totals · not another data row</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+<section class="slide" data-title="Register to publish">
             <div class="kicker">The reporting chain</div>
             <div class="rule"></div>
             <h2 class="display sm">From register to report — one controlled path.</h2>
@@ -397,7 +436,7 @@
                     <div class="shot"><img src="<?= base_url('assets/img/guide/geography.jpg') ?>" alt="Basilan geography map"><div class="shot-cap">Basilan boundaries · OpenStreetMap</div></div>
                 </div>
             </div>
-            <p class="lede">The map register records the PDPFP/PDIP maps, their source page and the department that owns them. Geography filters connect tables, maps and reports to the same LGUs.</p>
+            <p class="lede">The map register records the PDPFP/PDIP maps and the office responsible for each one. Source on the register is that responsible office — currently the ICT Division for the PDPFP set. Geography filters connect tables, maps and reports to the same LGUs.</p>
         </section>
 
         <section class="slide" data-title="The workflow">
@@ -516,7 +555,7 @@
         </section>
     </div>
     <button type="button" class="arrow next" id="nextBtn" aria-label="Next slide">&#8250;</button>
-    <div class="present-counter" id="presentCounter">1 / 16</div>
+    <div class="present-counter" id="presentCounter">1 / 17</div>
 </main>
 
 <nav class="pager" aria-label="Slides">
