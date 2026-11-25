@@ -88,6 +88,10 @@ if ($isAdmin) {
     }
 }
 
+$menu['Help'] = [
+    'user-guide' => ['User guide', 'fa-book-open'],
+];
+
 if ($isDataProtection) {
     $menu['Data protection'] = [
         'restricted-data' => ['Restricted data', 'fa-lock'],
