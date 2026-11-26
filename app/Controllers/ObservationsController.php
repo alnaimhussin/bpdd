@@ -120,11 +120,21 @@ class ObservationsController extends BaseController
     private function formData(array $row = []): array
     {
         $db = db_connect();
-        $officeId = $this->currentUser()['office_id'] ?? 0;
+        $user = $this->currentUser();
+        $officeId = (int) ($user['office_id'] ?? 0);
+        $isAdmin = in_array((string) ($user['role'] ?? ''), ['system_administrator', 'ppdo_administrator'], true);
+
+        $query = $db->table('indicators i')
+            ->select('i.id, i.code, i.name, i.unit')
+            ->join('indicator_office_assignments a', 'a.indicator_id = i.id')
+            ->where('i.is_active', 1);
+        if (! $isAdmin) {
+            $query->where('a.office_id', $officeId);
+        }
+
         return [
-            'title' => empty($row) ? 'Enter an observation' : 'Edit observation', 'user' => $this->currentUser(), 'row' => $row,
-            'indicators' => $db->table('indicators i')->select('i.id, i.code, i.name, i.unit')->join('indicator_office_assignments a', 'a.indicator_id = i.id')
-                ->where('i.is_active', 1)->where('a.office_id', $officeId)->groupBy('i.id')->orderBy('i.name')->get()->getResultArray(),
+            'title' => empty($row) ? 'Enter an observation' : 'Edit observation', 'user' => $user, 'row' => $row,
+            'indicators' => $query->groupBy('i.id')->orderBy('i.name')->get()->getResultArray(),
             'periods' => $db->table('reporting_periods')->where('is_open', 1)->orderBy('starts_on', 'DESC')->get()->getResultArray(),
             'geographies' => $db->table('geographic_units')->where('is_active', 1)->orderBy('level')->orderBy('name')->get()->getResultArray(),
         ];
@@ -134,7 +144,8 @@ class ObservationsController extends BaseController
     {
         $user = $this->currentUser();
         $officeId = (int) ($user['office_id'] ?? 0);
-        if ($officeId < 1) {
+        $isAdmin = in_array((string) ($user['role'] ?? ''), ['system_administrator', 'ppdo_administrator'], true);
+        if ($officeId < 1 && ! $isAdmin) {
             return redirect()->back()->withInput()->with('error', 'Your account is not assigned to an office. Ask a BPDD administrator to assign one.');
         }
         $rules = [
@@ -157,8 +168,16 @@ class ObservationsController extends BaseController
         }
         $indicatorId = (int) $this->request->getPost('indicator_id');
         $indicator = $db->table('indicators')->where('id', $indicatorId)->where('is_active', 1)->get()->getRowArray();
-        $assignment = $db->table('indicator_office_assignments')->where('indicator_id', $indicatorId)->where('office_id', $officeId)->get()->getRowArray();
-        if (! $indicator || ! $assignment) {
+        $assignedOffices = array_map('intval', array_column(
+            $db->table('indicator_office_assignments')->select('office_id')->where('indicator_id', $indicatorId)->orderBy('id')->get()->getResultArray(),
+            'office_id'
+        ));
+        if (! $indicator || $assignedOffices === []) {
+            return redirect()->back()->withInput()->with('error', 'That indicator is not assigned to an office.');
+        }
+        if ($isAdmin) {
+            $officeId = in_array($officeId, $assignedOffices, true) ? $officeId : $assignedOffices[0];
+        } elseif (! in_array($officeId, $assignedOffices, true)) {
             return redirect()->back()->withInput()->with('error', 'This indicator is not assigned to your office.');
         }
         $state = (string) $this->request->getPost('value_state');
