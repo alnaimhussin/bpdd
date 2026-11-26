@@ -313,6 +313,8 @@ final class FormUploader
                             $why = 'The column "' . $heading . '" does not match a city, municipality or barangay in the geographic catalog: "' . $value . '".';
                         } else {
                             $geoId = (int) $geo['id'];
+                            // Store the readable place name, not the internal geo:ID token.
+                            $value = (string) $geo['name'];
                         }
                     }
 
