@@ -243,15 +243,25 @@ class DataFormReviewController extends BaseController
                 }
 
                 $indicatorId = (int) $column['linked_indicator_id'];
-                $officeId    = (int) $submission['office_id'];
                 $periodId    = (int) $submission['period_id'];
 
-                $assigned = $db->table('indicator_office_assignments')
-                    ->where('indicator_id', $indicatorId)->where('office_id', $officeId)->countAllResults() > 0;
-                if (! $assigned) {
+                $assignedOffices = array_map('intval', array_column(
+                    $db->table('indicator_office_assignments')
+                        ->select('office_id')
+                        ->where('indicator_id', $indicatorId)
+                        ->orderBy('id')
+                        ->get()->getResultArray(),
+                    'office_id'
+                ));
+                if ($assignedOffices === []) {
                     $skipped++;
                     continue;
                 }
+
+                $submissionOffice = (int) $submission['office_id'];
+                $officeId = in_array($submissionOffice, $assignedOffices, true)
+                    ? $submissionOffice
+                    : $assignedOffices[0];
 
                 $exists = $db->table('indicator_observations')
                     ->where('indicator_id', $indicatorId)->where('period_id', $periodId)
