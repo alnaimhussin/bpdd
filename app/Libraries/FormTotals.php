@@ -97,6 +97,13 @@ final class FormTotals
             $formatted = rtrim(rtrim($formatted, '0'), '.');
         }
 
+        if (($column['data_type'] ?? '') === 'CURRENCY') {
+            return 'PHP ' . number_format((float) $total, 2);
+        }
+        if (($column['data_type'] ?? '') === 'PERCENT' || trim((string) ($column['unit'] ?? '')) === '%') {
+            return $formatted . '%';
+        }
+
         return $formatted;
     }
 }

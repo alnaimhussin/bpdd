@@ -40,7 +40,7 @@
                     <td>
                         <?php if ($indicator['latest']): ?>
                             <?php if ($indicator['latest']['numeric_value'] !== null): ?>
-                                <a class="table-link" href="<?= site_url('observations/' . $indicator['latest']['id']) ?>"><?= esc(\App\Libraries\Display::number($indicator['latest']['numeric_value'], (string) $indicator['unit'])) ?><?= $indicator['unit'] ? ' ' . esc($indicator['unit']) : '' ?></a>
+                                <a class="table-link" href="<?= site_url('observations/' . $indicator['latest']['id']) ?>"><?= esc(\App\Libraries\Display::observation($indicator['latest']['numeric_value'], (string) $indicator['unit'])) ?></a>
                             <?php else: ?>
                                 <?= esc(ucwords(str_replace('_', ' ', $indicator['latest']['value_state']))) ?>
                             <?php endif ?>

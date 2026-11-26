@@ -67,7 +67,7 @@
         <tr>
             <td><?= $index + 1 ?></td>
             <?php foreach ($columns as $column): ?>
-                <?php $value = (string) ($row['values'][$column['column_key']] ?? ''); ?>
+                <?php $value = \App\Libraries\Display::formValue($row['values'][$column['column_key']] ?? '', $column); ?>
                 <td<?= in_array($column['data_type'], ['NUMBER', 'DECIMAL', 'PERCENT', 'CURRENCY'], true) ? ' class="num"' : '' ?>><?= esc($value !== '' ? $value : '—') ?></td>
             <?php endforeach ?>
         </tr>

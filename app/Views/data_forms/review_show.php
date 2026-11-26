@@ -47,7 +47,7 @@ $status = (string) $submission['workflow_status'];
                 <tr><td colspan="<?= max(1, count($columns)) ?>" class="empty">No rows were saved.</td></tr>
             <?php endif ?>
             <?php foreach ($rows as $row): ?>
-                <tr><?php foreach ($columns as $column): ?><td><?= esc((string) ($row['values'][$column['column_key']] ?? '')) ?></td><?php endforeach ?></tr>
+                <tr><?php foreach ($columns as $column): ?><td><?= esc(\App\Libraries\Display::formValue($row['values'][$column['column_key']] ?? '', $column)) ?></td><?php endforeach ?></tr>
             <?php endforeach ?>
             </tbody>
         </table>

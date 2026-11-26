@@ -90,7 +90,7 @@
                         <td><?= $index + 1 ?></td>
                         <?php if (! empty($table['data_rows'][0]['label'])): ?><td><?= esc($row['label'] ?: '—') ?></td><?php endif ?>
                         <?php foreach ($table['columns'] as $column): ?>
-                            <td><?= esc((string) ($row['values'][$column['column_key']] ?? '')) ?></td>
+                            <td><?= esc(\App\Libraries\Display::formValue($row['values'][$column['column_key']] ?? '', $column)) ?></td>
                         <?php endforeach ?>
                     </tr>
                 <?php endforeach ?>

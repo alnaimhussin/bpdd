@@ -34,7 +34,7 @@
             <thead><tr><?php foreach ($columns as $column): ?><th><?= esc($column['heading']) ?><?= $column['unit'] ? ' (' . esc($column['unit']) . ')' : '' ?></th><?php endforeach ?></tr></thead>
             <tbody>
             <?php foreach ($rows as $row): ?>
-                <tr><?php foreach ($columns as $column): ?><td><?= esc((string) ($row['values'][$column['column_key']] ?? '')) ?></td><?php endforeach ?></tr>
+                <tr><?php foreach ($columns as $column): ?><td><?= esc(\App\Libraries\Display::formValue($row['values'][$column['column_key']] ?? '', $column)) ?></td><?php endforeach ?></tr>
             <?php endforeach ?>
             </tbody>
             <?php $totalColumns = \App\Libraries\FormTotals::totalColumns($columns); $totals = \App\Libraries\FormTotals::sums($totalRows ?? $rows, $columns); ?>

@@ -222,7 +222,7 @@
                     <tbody>
                     <?php foreach ($rows as $row): ?>
                         <tr>
-                            <?php foreach ($columns as $column): ?><td><?= esc((string) ($row['values'][$column['column_key']] ?? '')) ?></td><?php endforeach ?>
+                            <?php foreach ($columns as $column): ?><td><?= esc(\App\Libraries\Display::formValue($row['values'][$column['column_key']] ?? '', $column)) ?></td><?php endforeach ?>
                             <?php if (! $locked): ?>
                                 <td>
                                     <form method="post" action="<?= site_url('data-forms/' . $form['id'] . '/rows/' . $row['id'] . '/delete') ?>" onsubmit="return confirm('Remove this row?');">

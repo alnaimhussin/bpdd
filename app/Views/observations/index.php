@@ -67,7 +67,7 @@
                     <td><?= esc($row['sector_name']) ?></td>
                     <td><?= esc($row['period_label']) ?></td>
                     <td><?= esc($row['geography']) ?></td>
-                    <td><?= $row['numeric_value'] === null ? esc(ucwords(str_replace('_', ' ', $row['value_state']))) : esc(\App\Libraries\Display::number($row['numeric_value'], (string) $row['unit']) . ' ' . $row['unit']) ?></td>
+                    <td><?= $row['numeric_value'] === null ? esc(ucwords(str_replace('_', ' ', $row['value_state']))) : esc(\App\Libraries\Display::observation($row['numeric_value'], (string) $row['unit'])) ?></td>
                     <td><?= esc($row['tag_names'] ?: '—') ?></td>
                     <td><?= esc($row['office_name']) ?></td>
                     <td><span class="status status-<?= esc($row['workflow_status']) ?>"><?= esc(ucwords(str_replace('_', ' ', $row['workflow_status']))) ?></span></td>
