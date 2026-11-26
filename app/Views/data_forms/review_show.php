@@ -33,6 +33,16 @@ $status = (string) $submission['workflow_status'];
 
 <?php if ($status === 'published'): ?>
     <div class="callout"><strong>Published</strong><span>This table has been approved for publication. Its rows are locked.</span></div>
+    <?php if ($canPublish): ?>
+        <section class="panel">
+            <h2>Linked indicator values</h2>
+            <p class="muted small-note">Use this after adding or changing a linked indicator on a published table. Numeric linked answers become draft observations, which then follow the normal indicator review.</p>
+            <form method="post" action="<?= site_url('data-forms/review/' . $submission['id'] . '/sync-linked') ?>" class="form-actions" style="justify-content:flex-start">
+                <?= csrf_field() ?>
+                <button class="button secondary">Sync linked values</button>
+            </form>
+        </section>
+    <?php endif ?>
 <?php elseif (! in_array($status, ['submitted', 'validated'], true)): ?>
     <div class="callout"><strong>Not with PPDO</strong><span>This table is still with the office.</span></div>
 <?php endif ?>

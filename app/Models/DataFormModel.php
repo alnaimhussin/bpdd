@@ -256,6 +256,7 @@ class DataFormModel extends Model
         $saved = 0;
         $totalKeys = [];
         $plainKeys = [];
+        $linkedKeys = [];
         foreach ($columns as $column) {
             $heading = trim((string) ($column['heading'] ?? ''));
             if ($heading === '') {
@@ -270,6 +271,7 @@ class DataFormModel extends Model
             } else {
                 $plainKeys[] = $columnKey;
             }
+            $linkedKeys[$columnKey] = ! empty($column['linked_indicator_id']) ? (int) $column['linked_indicator_id'] : null;
 
             $db->table('form_columns')->insert([
                 'form_id'            => $formId,
@@ -300,6 +302,10 @@ class DataFormModel extends Model
         }
         if ($plainKeys !== []) {
             $db->table('form_columns')->where('form_id', $formId)->whereIn('column_key', $plainKeys)->update(['is_total' => 0]);
+        }
+        foreach ($linkedKeys as $columnKey => $indicatorId) {
+            $db->table('form_columns')->where('form_id', $formId)->where('column_key', $columnKey)
+                ->update(['linked_indicator_id' => $indicatorId]);
         }
 
         $db->transComplete();

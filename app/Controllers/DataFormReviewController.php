@@ -179,6 +179,20 @@ class DataFormReviewController extends BaseController
         }
 
         $columns = $this->forms->columns((int) $submission['form_id'], (int) $submission['version_no']);
+        $form = $this->forms->find((int) $submission['form_id']);
+        $latestVersion = (int) ($form['current_version'] ?? 0);
+        if ($latestVersion > 0 && $latestVersion !== (int) $submission['version_no']) {
+            $links = [];
+            foreach ($this->forms->columns((int) $submission['form_id'], $latestVersion) as $latestColumn) {
+                $links[(string) $latestColumn['column_key']] = $latestColumn['linked_indicator_id'] ?? null;
+            }
+            foreach ($columns as &$column) {
+                if (empty($column['linked_indicator_id']) && ! empty($links[(string) $column['column_key']])) {
+                    $column['linked_indicator_id'] = $links[(string) $column['column_key']];
+                }
+            }
+            unset($column);
+        }
         $linked  = array_values(array_filter($columns, static fn ($column) => ! empty($column['linked_indicator_id'])));
         if ($linked === []) {
             return [0, 0];
@@ -188,9 +202,23 @@ class DataFormReviewController extends BaseController
         $db   = db_connect();
         $created = 0;
         $skipped = 0;
+        $geoColumns = array_values(array_filter($columns, static function (array $column): bool {
+            return (string) $column['data_type'] === 'GEOGRAPHY'
+                || preg_match('/city|municipal|barangay/i', (string) $column['heading']) === 1;
+        }));
 
         foreach ($rows as $row) {
             $geographyId = (int) ($row['geography_id'] ?? 0);
+
+            // Older/text City columns carry the place name but not a geography_id.
+            if ($geographyId < 1) {
+                foreach ($geoColumns as $geoColumn) {
+                    $geographyId = $this->resolveGeographyId($row['values'][$geoColumn['column_key']] ?? '');
+                    if ($geographyId > 0) {
+                        break;
+                    }
+                }
+            }
 
             foreach ($linked as $column) {
                 $type = (string) $column['data_type'];
@@ -266,6 +294,50 @@ class DataFormReviewController extends BaseController
         }
 
         return [$created, $skipped];
+    }
+
+    /** Resolve a "geo:18", a place name or a PSGC code to a geographic unit id. */
+    private function resolveGeographyId(mixed $value): int
+    {
+        if (! is_string($value) || trim($value) === '') {
+            return 0;
+        }
+
+        $value = trim($value);
+        $db = db_connect();
+        if (preg_match('/^geo:(\d+)$/', $value, $matches)) {
+            return (int) $db->table('geographic_units')->where('id', (int) $matches[1])->where('is_active', 1)->countAllResults() > 0
+                ? (int) $matches[1]
+                : 0;
+        }
+
+        $row = $db->table('geographic_units')
+            ->groupStart()->where('name', $value)->orWhere('psgc_code', $value)->groupEnd()
+            ->where('is_active', 1)
+            ->orderBy('id', 'ASC')
+            ->get()->getRowArray();
+
+        return $row ? (int) $row['id'] : 0;
+    }
+
+    /**
+     * Re-run linked-indicator drafts for an already published table, so a link
+     * added or corrected after publication can be synced without republishing.
+     */
+    public function syncLinked(int $id)
+    {
+        $submission = $this->submissions->withLabels($id);
+        if (! $submission || $submission['workflow_status'] !== 'published') {
+            return $this->back('Only a published table can sync linked indicator values.');
+        }
+
+        [$created, $skipped] = $this->writeLinkedObservations($id);
+        $message = $created . ' linked observation(s) created as drafts.';
+        if ($skipped > 0) {
+            $message .= ' ' . $skipped . ' value(s) skipped: check the geography column, office assignment, or existing observations.';
+        }
+
+        return redirect()->to(site_url('data-forms/review/' . $id))->with('message', $message);
     }
 
     private function back(string $message)

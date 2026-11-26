@@ -143,6 +143,7 @@ $routes->group('', ['filter' => 'auth'], static function (RouteCollection $route
     $routes->post('data-forms/review/(:num)/validate', 'DataFormReviewController::validateSubmission/$1', ['filter' => 'role:system_administrator,ppdo_administrator,ppdo_reviewer']);
     $routes->post('data-forms/review/(:num)/return', 'DataFormReviewController::returnForCorrection/$1', ['filter' => 'role:system_administrator,ppdo_administrator,ppdo_reviewer']);
     $routes->post('data-forms/review/(:num)/publish', 'DataFormReviewController::publish/$1', ['filter' => 'role:system_administrator,ppdo_administrator,ppdo_approver']);
+$routes->post('data-forms/review/(:num)/sync-linked', 'DataFormReviewController::syncLinked/$1', ['filter' => 'role:system_administrator,ppdo_administrator,ppdo_approver']);
 
     // The table register and its questions (administrators)
     $routes->group('admin/data-forms', ['filter' => 'role:system_administrator,ppdo_administrator'], static function (RouteCollection $routes): void {
