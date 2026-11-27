@@ -4,6 +4,12 @@
 
 BPDD is a planning data repository for validated, source-attributed provincial development information. It is not a replacement for PSA, CBMS, DILG, national-agency, procurement, budgeting, accounting, or project-management systems.
 
+## Operating documents
+
+- [Handoff](handoff.md) — current state, ownership, known gaps and runbook
+- [Live checklist](checklist.md) — prioritised go-live and operations checks
+- [Hostinger deployment guide](docs/deploy-hostinger.md)
+
 ## Current implementation
 
 The initial increment provides a CodeIgniter 4.7.4 application shell, environment-driven MySQL/MariaDB connection, core catalogs and observation schema, six sector and cross-cutting tag records, a PPDO office and province-level geography placeholder without an invented PSGC code, first administrator bootstrap command, catalog/user administration with editable roles and office assignments, cross-cutting tag administration with indicator assignment, dashboard reminders for closing periods, unsent required tables and ageing reviews, printable PDF reports for published tables and observations, a restricted-data register limited to the administrator and data protection officer with audited exports, geography import (CSV or GeoJSON) and a boundary map, database and upload backups with a guarded CLI restore, export approvals for confidential and restricted downloads, an audit-log viewer, an email notification outbox, a project register with source documents, anonymous pages for published observations, tag filters on the observation list, office-scoped observation entry, revision snapshots, review/return/validation/publication actions, role and data-classification checks, sign-in throttling, audit events, framework error pages, CSV and Excel template/import/export with row-level validation and error reports, and a data-table module of administrator-defined questions with submission, review and publication.

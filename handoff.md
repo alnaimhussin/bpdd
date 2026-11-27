@@ -1,0 +1,338 @@
+# BPDD Handoff
+
+**Project:** Basilan Provincial Development Data Bank (BPDD)  
+**Handoff date:** 28 November 2026  
+**Live site:** https://bpdd.basilan.gov.ph/  
+**Repository:** private GitHub repository `alnaimhussin/bpdd`, branch `main`  
+**Stack:** CodeIgniter 4.7.4, PHP 8.3/8.4, MySQL 8, Bootstrap/AdminLTE, Leaflet, Chart.js  
+**Database prefix:** `bpdd_`
+
+This handoff records the current state, the operational setup, the known gaps, and the work the next owner should do first. It is not a substitute for the formal data-protection and records-retention approvals of the Provincial Government of Basilan.
+
+---
+
+## 1. What the system does
+
+BPDD is a source-attributed provincial development data bank. It brings together:
+
+- **Sectors → sub-sectors → indicators → observations**
+- **Data tables** built from questions/columns, filled by offices, checked, submitted, reviewed, validated and published
+- **Projects** with funding, schedule, accomplishment and source documents
+- **Maps** — a PDPFP/PDIP map register plus imported geographic boundaries over OpenStreetMap
+- **Cross-cutting tags** — GAD/GESI, climate adaptation, DRRM, SDGs, vulnerable groups, peace sensitivity, municipal equity and underserved communities
+- **Reports** — overview, data dashboard, summary report, submission progress, data register report, print/PDF and CSV/Excel exports
+- **Governance** — role-based access, classification (public/internal/confidential/restricted), export approvals, audit log, revision history and backups
+
+### Working chain
+
+`Register table → define questions → office fills rows → validate → submit → PPDO review → validate → approve/publish → reports`
+
+A data-table question can be linked to an indicator. When the table is published, numeric linked answers become **draft observations** (subject to geography and office assignment). The review screen also has **Sync linked values** for links added after publication.
+
+---
+
+## 2. Environments and access
+
+### Live
+
+- URL: `https://bpdd.basilan.gov.ph/`
+- Host: Hostinger, SSH + MySQL
+- Deploy path: `domains/bpdd.basilan.gov.ph/public_html/`  
+  (overridable with repository variable `TARGET_DIR`)
+- PHP: 8.3/8.4; required extensions include `intl`, `mbstring`, `mysqli`, `zip`, `gd`, `dom`, `xml`
+- HTTPS and secure session cookies enabled
+- Admin initial username: `administrator` — **change the password immediately if still the migration password**
+
+### Local
+
+- WAMP path: `D:\wamp64\www\bpdd`
+- Local URL: `http://localhost/bpdd/`
+- Local MySQL database: `bpdd`; test database: `bpdd_test`
+- Local PHP CLI: 8.4
+- Test suite: PHPUnit 11
+
+### Repository and deployment
+
+- GitHub: private `alnaimhussin/bpdd`
+- Workflows:
+  - `.github/workflows/ci.yml` — lint + PHPUnit against MySQL
+  - `.github/workflows/deploy.yml` — SSH/rsync deploy, writes production `.env`, runs migrations, smoke-tests `/login`
+  - `.github/workflows/backup.yml` — nightly `php spark bpdd:backup` and off-server artifact upload
+- Deployment secrets held only in GitHub Actions: `SSH_HOST`, `SSH_USERNAME`, `SSH_PRIVATE_KEY`, `SSH_HOST_KEY`, `SSH_PORT` (optional), `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `ENCRYPTION_KEY`
+- Never commit `.env`; production `.env` lives on the server only.
+
+---
+
+## 3. Current inventory (live snapshot, 28 Nov 2026)
+
+| Item | Count |
+|---|---:|
+| Sectors | 6 |
+| Sub-sectors | 20 |
+| Offices (including ICT Division) | 26 |
+| Active indicators | 29 |
+| Indicator observations | 57, mostly drafts |
+| Reporting periods | 1 — 2026 Annual |
+| Cross-cutting tags | 8 |
+| Indicator-tag assignments | 48 |
+| Data tables | 55 |
+| Published table submissions | 3 |
+| Rows in published tables | 28 |
+| Projects | 0 |
+| Maps | 63 |
+| Maps with uploaded image | about 10; most still missing |
+| Geographic units | 269 |
+| Units with boundaries drawn | 268 of 269 |
+| User accounts | 59 |
+
+Verify these counts on the **Dashboard**, **Data register report** and **Geography map** before quoting them in an official report; users may add records after this handoff.
+
+### Important data context
+
+- Most of the 57 indicator observations are **drafts** from the migration/sample load. They are not official until reviewed and published.
+- Only **3 table submissions** are published. The remaining tables are registered templates with little or no data.
+- The **5 local sample projects were not migrated**; live projects are 0.
+- One geographic unit has no boundary geometry: **268 of 269**.
+- All map records currently show **ICT Division** as the responsible office/Source. That reflects the requested setup, not a completed map-by-map ownership review.
+
+---
+
+## 4. What works
+
+- Sign-in, role routing and office-scoped access
+- CSRF protection, login throttling (5 attempts / 10-minute lockout), secure production cookies
+- Classification and restricted-data access rules
+- Export approval workflow for confidential/restricted downloads
+- Observation entry, edit, validation, publication, revision snapshots and audit events
+- Data-table versioning, CSV/Excel templates, upload checks, row storage and workflow
+- Linked table values into indicator observations (publish + manual sync)
+- Automatic TOTAL rows, including comma formatting, currency formatting (`PHP 1,234.50`) and percentage averaging
+- Cross-cutting tag administration, indicator tagging, dashboard tag totals, summary tag table, data-register tag filter/column/CSV/print
+- Map register with responsible office as Source, image upload/serve and geography boundaries
+- Summary report, data dashboard, submission progress, data register report, print/PDF/CSV
+- User guide, 18-slide presentation, printable help
+- CI and production deployment through GitHub Actions
+- Server-side backup command
+
+---
+
+## 5. Known gaps and risks
+
+### P0 — fix before expanding use
+
+1. **Credential hygiene**
+   - The first administrator and 58 migrated accounts were created with the development/temporary password. Many accounts still have `must_change_password = 1`.
+   - Force a password change for every account; verify no account still uses `password` or `administrator`.
+   - Store the live admin password in the approved password manager, not in the repository or chat.
+
+2. **Backups are only half working**
+   - The nightly `bpdd:backup` command **does create** a ZIP on the server.
+   - The GitHub Actions step **“Upload the backup artifact” fails** with `Artifact storage quota has been hit` (27 Nov 2026). There is currently no confirmed off-server copy from the workflow.
+   - Free/raise the GitHub artifact quota or send the ZIP to a separate approved storage location. Confirm Hostinger’s own backups are enabled.
+   - Restore a ZIP into a test database before relying on it.
+
+3. **Data ownership and office assignments**
+   - Indicator-to-office assignments must match the office that actually supplies the data. The Out of School Youth indicator is assigned to PSWDO while its table is supplied by PVO; the system now attributes linked values to the indicator’s assigned office, but the business ownership should be agreed and documented.
+   - Review all **indicator_office_assignments**, data-table **owner_office_id** values and map responsible offices.
+
+4. **Official data is still mostly sample/unpublished**
+   - 57 observations, mostly drafts.
+   - 3 published table submissions.
+   - 55 tables, most empty.
+   - Do not present the current counts as an official provincial statistical release.
+
+5. **Map images and map ownership**
+   - Most of the 63 maps have no uploaded image.
+   - All maps are attributed to ICT Division. Decide the **data owner** for each PDPFP/PDIP map and update the responsible office.
+
+### P1 — next improvement cycle
+
+6. **Table content needs an official PDPFP/PDIP review**
+   - Headings were corrected from the source document, but many templates still contain La Union-derived structure and sample figures.
+   - Verify each table’s title, headings, units, geography and source against the approved Basilan PDPFP/PDIP.
+   - The Out of School Youth table is a useful test case: its City column should be a **Geography** question, not Text, and its supplying office should be clarified.
+
+7. **Totals semantics**
+   - Totals are computed for display/print and are not stored as rows.
+   - Percentage totals are **unweighted averages**. If a weighted growth rate or weighted share is required, add a weight column and a stated formula.
+   - CSV/Excel exports keep raw values and do not include the computed TOTAL row.
+
+8. **Linked indicator edge cases**
+   - Linked values require a geography and an office assignment.
+   - A link added after publication requires **Sync linked values** on the review page.
+   - Draft observations still need the normal observation validation/publication workflow.
+
+9. **Cross-cutting tags are indicator-only**
+   - Tags are not attached to maps or projects.
+   - Summary report shows tag totals but does not have a global tag filter.
+   - Dashboard shows a tag table but charts are not filtered by tag.
+
+10. **Backup/restore and monitoring**
+    - No confirmed alert when backup or deploy fails.
+    - No routine restore drill.
+    - No off-server storage outside GitHub artifacts.
+
+11. **Email and scheduled reminders**
+    - SMTP settings and cron for `bpdd:remind` / `bpdd:mail` must be confirmed on Hostinger.
+    - The Mail queue is not useful until outbound mail is configured and tested.
+
+12. **Performance and scale**
+    - Geography geometry is stored in MySQL and rendered client-side.
+    - Report/data queries should be load-tested with realistic row counts.
+    - No pagination issue at current volume, but totals over 100,000 rows are loaded for display totals.
+
+### P2 — quality, accessibility and product depth
+
+13. No formal accessibility audit; color/contrast and keyboard behavior should be tested.
+14. English only; no Filipino/local-language labels.
+15. No staging environment; changes go from local to live.
+16. No browser/E2E test suite; tests are PHPUnit and CI-based.
+17. One reporting period only; no trend/historical comparison views.
+18. Projects are not migrated and project data is minimal.
+19. Map code numbering is manual; adding a map in the middle of the sequence requires a controlled renumber.
+20. Uploaded files need a malware-scanning policy; MIME/type checks exist, but that is not antivirus.
+21. Data retention, records disposal and restricted-data custody require formal approval.
+22. Public pages have no rate limiting or CDN/WAF beyond Hostinger.
+
+---
+
+## 6. Suggested roadmap
+
+### First 72 hours
+
+1. Rotate admin and all temporary passwords; record who has which role.
+2. Fix the backup artifact failure and prove a restore.
+3. Confirm Hostinger cron/SMTP; send a test mail.
+4. Review office assignments for PPDO, PSWDO, PVO and all indicator owners.
+5. Decide whether sample observations/submissions stay or are replaced with official Basilan data.
+
+### First two weeks
+
+1. Validate the 55 table templates against the official PDPFP/PDIP.
+2. Define the responsible office for each of the 63 maps and upload the images.
+3. Complete the missing 269th geography boundary.
+4. Publish or discard the 57 draft observations with the responsible offices.
+5. Add a tag filter to the summary report and dashboard charts.
+6. Decide whether to migrate the 5 sample projects or create official project records.
+
+### Next quarter
+
+1. Add weighted percentage support and export totals.
+2. Add staging, browser tests and restore drills.
+3. Extend tags to projects/maps if cross-cutting reporting requires it.
+4. Add historical reporting periods and trend views.
+5. Formalize data protection, retention and access-review procedures.
+
+---
+
+## 7. Operations runbook
+
+### Deploy
+
+Push to `main`; the deploy workflow:
+
+1. installs Composer production dependencies,
+2. writes the production `.env` from GitHub secrets,
+3. rsyncs to `TARGET_DIR`,
+4. creates/repairs `writable/` directories,
+5. runs `php spark migrate`,
+6. checks `/login`.
+
+Manual deployment should use the same steps; never upload `.env` from local.
+
+### Migrations
+
+```bash
+php spark migrate
+php spark migrate:status
+```
+
+Take a database backup first. The live workflow runs migrations automatically; for a manual release, run them over SSH.
+
+### Backup
+
+```bash
+cd ~/domains/bpdd.basilan.gov.ph/public_html
+php spark bpdd:backup
+```
+
+Backups are written to `writable/backups/`. Copy them off-server. Restore with `php spark bpdd:restore` on a test copy first.
+
+### Logs and failures
+
+```bash
+tail -100 writable/logs/log-$(date +%F).log
+php spark routes
+php spark migrate:status
+```
+
+GitHub Actions runs and artifacts are the first place to check deploy/backup failures.
+
+### Smoke test after deploy
+
+- `/login` loads over HTTPS
+- admin can sign in
+- dashboard counts
+- one table page, one map page, one report page
+- print/PDF/CSV
+- export approval for a restricted file
+- `.env` is not downloadable
+
+---
+
+## 8. Testing
+
+- CI: `.github/workflows/ci.yml` runs PHP lint and PHPUnit against MySQL 8.
+- Local test DB: `bpdd_test`; configure `tests/bootstrap.php`.
+- Current test areas include access rules, data forms, totals, display formatting, backup/restore, encryption, mail settings and code generation.
+- Add browser-level tests for sign-in, table entry, publish, maps and print views.
+- Do not treat the sample data as a test fixture for production.
+
+```bash
+php vendor/phpunit/phpunit/phpunit --no-coverage
+```
+
+---
+
+## 9. Important file map
+
+| Path | Purpose |
+|---|---|
+| `app/Controllers/` | Workflow, reports, maps, catalog, admin |
+| `app/Models/` | Forms, submissions, users, indicators |
+| `app/Libraries/FormUploader.php` | Table checks, imports, exports |
+| `app/Libraries/FormTotals.php` | TOTAL row calculations |
+| `app/Libraries/Display.php` | Number/currency/observation formatting |
+| `app/Libraries/TagSummary.php` | Cross-cutting tag totals |
+| `app/Views/data_forms/` | Table entry and review |
+| `app/Views/data_tables/` | Published tables and print |
+| `app/Views/reports/` | Summary, register and observation print/PDF |
+| `app/Views/presentation/` | 18-slide Briefing |
+| `app/Views/help/guide.php` | User guide |
+| `app/Database/Migrations/` | Schema, catalog seeds and data fixes |
+| `.github/workflows/` | CI, deploy and backup |
+| `docs/deploy-hostinger.md` | Deployment runbook |
+| `env.production.example` | Production `.env` template |
+
+---
+
+## 10. Cautions and decisions to preserve
+
+- **Do not** put `.env`, database passwords, SSH keys, encryption keys or backup archives in Git.
+- The live repository and backup artifacts contain personal data; keep them private.
+- `TOTAL` is a display flag, not a stored row. Percentage totals are averages, not weighted rates.
+- Geography answers are stored as place names while the row keeps `geography_id`.
+- Linked table values become **draft** observations; they must go through review/publication.
+- Map Source means **responsible office**, not source document/page.
+- The presentation and guide are maintained in the repository; update both when behavior changes.
+
+---
+
+## 11. Ownership
+
+- **Business owner:** Provincial Planning and Development Office (PPDO)
+- **Platform/development:** Information Communication Technology (ICT) Division
+- **Data protection:** Data Protection Officer
+- **Hosting and database:** Hostinger account owner / ICT
+
+Replace this section with named individuals, contact details and an escalation path during the formal turnover.
