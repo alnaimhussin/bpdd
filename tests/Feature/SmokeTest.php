@@ -36,9 +36,9 @@ final class SmokeTest extends CIUnitTestCase
         $this->assertSame('BPDD', $payload['app'] ?? null);
     }
 
-    public function testRootRedirectsToDashboard(): void
+    public function testGuestRootRedirectsToLogin(): void
     {
-        $this->get('/')->assertRedirectTo(site_url('dashboard'));
+        $this->get('/')->assertRedirectTo(site_url('login'));
     }
 
     public function testLoginPageRendersWithCsrfToken(): void
