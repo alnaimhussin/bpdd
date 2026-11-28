@@ -13,7 +13,11 @@ $routes->setTranslateURIDashes(false);
 $routes->set404Override();
 $routes->setAutoRoute(false);
 
-$routes->get('/', static fn () => redirect()->to(site_url('dashboard')));
+$routes->get('/', static function () {
+    return session()->get('bpdd_user')
+        ? redirect()->to(site_url('dashboard'))
+        : redirect()->to(site_url('login'));
+});
 $routes->get('health', static fn () => service('response')->setJSON(['status' => 'ok', 'app' => 'BPDD']));
 $routes->get('login', 'AuthController::login');
 $routes->post('login', 'AuthController::attempt');
