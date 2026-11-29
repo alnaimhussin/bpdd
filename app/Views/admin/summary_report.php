@@ -7,10 +7,24 @@
         <p class="muted">A one-page summary of tables, submissions, rows and maps by sector and status.</p>
     </div>
     <div class="form-actions" style="margin-top:0">
-        <a class="button secondary" href="<?= site_url('summary-report.pdf') ?>">Download PDF</a>
+        <a class="button secondary" href="<?= site_url('summary-report.pdf' . ($tagId > 0 ? '?tag_id=' . (int) $tagId : '')) ?>">Download PDF</a>
         <button type="button" class="button primary" onclick="window.print()">Print</button>
     </div>
 </div>
+
+<section class="panel">
+    <form method="get" action="<?= site_url('summary-report') ?>" class="form-actions" style="justify-content:flex-start;margin:0">
+        <label style="max-width:360px;">Cross-cutting tag
+            <select name="tag_id">
+                <option value="">All indicators</option>
+                <?php foreach ($tags as $tag): ?><option value="<?= (int) $tag['id'] ?>" <?= (int) $tagId === (int) $tag['id'] ? 'selected' : '' ?>><?= esc($tag['name']) ?></option><?php endforeach ?>
+            </select>
+        </label>
+        <button class="button secondary">Apply</button>
+        <?php if ($tagId > 0): ?><a class="button secondary compact" href="<?= site_url('summary-report') ?>">Clear</a><?php endif ?>
+    </form>
+    <?php if ($tagId > 0): ?><p class="muted small-note" style="padding:10px 20px 0;">Tables and indicators are filtered by <strong><?= esc($selectedTag ?? 'tag') ?></strong>. Maps are not tagged and remain unfiltered.</p><?php endif ?>
+</section>
 
 <section class="panel">
     <?= $this->include('reports/summary_content') ?>

@@ -28,12 +28,19 @@ class SummaryReportController extends BaseController
     private function data(): array
     {
         $db = db_connect();
+        $tagId = (int) ($this->request->getGet('tag_id') ?? 0);
+        $tags = $db->table('cross_cutting_tags')->select('id, name')->orderBy('name')->get()->getResultArray();
         $formsTable = $db->prefixTable('data_forms');
         $submissionsTable = $db->prefixTable('form_submissions');
         $rowsTable = $db->prefixTable('form_rows');
         $sectorsTable = $db->prefixTable('sectors');
         $mapsTable = $db->prefixTable('maps');
+        $columnsTable = $db->prefixTable('form_columns');
+        $indicatorTags = $db->prefixTable('indicator_tags');
 
+        $formTagSql = $tagId > 0
+            ? " AND EXISTS (SELECT 1 FROM {$columnsTable} fc JOIN {$indicatorTags} it ON it.indicator_id = fc.linked_indicator_id WHERE fc.form_id = f.id AND it.tag_id = ?)"
+            : '';
         $forms = $db->query(
             "SELECT f.id, COALESCE(s.name, 'Unassigned') AS sector_name,
                     (SELECT COUNT(*) FROM {$submissionsTable} fs WHERE fs.form_id = f.id) AS submissions,
@@ -43,7 +50,9 @@ class SummaryReportController extends BaseController
                     (SELECT fs3.workflow_status FROM {$submissionsTable} fs3
                       WHERE fs3.form_id = f.id ORDER BY fs3.id DESC LIMIT 1) AS last_status
              FROM {$formsTable} f
-             LEFT JOIN {$sectorsTable} s ON s.id = f.sector_id"
+             LEFT JOIN {$sectorsTable} s ON s.id = f.sector_id
+             WHERE 1 = 1 {$formTagSql}",
+            $tagId > 0 ? [$tagId] : []
         )->getResultArray();
 
         $maps = $db->query(
@@ -54,21 +63,38 @@ class SummaryReportController extends BaseController
         )->getResultArray();
         $indicatorsTable = $db->prefixTable('indicators');
         $observationsTable = $db->prefixTable('indicator_observations');
-        $indicatorSectors = $db->query(
-            "SELECT s.name AS sector,
-                    COUNT(i.id) AS indicators,
-                    COALESCE(SUM(i.is_active), 0) AS active_indicators,
-                    (SELECT COUNT(*) FROM {$observationsTable} o
-                       JOIN {$indicatorsTable} i2 ON i2.id = o.indicator_id
-                       WHERE i2.sector_id = s.id) AS observations,
-                    (SELECT COUNT(*) FROM {$observationsTable} o2
-                       JOIN {$indicatorsTable} i3 ON i3.id = o2.indicator_id
-                       WHERE i3.sector_id = s.id AND o2.workflow_status = 'published') AS published_observations
-             FROM {$sectorsTable} s
-             LEFT JOIN {$indicatorsTable} i ON i.sector_id = s.id
-             GROUP BY s.id, s.name, s.sort_order
-             ORDER BY s.sort_order"
-        )->getResultArray();
+        if ($tagId > 0) {
+            $indicatorSectors = $db->query(
+                "SELECT s.name AS sector,
+                        COUNT(DISTINCT i.id) AS indicators,
+                        COUNT(DISTINCT CASE WHEN i.is_active = 1 THEN i.id END) AS active_indicators,
+                        COUNT(DISTINCT o.id) AS observations,
+                        COUNT(DISTINCT CASE WHEN o.workflow_status = 'published' THEN o.id END) AS published_observations
+                 FROM {$sectorsTable} s
+                 JOIN {$indicatorsTable} i ON i.sector_id = s.id
+                 JOIN {$indicatorTags} it ON it.indicator_id = i.id AND it.tag_id = ?
+                 LEFT JOIN {$observationsTable} o ON o.indicator_id = i.id
+                 GROUP BY s.id, s.name, s.sort_order
+                 ORDER BY s.sort_order",
+                [$tagId]
+            )->getResultArray();
+        } else {
+            $indicatorSectors = $db->query(
+                "SELECT s.name AS sector,
+                        COUNT(i.id) AS indicators,
+                        COALESCE(SUM(i.is_active), 0) AS active_indicators,
+                        (SELECT COUNT(*) FROM {$observationsTable} o
+                           JOIN {$indicatorsTable} i2 ON i2.id = o.indicator_id
+                           WHERE i2.sector_id = s.id) AS observations,
+                        (SELECT COUNT(*) FROM {$observationsTable} o2
+                           JOIN {$indicatorsTable} i3 ON i3.id = o2.indicator_id
+                           WHERE i3.sector_id = s.id AND o2.workflow_status = 'published') AS published_observations
+                 FROM {$sectorsTable} s
+                 LEFT JOIN {$indicatorsTable} i ON i.sector_id = s.id
+                 GROUP BY s.id, s.name, s.sort_order
+                 ORDER BY s.sort_order"
+            )->getResultArray();
+        }
 
         $indicatorTotals = ['indicators' => 0, 'active' => 0, 'observations' => 0, 'published' => 0];
         foreach ($indicatorSectors as $row) {
@@ -79,7 +105,16 @@ class SummaryReportController extends BaseController
         }
 
         $statusCounts = [];
-        foreach ($db->table('form_submissions')->select('workflow_status, COUNT(*) AS total')->groupBy('workflow_status')->get()->getResultArray() as $row) {
+        $statusSql = "SELECT fs.workflow_status, COUNT(*) AS total
+                      FROM {$submissionsTable} fs
+                      WHERE 1 = 1";
+        $statusParams = [];
+        if ($tagId > 0) {
+            $statusSql .= " AND EXISTS (SELECT 1 FROM {$columnsTable} fc JOIN {$indicatorTags} it ON it.indicator_id = fc.linked_indicator_id WHERE fc.form_id = fs.form_id AND it.tag_id = ?)";
+            $statusParams[] = $tagId;
+        }
+        $statusSql .= ' GROUP BY fs.workflow_status';
+        foreach ($db->query($statusSql, $statusParams)->getResultArray() as $row) {
             $statusCounts[$row['workflow_status']] = (int) $row['total'];
         }
         $statusOrder = ['draft', 'submitted', 'validated', 'returned_for_correction', 'published'];
@@ -144,6 +179,9 @@ class SummaryReportController extends BaseController
             'mapTypes' => $mapTypes,
             'statusRows' => $statusRows,
             'tagRows' => \App\Libraries\TagSummary::rows($db),
+            'tags' => $tags,
+            'tagId' => $tagId,
+            'selectedTag' => $tagId > 0 ? ($db->table('cross_cutting_tags')->select('name')->where('id', $tagId)->get()->getRowArray()['name'] ?? null) : null,
         ];
     }
 }

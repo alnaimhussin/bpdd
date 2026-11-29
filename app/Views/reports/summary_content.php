@@ -1,7 +1,8 @@
 <div class="summary-report">
     <div class="summary-brand">Provincial Government of Basilan · Basilan Provincial Development Data Bank</div>
     <h1>Summary report</h1>
-    <p class="summary-sub">Data tables, submissions, rows and maps as of <?= esc($generatedAt) ?></p>
+    <p class="summary-sub">Data tables, submissions, rows and maps as of <?= esc($generatedAt) ?><?php if (! empty($selectedTag)): ?> · Cross-cutting tag: <strong><?= esc($selectedTag) ?></strong><?php endif ?></p>
+    <?php if (! empty($selectedTag)): ?><p class="summary-note">Tables and indicators are filtered by this tag. Maps are not tagged.</p><?php endif ?>
 
     <div class="summary-metrics">
         <div><span>Data tables</span><strong><?= number_format($counts['tables']) ?></strong></div>

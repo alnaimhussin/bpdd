@@ -15,12 +15,19 @@ class DataDashboardController extends BaseController
     public function index()
     {
         $db = db_connect();
+        $tagId = (int) ($this->request->getGet('tag_id') ?? 0);
+        $tags = $db->table('cross_cutting_tags')->select('id, name')->orderBy('name')->get()->getResultArray();
 
         $formsTable = $db->prefixTable('data_forms');
         $submissionsTable = $db->prefixTable('form_submissions');
         $rowsTable = $db->prefixTable('form_rows');
         $sectorsTable = $db->prefixTable('sectors');
+        $columnsTable = $db->prefixTable('form_columns');
+        $indicatorTags = $db->prefixTable('indicator_tags');
 
+        $tagSql = $tagId > 0
+            ? " AND EXISTS (SELECT 1 FROM {$columnsTable} fc JOIN {$indicatorTags} it ON it.indicator_id = fc.linked_indicator_id WHERE fc.form_id = f.id AND it.tag_id = ?)"
+            : '';
         $forms = $db->query(
             "SELECT f.id, f.code, f.title, f.status,
                     COALESCE(s.name, 'Unassigned') AS sector_name,
@@ -32,11 +39,16 @@ class DataDashboardController extends BaseController
                       WHERE fs3.form_id = f.id ORDER BY fs3.id DESC LIMIT 1) AS last_status
              FROM {$formsTable} f
              LEFT JOIN {$sectorsTable} s ON s.id = f.sector_id
-             ORDER BY f.code"
+             WHERE 1 = 1 {$tagSql}
+             ORDER BY f.code",
+            $tagId > 0 ? [$tagId] : []
         )->getResultArray();
 
         $officesTable = $db->prefixTable('offices');
         $periodsTable = $db->prefixTable('reporting_periods');
+        $submittedTagSql = $tagId > 0
+            ? "AND EXISTS (SELECT 1 FROM {$columnsTable} fc JOIN {$indicatorTags} it ON it.indicator_id = fc.linked_indicator_id WHERE fc.form_id = f.id AND it.tag_id = ?)"
+            : '';
         $submittedTables = $db->query(
             "SELECT s.id, s.workflow_status, s.submitted_at, f.code, f.title,
                     o.name AS office_name, p.label AS period_label,
@@ -46,7 +58,9 @@ class DataDashboardController extends BaseController
              LEFT JOIN {$officesTable} o ON o.id = s.office_id
              LEFT JOIN {$periodsTable} p ON p.id = s.period_id
              WHERE s.id = (SELECT MAX(s2.id) FROM {$submissionsTable} s2 WHERE s2.form_id = s.form_id)
-             ORDER BY s.id DESC"
+               {$submittedTagSql}
+             ORDER BY s.id DESC",
+            $tagId > 0 ? [$tagId] : []
         )->getResultArray();
         $maps = $db->table('maps m')
             ->select('m.id, m.code, m.title, m.map_type, m.image_path, m.is_active, COALESCE(s.name, \'Unassigned\') AS sector_name')
@@ -68,12 +82,17 @@ class DataDashboardController extends BaseController
             $statusChart[$status] = $statusCounts[$status] ?? 0;
         }
 
-        $tableSectorRows = $db->table('data_forms f')
+        $tableSectorQuery = $db->table('data_forms f')
             ->select('COALESCE(s.name, \'Unassigned\') AS label, COUNT(*) AS total')
-            ->join('sectors s', 's.id = f.sector_id', 'left')
-            ->groupBy('label')
-            ->orderBy('label')
-            ->get()->getResultArray();
+            ->join('sectors s', 's.id = f.sector_id', 'left');
+        if ($tagId > 0) {
+            $tableSectorQuery->where(
+                "EXISTS (SELECT 1 FROM {$columnsTable} fc JOIN {$indicatorTags} it ON it.indicator_id = fc.linked_indicator_id WHERE fc.form_id = f.id AND it.tag_id = {$tagId})",
+                null,
+                false
+            );
+        }
+        $tableSectorRows = $tableSectorQuery->groupBy('label')->orderBy('label')->get()->getResultArray();
         $mapSectorRows = $db->table('maps m')
             ->select('COALESCE(s.name, \'Unassigned\') AS label, COUNT(*) AS total')
             ->join('sectors s', 's.id = m.sector_id', 'left')
@@ -86,7 +105,7 @@ class DataDashboardController extends BaseController
             $rowsCollected += (int) $form['rows_count'];
         }
 
-        $chartTables = $this->publishedTables();
+        $chartTables = $this->publishedTables($tagId);
         usort($chartTables, static fn ($a, $b) => $b['rows'] <=> $a['rows']);
         $initialChart = $chartTables === []
             ? ['labels' => [], 'values' => [], 'note' => 'No data table has a published submission yet.']
@@ -105,6 +124,8 @@ class DataDashboardController extends BaseController
             'chartTables' => $chartTables,
             'initialChart' => $initialChart,
             'tagRows' => \App\Libraries\TagSummary::rows($db),
+            'tags' => $tags,
+            'tagId' => $tagId,
             'counts' => [
                 'tables' => count($forms),
                 'submissions' => array_sum($statusCounts),
@@ -127,16 +148,24 @@ class DataDashboardController extends BaseController
     /**
      * Published tables with their numeric questions, newest submission first.
      */
-    private function publishedTables(): array
+    private function publishedTables(int $tagId = 0): array
     {
         $db = db_connect();
         $submissions = $db->table('form_submissions fs')
             ->select('fs.id, fs.form_id, fs.version_no, f.code, f.title, p.label AS period_label')
             ->join('data_forms f', 'f.id = fs.form_id')
             ->join('reporting_periods p', 'p.id = fs.period_id', 'left')
-            ->where('fs.workflow_status', 'published')
-            ->orderBy('fs.id', 'DESC')
-            ->get()->getResultArray();
+            ->where('fs.workflow_status', 'published');
+        if ($tagId > 0) {
+            $columns = $db->prefixTable('form_columns');
+            $indicatorTags = $db->prefixTable('indicator_tags');
+            $submissions->where(
+                "EXISTS (SELECT 1 FROM {$columns} fc JOIN {$indicatorTags} it ON it.indicator_id = fc.linked_indicator_id WHERE fc.form_id = f.id AND it.tag_id = {$tagId})",
+                null,
+                false
+            );
+        }
+        $submissions = $submissions->orderBy('fs.id', 'DESC')->get()->getResultArray();
 
         $latest = [];
         foreach ($submissions as $submission) {

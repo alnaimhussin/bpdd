@@ -25,6 +25,20 @@ $pct = static fn (int $part, int $total): int => $total > 0 ? (int) round($part 
     <a class="button secondary" href="<?= site_url('admin/data-forms') ?>">Open table register</a>
 </div>
 
+<section class="panel">
+    <form method="get" action="<?= site_url('data-dashboard') ?>" class="form-actions" style="justify-content:flex-start;margin:0">
+        <label style="max-width:360px;">Cross-cutting tag
+            <select name="tag_id">
+                <option value="">All tables</option>
+                <?php foreach ($tags as $tag): ?><option value="<?= (int) $tag['id'] ?>" <?= (int) $tagId === (int) $tag['id'] ? 'selected' : '' ?>><?= esc($tag['name']) ?></option><?php endforeach ?>
+            </select>
+        </label>
+        <button class="button secondary">Apply</button>
+        <?php if ($tagId > 0): ?><a class="button secondary compact" href="<?= site_url('data-dashboard') ?>">Clear</a><?php endif ?>
+    </form>
+    <?php if ($tagId > 0): ?><p class="muted small-note" style="padding:10px 20px 0;">Tables and table charts are filtered by this tag. Maps are not tagged and remain unfiltered.</p><?php endif ?>
+</section>
+
 <section class="metric-grid">
     <article class="metric"><span>Data tables</span><strong><?= number_format($counts['tables']) ?></strong><small>Registered forms</small></article>
     <article class="metric"><span>Table submissions</span><strong><?= number_format($counts['submissions']) ?></strong><small>All workflow states</small></article>
