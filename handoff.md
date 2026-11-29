@@ -124,7 +124,7 @@ Verify these counts on the **Dashboard**, **Data register report** and **Geograp
    - The administrator password was rotated on 29 Nov 2026; the old password is refused and the new one works.
    - 57 accounts still accepted the shared temporary password `password`; all 57 were disabled and their password hashes were replaced on 29 Nov 2026.
    - A full post-cleanup run matched **0** accounts for either the shared password or the old administrator password.
-   - Two accounts remain active: `administrator` and the PPDO administrator; reactivate others only with a unique temporary password and forced change.
+   - Two accounts remain active: confirm they are the intended `administrator` and PPDO administrator; reactivate others only with a unique temporary password and forced change.
    - Store the live admin password in the approved password manager, not in the repository or chat.
 
 2. **Backup restore is not yet proven**
