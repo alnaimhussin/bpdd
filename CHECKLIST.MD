@@ -1,0 +1,228 @@
+# BPDD CHECKLIST
+
+**Basilan Provincial Development Data Bank — live checklist**
+**Status date:** 29 November 2026
+**Live site:** https://bpdd.basilan.gov.ph/
+**Repository:** private `alnaimhussin/bpdd`, branch `main`
+**Latest deployed commit:** `9eda313` at the time of this update
+
+This is the working control sheet for gaps, missing work and suggested improvements. It is also the go-live checklist.
+
+**How to maintain it**
+
+- `[ ]` open
+- `[x]` done
+- `[!]` known failure or blocker
+- When something is finished, tick it and add a row to **Update log** with the date and commit/deploy reference.
+- Do not delete closed items; mark them done so the history stays visible.
+- Reopen an item if it regresses.
+
+---
+
+## 0. Current snapshot
+
+| Item | Count / state |
+|---|---:|
+| Live site | 200 at `/login` |
+| Sectors | 6 |
+| Sub-sectors | 20 |
+| Offices | 26 |
+| Active indicators | 29 |
+| Observations | 57, mostly drafts |
+| Data tables | 55 |
+| Published table submissions | 3 |
+| Table rows | 28 |
+| Reporting periods | 1 — 2026 Annual |
+| Cross-cutting tags | 8 |
+| Indicator-tag assignments | 48 |
+| Projects | 0 live |
+| Maps | 63 |
+| Maps with images | about 10; most missing |
+| Geographic units | 269 |
+| Units with boundary geometry | 268 of 269 |
+| User accounts | 59 |
+| CI | passing |
+| Deploy | passing |
+| Nightly backup ZIP | created on server |
+| Off-site backup artifact | `[!]` failing |
+
+---
+
+## 1. P0 — close before expanding use
+
+### 1.1 Credentials and access
+
+- [ ] Change the `administrator` password if it is still the migration password.
+- [ ] Force all accounts with `must_change_password = 1` to set a new password.
+- [ ] Confirm no account still uses `password` or `administrator`.
+- [ ] Review all 59 accounts for role, office and active status.
+- [ ] Disable departed or reassigned users.
+- [ ] Confirm only formally authorised people have `system_administrator`.
+- [ ] Confirm `.env` is server-only and returns 403/404 when requested.
+- [ ] Confirm production encryption key is stored in the approved password manager.
+- [ ] Test restricted-data access with a non-DPO account.
+- [ ] Test an export approval for a confidential/restricted file.
+- [ ] Decide whether administrator MFA or IP allow-listing is required.
+
+### 1.2 Backups — known failure
+
+- [!] GitHub Actions **“Upload the backup artifact”** fails: `Artifact storage quota has been hit`.
+- [ ] Confirm the server ZIP still exists under `writable/backups/`.
+- [ ] Free/raise GitHub artifact storage or move the off-site copy to approved storage.
+- [ ] Copy one backup ZIP to a separate machine/account.
+- [ ] Restore a backup into a test database and verify tables and uploaded files.
+- [ ] Confirm Hostinger account backups are enabled.
+- [ ] Add monitoring/alerting for failed backup runs.
+- [ ] Add a monthly restore drill to the operations calendar.
+
+### 1.3 Data ownership
+
+- [ ] Agree the correct office for every indicator.
+- [ ] Correct `indicator_office_assignments` where ownership is wrong.
+- [ ] Correct each table’s supplying office.
+- [ ] Correct each map’s responsible office.
+- [ ] Resolve the PSWDO vs PVO ownership of **Number of Out of School Youth** and its table.
+
+---
+
+## 2. Gaps and missing work
+
+### 2.1 Catalog and indicators
+
+- [ ] Validate the 6 sectors, 20 sub-sectors and 29 indicators against the approved Basilan PDPFP/PDIP.
+- [ ] Check every indicator code, name, unit, definition, computation, range and classification.
+- [ ] Remove duplicates and inactive sample indicators where appropriate.
+- [ ] Review the 8 tags and 48 indicator-tag assignments.
+- [ ] Confirm only the 2026 Annual period should be open.
+
+### 2.2 Data tables
+
+- [ ] Review all 55 table templates, headings, units and sources against the source document.
+- [ ] Replace remaining La Union-derived table wording and sample figures.
+- [ ] Confirm every table has the correct supplying office.
+- [ ] Make City/Municipality questions **Geography**, not Text.
+- [ ] Link table questions to indicators where the table supplies indicator data.
+- [ ] Publish the first official table end to end.
+- [ ] Test **Sync linked values** on a published table.
+- [ ] Decide whether sample submissions/rows stay or are replaced.
+
+### 2.3 Indicator observations
+
+- [ ] Publish or discard the 57 draft observations after office validation.
+- [ ] Confirm every official observation has a source and geography.
+- [ ] Confirm observations created from tables follow the normal review/publication.
+- [ ] Review restricted observations and vault encryption.
+
+### 2.4 Maps and geography
+
+- [!] **268 of 269 geographic units have boundaries.** Complete the missing boundary.
+- [ ] Upload images for all 63 maps; only about 10 have images.
+- [ ] Assign the real responsible office to each map; all maps currently show ICT Division.
+- [ ] Review map code/title sequence after the recent renumbering.
+- [ ] Test image upload, OpenStreetMap view, print and mobile layout.
+
+### 2.5 Projects
+
+- [ ] Live projects are 0. Decide whether to migrate the 5 local sample projects or create official records.
+- [ ] If projects are used, review funding, schedule, accomplishment and source documents.
+
+### 2.6 Cross-cutting tags
+
+- [x] Tags extended to the dashboard tag table.
+- [x] Tags extended to the Summary report/PDF.
+- [x] Tag filter, Tags column and CSV/print metadata added to the Data register report.
+- [ ] Add a global tag filter to the Summary report.
+- [ ] Add tag filtering to dashboard charts.
+- [ ] Decide whether projects and maps need tags; currently only indicators are tagged.
+
+### 2.7 Totals, numbers and exports
+
+- [x] Number values use comma separators.
+- [x] Currency values use `PHP 1,234.50`.
+- [x] TOTAL rows supported on entry, published, public and printed tables.
+- [x] Percentage totals are averaged rather than summed.
+- [x] Manual Total rows are excluded from automatic totals.
+- [ ] Decide whether computed TOTAL rows should be included in CSV/Excel exports.
+- [ ] If weighted percentages are required, add a weight column and formula.
+- [ ] Document that total rows are display-only and not stored.
+
+### 2.8 Reports and UX
+
+- [ ] Open and smoke-test Summary, Data dashboard, Submission progress and Data register.
+- [ ] Print every report and check page breaks, headings and totals.
+- [ ] Test PDF/CSV/Excel downloads.
+- [ ] Test phone and tablet layouts.
+- [ ] Run accessibility/contrast and keyboard checks.
+- [x] First-open login shows no false “Cannot sign in” popup.
+- [ ] Do a final content review of the user guide and 18-slide presentation.
+
+### 2.9 Operations
+
+- [ ] Confirm GitHub deploy variables `TARGET_DIR` and `APP_URL`.
+- [ ] Confirm SSL/HTTPS redirect and secure cookies.
+- [ ] Confirm PHP version and required extensions on Hostinger.
+- [ ] Confirm `writable/` permissions after deploy.
+- [ ] Configure SMTP and send a test mail.
+- [ ] Schedule `bpdd:remind` and `bpdd:mail` if reminders/mail are used.
+- [ ] Add staging before the next major change.
+- [ ] Add browser/E2E tests for sign-in, table entry, publish, maps and print.
+- [ ] Load-test dashboard/report/map with realistic volumes.
+
+---
+
+## 3. Suggestions
+
+### First 72 hours
+
+- [ ] Rotate administrator and temporary passwords.
+- [ ] Fix off-site backup storage and prove a restore.
+- [ ] Confirm SMTP and cron.
+- [ ] Resolve indicator/table office ownership.
+- [ ] Decide the fate of the sample data.
+
+### First two weeks
+
+- [ ] Validate the 55 table templates.
+- [ ] Upload missing map images and set responsible offices.
+- [ ] Complete the 269th boundary.
+- [ ] Publish or discard draft observations.
+- [ ] Migrate or recreate the 5 projects.
+- [ ] Add tag filtering to Summary and dashboard charts.
+
+### Next quarter
+
+- [ ] Weighted percentage totals and export totals.
+- [ ] Staging environment and browser tests.
+- [ ] Formal data-retention and access-review procedure.
+- [ ] Restore drills and off-site backup monitoring.
+- [ ] Historical reporting periods and trend views.
+
+---
+
+## 4. Go-live gate
+
+- [ ] PPDO accepts the catalog and table templates.
+- [ ] Data Protection Officer accepts classification and restricted-data controls.
+- [ ] ICT accepts deployment, backups and monitoring.
+- [ ] At least one table and one observation are published end to end.
+- [ ] All P0 items are closed.
+- [ ] Sign-off dated and filed.
+
+**Signed:** ____________________  **Role:** ____________________  **Date:** __________
+
+**Signed:** ____________________  **Role:** ____________________  **Date:** __________
+
+---
+
+## 5. Update log
+
+| Date | Update | Commit / reference |
+|---|---|---|
+| 2026-11-25 | Handoff and first live checklist created | `83ed1e9` |
+| 2026-11-26 | Geography values changed from `geo:18` tokens to place names | `ad48187` |
+| 2026-11-26 | Number/currency formatting and percentage display | `9b6fd07` |
+| 2026-11-26 | Linked indicator sync and admin indicator visibility | `eb96d14`, `175b692` |
+| 2026-11-29 | First-open login popup fixed; root route now sends guests to `/login` | `9eda313` |
+| 2026-11-29 | Checklist renamed to `CHECKLIST.MD` and refreshed | this commit |
+
+**Next reviewer:** update this table when the next item is closed.
