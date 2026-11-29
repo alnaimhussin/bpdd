@@ -31,9 +31,6 @@ class RetireSharedPasswords extends BaseCommand
 
         $matched = [];
         foreach ($rows as $row) {
-            if (! (bool) $row['is_active']) {
-                continue;
-            }
             $hash = (string) $row['password_hash'];
             $reason = null;
             if ($shared !== '' && password_verify($shared, $hash)) {
@@ -63,6 +60,7 @@ class RetireSharedPasswords extends BaseCommand
         foreach ($matched as $item) {
             $row = $item['row'];
             $db->table('users')->where('id', (int) $row['id'])->update([
+                'password_hash' => password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT),
                 'is_active' => 0,
                 'must_change_password' => 1,
                 'updated_at' => date('Y-m-d H:i:s'),
