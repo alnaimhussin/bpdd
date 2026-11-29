@@ -82,9 +82,9 @@ A data-table question can be linked to an indicator. When the table is published
 | Rows in published tables | 28 |
 | Projects | 0 |
 | Maps | 63 |
-| Maps with uploaded image | about 10; most still missing |
+| Maps with uploaded image | 9 referenced images; most records still missing |
 | Geographic units | 269 |
-| Units with boundaries drawn | 268 of 269 |
+| Units with boundaries drawn | **269 of 269** |
 | User accounts | 59 active; 57 with one-time temporary passwords |
 
 Verify these counts on the **Dashboard**, **Data register report** and **Geography map** before quoting them in an official report; users may add records after this handoff.
@@ -94,7 +94,7 @@ Verify these counts on the **Dashboard**, **Data register report** and **Geograp
 - The 56 official observations are published from the PSA-sourced population table; one OSY demo observation remains an unpublished draft.
 - Only **3 table submissions** are published. The remaining tables are registered templates with little or no data.
 - Decision: the **5 [SAMPLE] projects were not migrated**; live projects remain 0 until PPDO supplies official records.
-- One geographic unit has no boundary geometry: **268 of 269**.
+- Boundary coverage is complete: the province boundary was rebuilt on 29 Nov 2026 and live geography now has **269 of 269** boundaries.
 - Map responsible offices have been assigned across PPDO, PDRRMO, OPAG, PEO, PHO, PGSO, PIO, PTO, PVET and PSWDO. PPDO still needs to formally approve the matrix.
 
 ---
@@ -130,13 +130,13 @@ Verify these counts on the **Dashboard**, **Data register report** and **Geograp
    - PPDO/HR still must confirm which accounts are needed and formally authorise the two `system_administrator` holders.
    - Store the live admin password in the approved password manager, not in the repository or chat.
 
-2. **Backup restore tested; three map files are missing**
+2. **Backup restore tested; map files recovered**
    - The latest ZIP is stored off-server as the private GitHub release asset `bpdd-backup-latest`.
    - A restore drill on 29 Nov 2026 recreated **32 tables and 1,195 rows**, exactly matching `meta.json`, in a temporary test database.
-   - Six uploaded map images were present and readable. Three map paths referenced by the database had no file in the backup.
+   - Six uploaded map images were present in the first drill; the three missing images were recovered and seeded on 29 Nov 2026, and a fresh backup now contains **9** map files.
    - The temporary test database was dropped after verification.
    - Backup failure alerts, a daily backup monitor and a monthly restore-drill issue workflow are in place.
-   - Still open: obtain the missing map files, confirm Hostinger account backups in hPanel, and add an external alert destination if GitHub issues are not monitored.
+   - Still open: confirm Hostinger account backups in hPanel and add an external alert destination if GitHub issues are not monitored.
 
 3. **Data ownership matrix needs formal sign-off**
    - A mandate-based matrix was applied on 29 Nov 2026: 29 indicators, 55 tables and 63 maps.
@@ -232,7 +232,7 @@ Verify these counts on the **Dashboard**, **Data register report** and **Geograp
 ### First two weeks
 
 1. Validate the 55 table templates against the official PDPFP/PDIP.
-2. Upload the missing map images and complete the 269th boundary.
+2. Upload the missing map images; the province boundary is complete at 269 of 269.
 3. Review the two demo submissions and the OSY demo observation.
 4. Create official project records with funding, schedule, accomplishment and source documents.
 5. Test the restricted vault with a non-production record if restricted data will be collected.

@@ -29,9 +29,9 @@ This is the control sheet for completed work and open work. **DONE** and **UNDON
 | Indicator-tag assignments | 52 |
 | Projects | 0 live |
 | Maps | 63 |
-| Maps with images | About 10; most missing |
+| Maps with images | 9 referenced images |
 | Geographic units | 269 |
-| Units with boundary geometry | 268 of 269 |
+| Units with boundary geometry | **269 of 269** |
 | User accounts | 59 active; 57 with one-time temporary passwords |
 | CI | Passing |
 | Deploy | Passing |
@@ -60,6 +60,9 @@ This is the control sheet for completed work and open work. **DONE** and **UNDON
 - [x] Restored the latest backup into a test database: **32 tables and 1,195 rows**, exact match with `meta.json`.
 - [x] Verified 6 uploaded map images were readable after restore.
 - [x] Dropped the temporary restore database after verification.
+- [x] Confirmed the latest backup contains all **9** referenced map images after recovering the three missing files.
+- [x] Recovered and seeded the three missing map images; each live map-image route returns `200 image/png`.
+- [x] Rebuilt the Basilan province boundary by dissolving 13 city/municipality geometries; live geography now has **269 of 269** boundaries.
 - [x] Added an issue alert on backup failure.
 - [x] Added a daily backup monitor for failed or stale backups.
 - [x] Added a monthly restore-drill issue workflow; first issue created and tested.
@@ -130,9 +133,7 @@ This is the control sheet for completed work and open work. **DONE** and **UNDON
 
 ### 2.3 Maps and geography
 
-- [ ] Recover or re-upload the three map image files missing from the backup.
-- [ ] Upload images for the remaining maps; only about 10 of 63 currently have images.
-- [ ] Complete the 269th geographic boundary; 268 of 269 are drawn.
+- [ ] Upload images for the remaining maps; only **9** of 63 currently have images.
 - [ ] Review map code/title sequence and test image upload, map view, print and mobile layout.
 
 ### 2.4 Operations, security and governance
@@ -178,6 +179,7 @@ The service is live and usable, but these must close before it is treated as the
 | Date | Change | Reference |
 |---|---|---|
 | 2026-11-29 | Checklist split into DONE and UNDONE; created GAPS.MD; refreshed snapshot | this commit |
+| 2026-11-29 | Recovered 3 missing map images, verified 9-file backup restore, rebuilt Basilan province boundary (269/269) | `595a4c8` |
 | 2026-11-29 | Added Summary/dashboard tag filters; recorded project/export/tag decisions | `003793c`, `92ad897` |
 | 2026-11-29 | Published 56 official observations; withheld 1 demo OSY draft | live review |
 | 2026-11-29 | Normalized 25 geography questions, 14 links, demo labels, sync test | `40c69e3` |
