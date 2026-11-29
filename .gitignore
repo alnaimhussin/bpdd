@@ -9,3 +9,5 @@
 /writable/.phpunit.cache/
 !/writable/**/.gitkeep
 /writable/presentation/*
+
+/writable/account-*.csv

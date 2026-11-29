@@ -40,7 +40,7 @@ This is the working control sheet for gaps, missing work and suggested improveme
 | Maps with images | about 10; most missing |
 | Geographic units | 269 |
 | Units with boundary geometry | 268 of 269 |
-| User accounts | 59 total · 57 disabled after shared-password cleanup |
+| User accounts | 59 active · 57 with one-time temporary passwords |
 | CI | passing |
 | Deploy | passing |
 | Nightly backup ZIP | created on server |
@@ -56,10 +56,11 @@ This is the working control sheet for gaps, missing work and suggested improveme
 - [x] Existing imported accounts have `must_change_password = 1` and are forced to change their password at first sign-in.
 - [x] Disabled 57 accounts that still accepted the shared temporary password and replaced each matching password hash on 29 Nov 2026.
 - [x] Rotated the password hashes of all matching accounts, including disabled ones; a full post-cleanup run matched **0** accounts for either shared or old administrator passwords.
-- [ ] Reactivate the people who still need access, each with a unique temporary password and forced change.
-- [ ] Review all 59 accounts for role, office and active status.
-- [ ] Disable departed or reassigned users.
-- [ ] Confirm only formally authorised people have `system_administrator`.
+- [x] Reactivated all 57 accounts with unique temporary passwords and forced change on 29 Nov 2026.
+- [x] Reviewed all 59 accounts for role, office and active status; 59 are active and the review is in `writable/account-review-2026-11-29.csv`.
+- [ ] PPDO/HR must formally confirm the role and office assignments.
+- [ ] Disable departed or reassigned users; no HR/PPDO departure list has been supplied yet.
+- [ ] Confirm only formally authorised people have `system_administrator`. Current holders: `Administrator` and `PPDO administrator` (`ppdo_admin`).
 - [x] Confirmed `.env` and `app/Config/Database.php` return **403** over HTTPS.
 - [ ] Confirm production encryption key is stored in the approved password manager.
 - [ ] Test restricted-data access with a non-DPO account.
@@ -230,6 +231,7 @@ This is the working control sheet for gaps, missing work and suggested improveme
 | 2026-11-29 | Nightly backup now stored off-server as a private GitHub release asset; first 5.02 MB upload verified | `88fadaf` |
 | 2026-11-29 | Administrator password rotated; `.env` exposure checked (403); role counts reviewed | live change |
 | 2026-11-29 | 57 accounts disabled and their password hashes rotated; full recheck matched 0 accounts for shared or old admin passwords | live change |
+| 2026-11-29 | 57 accounts reactivated with unique temporary passwords; all 59 reviewed; formal HR/system-admin sign-off remains open | live change |
 | 2026-11-29 | Checklist renamed to `CHECKLIST.MD` and refreshed | this commit |
 
 **Next reviewer:** update this table when the next item is closed.
