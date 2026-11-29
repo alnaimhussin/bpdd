@@ -91,7 +91,7 @@ Verify these counts on the **Dashboard**, **Data register report** and **Geograp
 
 - The 56 official observations are published from the PSA-sourced population table; one OSY demo observation remains an unpublished draft.
 - Only **3 table submissions** are published. The remaining tables are registered templates with little or no data.
-- The **5 local sample projects were not migrated**; live projects are 0.
+- Decision: the **5 [SAMPLE] projects were not migrated**; live projects remain 0 until PPDO supplies official records.
 - One geographic unit has no boundary geometry: **268 of 269**.
 - Map responsible offices have been assigned across PPDO, PDRRMO, OPAG, PEO, PHO, PGSO, PIO, PTO, PVET and PSWDO. PPDO still needs to formally approve the matrix.
 
@@ -107,7 +107,7 @@ Verify these counts on the **Dashboard**, **Data register report** and **Geograp
 - Data-table versioning, CSV/Excel templates, upload checks, row storage and workflow
 - Linked table values into indicator observations (publish + manual sync)
 - Automatic TOTAL rows, including comma formatting, currency formatting (`PHP 1,234.50`) and percentage averaging
-- Cross-cutting tag administration, indicator tagging, dashboard tag totals, summary tag table, data-register tag filter/column/CSV/print
+- Cross-cutting tag administration, indicator tagging, Summary and dashboard tag filters, data-register tag filter/column/CSV/print
 - Map register with responsible office as Source, image upload/serve and geography boundaries
 - Summary report, data dashboard, submission progress, data register report, print/PDF/CSV
 - User guide, 18-slide presentation, printable help
@@ -172,20 +172,20 @@ Verify these counts on the **Dashboard**, **Data register report** and **Geograp
    - Verify each table’s title, headings, units, geography and source against the approved Basilan PDPFP/PDIP.
    - The Out of School Youth table is a useful test case: its City column should be a **Geography** question, not Text, and its supplying office should be clarified.
 
-8. **Totals semantics**
-   - Totals are computed for display/print and are not stored as rows.
-   - Percentage totals are **unweighted averages**. If a weighted growth rate or weighted share is required, add a weight column and a stated formula.
-   - CSV/Excel exports keep raw values and do not include the computed TOTAL row.
+8. **Totals semantics — decided**
+   - Computed TOTAL rows are display/print only and are not stored.
+   - CSV/Excel exports exclude them and contain only stored rows.
+   - Percentage totals are unweighted averages; weighted percentages are not required now.
 
 9. **Linked indicator edge cases**
    - Linked values require a geography and an office assignment.
    - A link added after publication requires **Sync linked values** on the review page.
    - Draft observations still need the normal observation validation/publication workflow.
 
-10. **Cross-cutting tags are indicator-only**
-   - Tags are not attached to maps or projects.
-   - Summary report shows tag totals but does not have a global tag filter.
-   - Dashboard shows a tag table but charts are not filtered by tag.
+10. **Cross-cutting tags — filtered, indicator-only**
+   - Tags are not attached to maps or projects; that is the agreed scope for now.
+   - The Summary report has a global tag filter; table metrics and indicator metrics filter, maps stay unfiltered.
+   - The Data dashboard’s table charts filter by tag; maps stay unfiltered.
 
 11. **Backup/restore and monitoring**
     - No confirmed alert when backup or deploy fails.
@@ -231,15 +231,15 @@ Verify these counts on the **Dashboard**, **Data register report** and **Geograp
 1. Validate the 55 table templates against the official PDPFP/PDIP.
 2. Define the responsible office for each of the 63 maps and upload the images.
 3. Complete the missing 269th geography boundary.
-4. Publish or discard the 57 draft observations with the responsible offices.
-5. Add a tag filter to the summary report and dashboard charts.
-6. Decide whether to migrate the 5 sample projects or create official project records.
+4. Publish or discard the 57 draft observations with the responsible offices. **Done: 56 published, 1 demo draft withheld.**
+5. Add a tag filter to the summary report and dashboard charts. **Done.**
+6. Decide whether to migrate the 5 sample projects or create official project records. **Decided: do not migrate samples; live remains 0.**
 
 ### Next quarter
 
-1. Add weighted percentage support and export totals.
+1. Weighted percentage support is deferred; add only if PPDO requires it.
 2. Add staging, browser tests and restore drills.
-3. Extend tags to projects/maps if cross-cutting reporting requires it.
+3. Extend tags to projects/maps only if cross-cutting reporting requires it.
 4. Add historical reporting periods and trend views.
 5. Formalize data protection, retention and access-review procedures.
 

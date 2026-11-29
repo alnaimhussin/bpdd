@@ -27,6 +27,13 @@ Beyond single-value indicators, BPDD can hold matrix-shaped data: a table whose 
 5. **Data reviews** — a reviewer validates or returns the table with a note; an approver publishes it. A submitter cannot validate its own table, and a validator cannot publish its own validation unless it is the system administrator. Each submission keeps a JSON snapshot of the rows it was reviewed on.
 6. **Published tables** — under *Data services → Published tables*, published tables are readable by the permitted audience (public viewers see public; executives see public and internal; PPDO sees published tables at every classification). Tables published as `public` are also readable anonymously at `/published-tables`, with a CSV download and search.
 
+### Totals, exports and tags
+
+- A computed **TOTAL** row is a display/print aid. It is not stored as a data row and is **not included in CSV or Excel exports**; exports contain only the rows the office saved.
+- A manually entered total row is a stored row and will export like any other row.
+- Percentage totals are **unweighted averages**. There is no weight column or weighted-average formula; add one only if PPDO formally requires weighted shares.
+- Cross-cutting tags apply to **indicators** only. Tables and indicators can be filtered by tag in the Summary report and on the Data dashboard’s table charts. Maps and projects are not tagged.
+
 Changing a table's questions after it has submissions creates a **new version**, so earlier submissions stay readable against the shape they were filled with. A question can be linked to an indicator: when the table is published, each numeric value in that column becomes a **draft observation** for the linked indicator, which then goes through the normal observation review. Values are skipped when the indicator is not assigned to the office, the row has no geography, or the observation already exists.
 
 ## Requirements

@@ -4,7 +4,7 @@
 **Status date:** 29 November 2026
 **Live site:** https://bpdd.basilan.gov.ph/
 **Repository:** private `alnaimhussin/bpdd`, branch `main`
-**Latest deployed commit:** `40c69e3` at the time of this update
+**Latest deployed commit:** `003793c` at the time of this update
 
 This is the working control sheet for gaps, missing work and suggested improvements. It is also the go-live checklist.
 
@@ -152,17 +152,20 @@ Report: [docs/observation-review-2026-11-29.md](docs/observation-review-2026-11-
 
 ### 2.5 Projects
 
-- [ ] Live projects are 0. Decide whether to migrate the 5 local sample projects or create official records.
-- [ ] If projects are used, review funding, schedule, accomplishment and source documents.
+- [x] Decided **not to migrate** the 5 local `[SAMPLE]` projects; they are demonstration records with invented funding.
+- [x] Live projects remain **0** until PPDO supplies official project records.
+- [ ] Create official project records (title, office, sector, funding source, approved amount, schedule, accomplishment).
+- [ ] Review funding, schedule, accomplishment and source documents once official projects exist.
 
 ### 2.6 Cross-cutting tags
 
 - [x] Tags extended to the dashboard tag table.
 - [x] Tags extended to the Summary report/PDF.
 - [x] Tag filter, Tags column and CSV/print metadata added to the Data register report.
-- [ ] Add a global tag filter to the Summary report.
-- [ ] Add tag filtering to dashboard charts.
-- [ ] Decide whether projects and maps need tags; currently only indicators are tagged.
+- [x] Added a global tag filter to the Summary report; tables and indicator metrics filter by tag, maps stay unfiltered.
+- [x] Added tag filtering to the Data dashboard’s table charts.
+- [x] Decided **not to tag maps or projects** for now; the cross-cutting lens remains indicator-based.
+
 
 ### 2.7 Totals, numbers and exports
 
@@ -171,9 +174,9 @@ Report: [docs/observation-review-2026-11-29.md](docs/observation-review-2026-11-
 - [x] TOTAL rows supported on entry, published, public and printed tables.
 - [x] Percentage totals are averaged rather than summed.
 - [x] Manual Total rows are excluded from automatic totals.
-- [ ] Decide whether computed TOTAL rows should be included in CSV/Excel exports.
-- [ ] If weighted percentages are required, add a weight column and formula.
-- [ ] Document that total rows are display-only and not stored.
+- [x] Decided computed TOTAL rows stay **out of CSV/Excel exports**; exports contain stored rows only.
+- [x] Decided weighted percentages are **not required now**; percentage totals remain unweighted averages.
+- [x] Documented that computed total rows are display-only and not stored, in the README.
 
 ### 2.8 Reports and UX
 
@@ -209,20 +212,20 @@ Report: [docs/observation-review-2026-11-29.md](docs/observation-review-2026-11-
 - [x] Prove a restore from the latest release asset: 32 tables, 1,195 rows, 6 uploaded files; 3 referenced map files missing.
 - [ ] Confirm SMTP and cron.
 - [ ] Resolve indicator/table office ownership.
-- [ ] Decide the fate of the sample data.
+- [x] Decided sample data stays labelled as demo; official population table published.
 
 ### First two weeks
 
 - [ ] Validate the 55 table templates.
 - [ ] Upload missing map images (responsible offices now assigned).
 - [ ] Complete the 269th boundary.
-- [ ] Publish or discard draft observations.
-- [ ] Migrate or recreate the 5 projects.
-- [ ] Add tag filtering to Summary and dashboard charts.
+- [x] Published 56 official observations; 1 demo OSY draft withheld.
+- [x] Decided not to migrate the 5 sample projects; create official records.
+- [x] Added tag filtering to Summary and dashboard table charts.
 
 ### Next quarter
 
-- [ ] Weighted percentage totals and export totals.
+- [ ] Weighted percentages deferred; computed totals excluded from exports.
 - [ ] Staging environment and browser tests.
 - [ ] Formal data-retention and access-review procedure.
 - [x] Add monthly restore-drill reminders and backup monitoring; run the first drill (29 Nov 2026).
@@ -264,6 +267,7 @@ Report: [docs/observation-review-2026-11-29.md](docs/observation-review-2026-11-
 | 2026-11-29 | Filled computations, ranges and sub-sectors for all 29 indicators; normalized BAS-NOSY; moved BAS-TOUR to PET; set 2026 Annual due date | `7290934` |
 | 2026-11-29 | Normalized 25 geography questions, applied 14 indicator links, labelled demo submissions and tested linked sync | `40c69e3` |
 | 2026-11-29 | Published 56 official population observations; withheld 1 demo OSY draft; restricted vault had no data | live review |
+| 2026-11-29 | Added Summary and dashboard tag filters; decided no project migration, no project/map tags, unweighted totals and no total rows in exports | `003793c` |
 | 2026-11-29 | Checklist renamed to `CHECKLIST.MD` and refreshed | this commit |
 
 **Next reviewer:** update this table when the next item is closed.
