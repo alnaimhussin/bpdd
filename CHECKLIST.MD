@@ -98,11 +98,20 @@ This is the working control sheet for gaps, missing work and suggested improveme
 
 ### 2.1 Catalog and indicators
 
-- [ ] Validate the 6 sectors, 20 sub-sectors and 29 indicators against the approved Basilan PDPFP/PDIP.
-- [ ] Check every indicator code, name, unit, definition, computation, range and classification.
-- [ ] Remove duplicates and inactive sample indicators where appropriate.
-- [ ] Review the 8 tags and 48 indicator-tag assignments.
-- [ ] Confirm only the 2026 Annual period should be open.
+Validation report: [docs/catalog-validation-2026-11-29.md](docs/catalog-validation-2026-11-29.md)
+
+- [x] Structural validation completed: 6 active sectors, 20 active sub-sectors, 29 active indicators, no duplicate codes/names.
+- [ ] Validate names, definitions and classifications against the **approved Basilan PDPFP/PDIP** — blocked because that document is not available; only the La Union PDPFP PDF is present.
+- [x] Checked every indicator code, name, unit, definition, computation, range and classification.
+- [!] All **29** indicators have no computation method and no minimum/maximum range.
+- [!] **28 of 29** indicators have no sub-sector; only `NOSY` is assigned to Education.
+- [!] `NOSY` code/unit/definition need normalization; `BAS-TOUR` is under Economic rather than Peace and Tourism.
+- [x] No duplicate codes/names and no inactive sample indicators were found; nothing was removed.
+- [x] Reviewed 8 tags and **52** assignments (not 48); all 29 indicators have at least one tag, but SDG is attached to all 29 — review that blanket assignment.
+- [x] Confirmed only **2026 Annual** is open; the due date is not set.
+- [ ] Fill computation methods and sensible ranges for all 29 indicators.
+- [ ] Assign the 28 missing sub-sectors after PDPFP/PDIP review.
+- [ ] Set the 2026 Annual submission due date.
 
 ### 2.2 Data tables
 

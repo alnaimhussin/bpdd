@@ -74,7 +74,7 @@ A data-table question can be linked to an indicator. When the table is published
 | Indicator observations | 57, mostly drafts |
 | Reporting periods | 1 — 2026 Annual |
 | Cross-cutting tags | 8 |
-| Indicator-tag assignments | 48 |
+| Indicator-tag assignments | 52 |
 | Data tables | 55 |
 | Published table submissions | 3 |
 | Rows in published tables | 28 |
@@ -140,7 +140,7 @@ Verify these counts on the **Dashboard**, **Data register report** and **Geograp
    - A mandate-based matrix was applied on 29 Nov 2026: 29 indicators, 55 tables and 63 maps.
    - **Number of Out of School Youth** and its table are now PSWDO.
    - PPDO must review and formally approve the matrix; where no specialist provincial office exists (education, population, land use), PPDO remains owner.
-   - Review all **indicator_office_assignments**, data-table **owner_office_id** values and map responsible offices.
+   - PPDO must formally approve the applied **indicator_office_assignments**, data-table **owner_office_id** values and map responsible offices.
 
 4. **Official data is still mostly sample/unpublished**
    - 57 observations, mostly drafts.
@@ -154,36 +154,42 @@ Verify these counts on the **Dashboard**, **Data register report** and **Geograp
 
 ### P1 — next improvement cycle
 
-6. **Table content needs an official PDPFP/PDIP review**
+6. **Catalog validation is only structural**
+   - Sectors, sub-sectors and indicators have no duplicate codes or names; there are no inactive sample indicators.
+   - All 29 indicators lack a computation method and minimum/maximum range; 28 lack a sub-sector.
+   - The approved Basilan PDPFP/PDIP was not available for line-by-line validation; the only PDPFP PDF present is La Union.
+   - See `docs/catalog-validation-2026-11-29.md`.
+
+7. **Table content needs an official PDPFP/PDIP review**
    - Headings were corrected from the source document, but many templates still contain La Union-derived structure and sample figures.
    - Verify each table’s title, headings, units, geography and source against the approved Basilan PDPFP/PDIP.
    - The Out of School Youth table is a useful test case: its City column should be a **Geography** question, not Text, and its supplying office should be clarified.
 
-7. **Totals semantics**
+8. **Totals semantics**
    - Totals are computed for display/print and are not stored as rows.
    - Percentage totals are **unweighted averages**. If a weighted growth rate or weighted share is required, add a weight column and a stated formula.
    - CSV/Excel exports keep raw values and do not include the computed TOTAL row.
 
-8. **Linked indicator edge cases**
+9. **Linked indicator edge cases**
    - Linked values require a geography and an office assignment.
    - A link added after publication requires **Sync linked values** on the review page.
    - Draft observations still need the normal observation validation/publication workflow.
 
-9. **Cross-cutting tags are indicator-only**
+10. **Cross-cutting tags are indicator-only**
    - Tags are not attached to maps or projects.
    - Summary report shows tag totals but does not have a global tag filter.
    - Dashboard shows a tag table but charts are not filtered by tag.
 
-10. **Backup/restore and monitoring**
+11. **Backup/restore and monitoring**
     - No confirmed alert when backup or deploy fails.
     - No routine restore drill.
     - No off-server storage outside GitHub artifacts.
 
-11. **Email and scheduled reminders**
+12. **Email and scheduled reminders**
     - SMTP settings and cron for `bpdd:remind` / `bpdd:mail` must be confirmed on Hostinger.
     - The Mail queue is not useful until outbound mail is configured and tested.
 
-12. **Performance and scale**
+13. **Performance and scale**
     - Geography geometry is stored in MySQL and rendered client-side.
     - Report/data queries should be load-tested with realistic row counts.
     - No pagination issue at current volume, but totals over 100,000 rows are loaded for display totals.
