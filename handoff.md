@@ -93,7 +93,7 @@ Verify these counts on the **Dashboard**, **Data register report** and **Geograp
 - Only **3 table submissions** are published. The remaining tables are registered templates with little or no data.
 - The **5 local sample projects were not migrated**; live projects are 0.
 - One geographic unit has no boundary geometry: **268 of 269**.
-- All map records currently show **ICT Division** as the responsible office/Source. That reflects the requested setup, not a completed map-by-map ownership review.
+- Map responsible offices have been assigned across PPDO, PDRRMO, OPAG, PEO, PHO, PGSO, PIO, PTO, PVET and PSWDO. PPDO still needs to formally approve the matrix.
 
 ---
 
@@ -136,8 +136,10 @@ Verify these counts on the **Dashboard**, **Data register report** and **Geograp
    - Backup failure alerts, a daily backup monitor and a monthly restore-drill issue workflow are in place.
    - Still open: obtain the missing map files, confirm Hostinger account backups in hPanel, and add an external alert destination if GitHub issues are not monitored.
 
-3. **Data ownership and office assignments**
-   - Indicator-to-office assignments must match the office that actually supplies the data. The Out of School Youth indicator is assigned to PSWDO while its table is supplied by PVO; the system now attributes linked values to the indicator’s assigned office, but the business ownership should be agreed and documented.
+3. **Data ownership matrix needs formal sign-off**
+   - A mandate-based matrix was applied on 29 Nov 2026: 29 indicators, 55 tables and 63 maps.
+   - **Number of Out of School Youth** and its table are now PSWDO.
+   - PPDO must review and formally approve the matrix; where no specialist provincial office exists (education, population, land use), PPDO remains owner.
    - Review all **indicator_office_assignments**, data-table **owner_office_id** values and map responsible offices.
 
 4. **Official data is still mostly sample/unpublished**
@@ -148,7 +150,7 @@ Verify these counts on the **Dashboard**, **Data register report** and **Geograp
 
 5. **Map images and map ownership**
    - Most of the 63 maps have no uploaded image.
-   - All maps are attributed to ICT Division. Decide the **data owner** for each PDPFP/PDIP map and update the responsible office.
+   - Map responsible offices are now assigned by subject (PPDO, PDRRMO, OPAG, PEO, PHO, PGSO, PIO, PTO, PVET, PSWDO). PPDO should confirm them.
 
 ### P1 — next improvement cycle
 
@@ -208,7 +210,7 @@ Verify these counts on the **Dashboard**, **Data register report** and **Geograp
 1. Rotate admin and all temporary passwords; record who has which role.
 2. Fix the backup artifact failure and prove a restore.
 3. Confirm Hostinger cron/SMTP; send a test mail.
-4. Review office assignments for PPDO, PSWDO, PVO and all indicator owners.
+4. Review the applied ownership matrix with PPDO; resolve any specialist-office exceptions.
 5. Decide whether sample observations/submissions stay or are replaced with official Basilan data.
 
 ### First two weeks

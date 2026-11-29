@@ -4,7 +4,7 @@
 **Status date:** 29 November 2026
 **Live site:** https://bpdd.basilan.gov.ph/
 **Repository:** private `alnaimhussin/bpdd`, branch `main`
-**Latest deployed commit:** `e8bbace` at the time of this update
+**Latest deployed commit:** `ca290e7` at the time of this update
 
 This is the working control sheet for gaps, missing work and suggested improvements. It is also the go-live checklist.
 
@@ -86,11 +86,11 @@ This is the working control sheet for gaps, missing work and suggested improveme
 
 ### 1.3 Data ownership
 
-- [ ] Agree the correct office for every indicator.
-- [ ] Correct `indicator_office_assignments` where ownership is wrong.
-- [ ] Correct each table’s supplying office.
-- [ ] Correct each map’s responsible office.
-- [ ] Resolve the PSWDO vs PVO ownership of **Number of Out of School Youth** and its table.
+- [x] Applied one responsible office to every indicator (29) and removed duplicate PPDO co-assignments.
+- [x] Corrected all 55 data-table supplying offices.
+- [x] Corrected all 63 map responsible offices; ICT Division is no longer the default owner.
+- [x] Resolved **Number of Out of School Youth** and its table to **PSWDO** (previously PVO).
+- [ ] PPDO must formally approve the applied office matrix; the mapping is a best-effort mandate-based proposal, not yet a signed decision.
 
 ---
 
@@ -126,7 +126,7 @@ This is the working control sheet for gaps, missing work and suggested improveme
 
 - [!] **268 of 269 geographic units have boundaries.** Complete the missing boundary.
 - [ ] Upload images for all 63 maps; only about 10 have images.
-- [ ] Assign the real responsible office to each map; all maps currently show ICT Division.
+- [x] Assigned a responsible office to every map; ICT Division is no longer the default Source.
 - [ ] Review map code/title sequence after the recent renumbering.
 - [ ] Test image upload, OpenStreetMap view, print and mobile layout.
 
@@ -194,7 +194,7 @@ This is the working control sheet for gaps, missing work and suggested improveme
 ### First two weeks
 
 - [ ] Validate the 55 table templates.
-- [ ] Upload missing map images and set responsible offices.
+- [ ] Upload missing map images (responsible offices now assigned).
 - [ ] Complete the 269th boundary.
 - [ ] Publish or discard draft observations.
 - [ ] Migrate or recreate the 5 projects.
@@ -240,6 +240,7 @@ This is the working control sheet for gaps, missing work and suggested improveme
 | 2026-11-29 | 57 accounts reactivated with unique temporary passwords; all 59 reviewed; formal HR/system-admin sign-off remains open | live change |
 | 2026-11-29 | Restored backup to test DB: 32 tables / 1,195 rows exact; 6 files verified; 3 map files missing; test DB dropped | local restore |
 | 2026-11-29 | Added backup failure alerts, daily backup monitor and monthly restore-drill issue; monitor/reminder workflows tested | `e8bbace` |
+| 2026-11-29 | Applied ownership matrix: 29 indicators, 55 tables, 63 maps; OSY/NOSY set to PSWDO; PPDO sign-off still required | `ca290e7` |
 | 2026-11-29 | Checklist renamed to `CHECKLIST.MD` and refreshed | this commit |
 
 **Next reviewer:** update this table when the next item is closed.
