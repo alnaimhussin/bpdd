@@ -41,7 +41,7 @@ A data-table question can be linked to an indicator. When the table is published
   (overridable with repository variable `TARGET_DIR`)
 - PHP: 8.3/8.4; required extensions include `intl`, `mbstring`, `mysqli`, `zip`, `gd`, `dom`, `xml`
 - HTTPS and secure session cookies enabled
-- Admin initial username: `administrator` — **change the password immediately if still the migration password**
+- Admin username: `administrator` — password rotated on 29 Nov 2026; keep it in the approved password manager
 
 ### Local
 
@@ -121,8 +121,9 @@ Verify these counts on the **Dashboard**, **Data register report** and **Geograp
 ### P0 — fix before expanding use
 
 1. **Credential hygiene**
-   - The first administrator and 58 migrated accounts were created with the development/temporary password. Many accounts still have `must_change_password = 1`.
-   - Force a password change for every account; verify no account still uses `password` or `administrator`.
+   - The administrator password was rotated on 29 Nov 2026; the old password is refused and the new one works.
+   - 58 migrated accounts were created with the shared temporary password `password`; they are forced to change it at first sign-in, but the shared password remains valid for any account that has not yet signed in.
+   - Replace or disable every account that has not completed its first sign-in; do not leave shared temporary passwords active.
    - Store the live admin password in the approved password manager, not in the repository or chat.
 
 2. **Backup restore is not yet proven**

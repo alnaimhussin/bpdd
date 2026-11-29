@@ -52,13 +52,14 @@ This is the working control sheet for gaps, missing work and suggested improveme
 
 ### 1.1 Credentials and access
 
-- [ ] Change the `administrator` password if it is still the migration password.
-- [ ] Force all accounts with `must_change_password = 1` to set a new password.
-- [ ] Confirm no account still uses `password` or `administrator`.
+- [x] Rotated the live `administrator` password on 29 Nov 2026; old password is refused, new one works.
+- [x] Existing imported accounts have `must_change_password = 1` and are forced to change their password at first sign-in.
+- [ ] Replace/disable every remaining account that still has the shared temporary password `password`.
+- [ ] Confirm no account still uses the old `administrator` password.
 - [ ] Review all 59 accounts for role, office and active status.
 - [ ] Disable departed or reassigned users.
 - [ ] Confirm only formally authorised people have `system_administrator`.
-- [ ] Confirm `.env` is server-only and returns 403/404 when requested.
+- [x] Confirmed `.env` and `app/Config/Database.php` return **403** over HTTPS.
 - [ ] Confirm production encryption key is stored in the approved password manager.
 - [ ] Test restricted-data access with a non-DPO account.
 - [ ] Test an export approval for a confidential/restricted file.
@@ -174,7 +175,8 @@ This is the working control sheet for gaps, missing work and suggested improveme
 
 ### First 72 hours
 
-- [ ] Rotate administrator and temporary passwords.
+- [x] Rotate the administrator password (done 29 Nov 2026).
+- [ ] Replace/disable accounts still using the shared temporary password.
 - [x] Fix off-site backup storage (private release asset); restore still to prove.
 - [ ] Prove a restore from the latest release asset.
 - [ ] Confirm SMTP and cron.
@@ -225,6 +227,7 @@ This is the working control sheet for gaps, missing work and suggested improveme
 | 2026-11-26 | Linked indicator sync and admin indicator visibility | `eb96d14`, `175b692` |
 | 2026-11-29 | First-open login popup fixed; root route now sends guests to `/login` | `9eda313` |
 | 2026-11-29 | Nightly backup now stored off-server as a private GitHub release asset; first 5.02 MB upload verified | `88fadaf` |
+| 2026-11-29 | Administrator password rotated; `.env` exposure checked (403); role counts reviewed | live change |
 | 2026-11-29 | Checklist renamed to `CHECKLIST.MD` and refreshed | this commit |
 
 **Next reviewer:** update this table when the next item is closed.
