@@ -71,7 +71,7 @@ A data-table question can be linked to an indicator. When the table is published
 | Sub-sectors | 20 |
 | Offices (including ICT Division) | 26 |
 | Active indicators | 29 |
-| Indicator observations | 57, mostly drafts |
+| Indicator observations | 56 published + 1 demo draft |
 | Reporting periods | 1 — 2026 Annual (due 31 Jan 2027) |
 | Cross-cutting tags | 8 |
 | Indicator-tag assignments | 52 |
@@ -89,7 +89,7 @@ Verify these counts on the **Dashboard**, **Data register report** and **Geograp
 
 ### Important data context
 
-- Most of the 57 indicator observations are **drafts** from the migration/sample load. They are not official until reviewed and published.
+- The 56 official observations are published from the PSA-sourced population table; one OSY demo observation remains an unpublished draft.
 - Only **3 table submissions** are published. The remaining tables are registered templates with little or no data.
 - The **5 local sample projects were not migrated**; live projects are 0.
 - One geographic unit has no boundary geometry: **268 of 269**.
@@ -142,8 +142,10 @@ Verify these counts on the **Dashboard**, **Data register report** and **Geograp
    - PPDO must review and formally approve the matrix; where no specialist provincial office exists (education, population, land use), PPDO remains owner.
    - PPDO must formally approve the applied **indicator_office_assignments**, data-table **owner_office_id** values and map responsible offices.
 
-4. **Official data is still mostly sample/unpublished**
-   - 57 observations, mostly drafts.
+4. **Official data is still limited**
+   - 56 population observations are published.
+   - One OSY demo observation remains an unpublished draft.
+   - All observations are public; no restricted observation or encrypted payload exists yet. The restricted vault is reviewed but has not been exercised with real data.
    - 3 published table submissions.
    - 55 tables, most empty.
    - Do not present the current counts as an official provincial statistical release.

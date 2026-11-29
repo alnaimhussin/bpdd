@@ -128,10 +128,19 @@ Report: [docs/table-register-validation-2026-11-29.md](docs/table-register-valid
 
 ### 2.3 Indicator observations
 
-- [ ] Publish or discard the 57 draft observations after office validation.
-- [ ] Confirm every official observation has a source and geography.
-- [ ] Confirm observations created from tables follow the normal review/publication.
-- [ ] Review restricted observations and vault encryption.
+Report: [docs/observation-review-2026-11-29.md](docs/observation-review-2026-11-29.md)
+
+### 2.3 Indicator observations
+
+Report: [docs/observation-review-2026-11-29.md](docs/observation-review-2026-11-29.md)
+
+- [x] Published **56** observations from the official `PDPFP-DF-01` population table after review.
+- [x] Withheld/discarded the single demo OSY observation (source `SOC-DF-003`); it remains an unpublished draft, not an official figure.
+- [x] Confirmed all **56 official observations** have a non-empty source and a geographic unit.
+- [x] Confirmed table-created observations followed the normal workflow: submitted by the administrator, validated by `ppdo-reviewer`, published by the administrator; each step is audited.
+- [x] All 57 observations are classified **public**; there are **no restricted observations and no encrypted payloads**.
+- [ ] Test the restricted vault when the first genuinely restricted observation is created.
+- [ ] Review the remaining demo draft and either delete it or return it to the office for official validation.
 
 ### 2.4 Maps and geography
 
@@ -254,6 +263,7 @@ Report: [docs/table-register-validation-2026-11-29.md](docs/table-register-valid
 | 2026-11-29 | Applied ownership matrix: 29 indicators, 55 tables, 63 maps; OSY/NOSY set to PSWDO; PPDO sign-off still required | `ca290e7` |
 | 2026-11-29 | Filled computations, ranges and sub-sectors for all 29 indicators; normalized BAS-NOSY; moved BAS-TOUR to PET; set 2026 Annual due date | `7290934` |
 | 2026-11-29 | Normalized 25 geography questions, applied 14 indicator links, labelled demo submissions and tested linked sync | `40c69e3` |
+| 2026-11-29 | Published 56 official population observations; withheld 1 demo OSY draft; restricted vault had no data | live review |
 | 2026-11-29 | Checklist renamed to `CHECKLIST.MD` and refreshed | this commit |
 
 **Next reviewer:** update this table when the next item is closed.
