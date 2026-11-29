@@ -34,7 +34,7 @@ Codes: `SOC`, `ECO`, `INF`, `INS`, `ENV`, `PET`.
 | Sub-sectors | 20 |
 | Active | 20 |
 | Duplicate codes | None |
-| Indicators without a sub-sector | **28 of 29** |
+| Indicators without a sub-sector | **0** — all 29 assigned provisionally |
 | Only indicator with a sub-sector | `NOSY` — Education |
 
 This is the largest catalog gap: the sub-sector catalog exists but is almost entirely unassigned. Sub-sector assignment should be completed together with the PDPFP/PDIP review.
@@ -49,22 +49,21 @@ This is the largest catalog gap: the sub-sector catalog exists but is almost ent
 | Duplicate codes | None |
 | Duplicate names | None |
 | Missing definitions | 0 |
-| Missing computation method | **29 of 29** |
-| Missing minimum value | **29 of 29** |
-| Missing maximum value | **29 of 29** |
+| Missing computation method | **0** — all 29 filled provisionally |
+| Missing minimum value | **0** — filled provisionally |
+| Missing maximum value | **0** — filled provisionally |
 | Invalid classification | 0 |
 | Classification split | 27 public, 2 internal |
 | Value types | all `decimal` |
 
 ### Specific observations
 
-- `NOSY` — **Number of Out of School Youth**
-  - Code does not follow the `BAS-` convention.
-  - Definition is only `out of school youth`; it needs the official age range, reference population and source.
-  - Unit is `person`; other count indicators use `persons`.
+- `BAS-NOSY` — **Number of Out of School Youth**
+  - Renamed from `NOSY` on 29 Nov 2026.
+  - Unit changed to `persons`; definition now states children and youth aged 6–24.
   - Sub-sector is Education.
 - `BAS-TOUR` — **Tourist arrivals**
-  - Currently under **Economic Development**; likely belongs under **Peace and Tourism Development** with the `pet-tourism` sub-sector.
+  - Moved to **Peace and Tourism Development** with the `pet-tourism` sub-sector on 29 Nov 2026.
 - All indicators lack a computation method. Percent indicators also lack a 0–100 range; count indicators lack a minimum of 0.
 - `BAS-DRRM`, `BAS-FOREST`, `BAS-WASTE` and `BAS-LAND` are in Environment Development; confirm against the approved plan.
 - `BAS-CONFLICT` and `BAS-CRIME` are internal; confirm that classification is intended.
@@ -103,9 +102,9 @@ Assignment counts:
 | Period | 2026 Annual |
 | Open | Yes |
 | Other open periods | None |
-| Due date | **Not set** |
+| Due date | **31 January 2027** |
 
-Only **2026 Annual** is open, as required. Add the submission due date if the reminder/cutoff workflow is to be used.
+Only **2026 Annual** is open, as required. The submission due date is now **31 January 2027**.
 
 ## Recommended corrections
 
@@ -115,11 +114,11 @@ Only **2026 Annual** is open, as required. Add the submission due date if the re
    - percentages: 0–100;
    - counts and areas: minimum 0;
    - rates: appropriate bounds.
-4. Assign the 28 missing sub-sectors.
-5. Normalize `NOSY` code/unit/definition; decide whether to rename to `BAS-NOSY`.
-6. Confirm `BAS-TOUR` belongs to Peace and Tourism Development.
+4. ~~Assign the 28 missing sub-sectors.~~ Done provisionally; confirm the mapping against the PDPFP/PDIP.
+5. ~~Normalize `NOSY` code/unit/definition.~~ Done; code is now `BAS-NOSY`.
+6. ~~Confirm `BAS-TOUR` belongs to Peace and Tourism Development.~~ Done; moved to PET.
 7. Review the SDG blanket assignment and set a tagging policy.
-8. Add the 2026 Annual submission due date.
+8. ~~Add the 2026 Annual submission due date.~~ Done — 31 January 2027.
 
 ## Raw audit
 

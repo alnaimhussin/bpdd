@@ -4,7 +4,7 @@
 **Status date:** 29 November 2026
 **Live site:** https://bpdd.basilan.gov.ph/
 **Repository:** private `alnaimhussin/bpdd`, branch `main`
-**Latest deployed commit:** `ca290e7` at the time of this update
+**Latest deployed commit:** `7290934` at the time of this update
 
 This is the working control sheet for gaps, missing work and suggested improvements. It is also the go-live checklist.
 
@@ -103,15 +103,13 @@ Validation report: [docs/catalog-validation-2026-11-29.md](docs/catalog-validati
 - [x] Structural validation completed: 6 active sectors, 20 active sub-sectors, 29 active indicators, no duplicate codes/names.
 - [ ] Validate names, definitions and classifications against the **approved Basilan PDPFP/PDIP** — blocked because that document is not available; only the La Union PDPFP PDF is present.
 - [x] Checked every indicator code, name, unit, definition, computation, range and classification.
-- [!] All **29** indicators have no computation method and no minimum/maximum range.
-- [!] **28 of 29** indicators have no sub-sector; only `NOSY` is assigned to Education.
-- [!] `NOSY` code/unit/definition need normalization; `BAS-TOUR` is under Economic rather than Peace and Tourism.
+- [x] Filled computation methods and sensible ranges for all 29 indicators on 29 Nov 2026 (provisional until PPDO validates them).
+- [x] Assigned sub-sectors to all 29 indicators (provisional; confirm against the PDPFP/PDIP).
+- [x] Normalized `NOSY` to `BAS-NOSY` with unit `persons` and a fuller definition; moved `BAS-TOUR` to Peace and Tourism Development.
 - [x] No duplicate codes/names and no inactive sample indicators were found; nothing was removed.
-- [x] Reviewed 8 tags and **52** assignments (not 48); all 29 indicators have at least one tag, but SDG is attached to all 29 — review that blanket assignment.
-- [x] Confirmed only **2026 Annual** is open; the due date is not set.
-- [ ] Fill computation methods and sensible ranges for all 29 indicators.
-- [ ] Assign the 28 missing sub-sectors after PDPFP/PDIP review.
-- [ ] Set the 2026 Annual submission due date.
+- [x] Reviewed 8 tags and **52** assignments (not 48); all 29 indicators have at least one tag. SDG remains on all 29 — a tagging policy decision is still open.
+- [x] Confirmed only **2026 Annual** is open; due date set to **31 January 2027**.
+- [ ] PPDO must formally approve the provisional computation methods, ranges and sub-sector map.
 
 ### 2.2 Data tables
 
@@ -250,6 +248,7 @@ Validation report: [docs/catalog-validation-2026-11-29.md](docs/catalog-validati
 | 2026-11-29 | Restored backup to test DB: 32 tables / 1,195 rows exact; 6 files verified; 3 map files missing; test DB dropped | local restore |
 | 2026-11-29 | Added backup failure alerts, daily backup monitor and monthly restore-drill issue; monitor/reminder workflows tested | `e8bbace` |
 | 2026-11-29 | Applied ownership matrix: 29 indicators, 55 tables, 63 maps; OSY/NOSY set to PSWDO; PPDO sign-off still required | `ca290e7` |
+| 2026-11-29 | Filled computations, ranges and sub-sectors for all 29 indicators; normalized BAS-NOSY; moved BAS-TOUR to PET; set 2026 Annual due date | `7290934` |
 | 2026-11-29 | Checklist renamed to `CHECKLIST.MD` and refreshed | this commit |
 
 **Next reviewer:** update this table when the next item is closed.

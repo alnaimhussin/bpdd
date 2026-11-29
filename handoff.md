@@ -72,7 +72,7 @@ A data-table question can be linked to an indicator. When the table is published
 | Offices (including ICT Division) | 26 |
 | Active indicators | 29 |
 | Indicator observations | 57, mostly drafts |
-| Reporting periods | 1 — 2026 Annual |
+| Reporting periods | 1 — 2026 Annual (due 31 Jan 2027) |
 | Cross-cutting tags | 8 |
 | Indicator-tag assignments | 52 |
 | Data tables | 55 |
@@ -154,10 +154,11 @@ Verify these counts on the **Dashboard**, **Data register report** and **Geograp
 
 ### P1 — next improvement cycle
 
-6. **Catalog validation is only structural**
-   - Sectors, sub-sectors and indicators have no duplicate codes or names; there are no inactive sample indicators.
-   - All 29 indicators lack a computation method and minimum/maximum range; 28 lack a sub-sector.
-   - The approved Basilan PDPFP/PDIP was not available for line-by-line validation; the only PDPFP PDF present is La Union.
+6. **Catalog metadata filled provisionally; source review pending**
+   - All 29 indicators now have a computation method, a minimum/maximum range and a sub-sector.
+   - `NOSY` is normalized to `BAS-NOSY`; `BAS-TOUR` is under Peace and Tourism Development.
+   - The 2026 Annual due date is 31 January 2027.
+   - The approved Basilan PDPFP/PDIP was not available for line-by-line validation; the only PDPFP PDF present is La Union. PPDO must approve the provisional formulas and mappings.
    - See `docs/catalog-validation-2026-11-29.md`.
 
 7. **Table content needs an official PDPFP/PDIP review**
