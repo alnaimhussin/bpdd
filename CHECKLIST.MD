@@ -40,7 +40,7 @@ This is the working control sheet for gaps, missing work and suggested improveme
 | Maps with images | about 10; most missing |
 | Geographic units | 269 |
 | Units with boundary geometry | 268 of 269 |
-| User accounts | 59 |
+| User accounts | 59 total · 57 disabled after shared-password cleanup |
 | CI | passing |
 | Deploy | passing |
 | Nightly backup ZIP | created on server |
@@ -54,8 +54,9 @@ This is the working control sheet for gaps, missing work and suggested improveme
 
 - [x] Rotated the live `administrator` password on 29 Nov 2026; old password is refused, new one works.
 - [x] Existing imported accounts have `must_change_password = 1` and are forced to change their password at first sign-in.
-- [ ] Replace/disable every remaining account that still has the shared temporary password `password`.
-- [ ] Confirm no account still uses the old `administrator` password.
+- [x] Disabled 57 accounts that still accepted the shared temporary password and replaced each matching password hash on 29 Nov 2026.
+- [x] Rotated the password hashes of all matching accounts, including disabled ones; a full post-cleanup run matched **0** accounts for either shared or old administrator passwords.
+- [ ] Reactivate the people who still need access, each with a unique temporary password and forced change.
 - [ ] Review all 59 accounts for role, office and active status.
 - [ ] Disable departed or reassigned users.
 - [ ] Confirm only formally authorised people have `system_administrator`.
@@ -176,7 +177,7 @@ This is the working control sheet for gaps, missing work and suggested improveme
 ### First 72 hours
 
 - [x] Rotate the administrator password (done 29 Nov 2026).
-- [ ] Replace/disable accounts still using the shared temporary password.
+- [x] Replace/disable accounts still using the shared temporary password — 57 disabled 29 Nov 2026.
 - [x] Fix off-site backup storage (private release asset); restore still to prove.
 - [ ] Prove a restore from the latest release asset.
 - [ ] Confirm SMTP and cron.
@@ -228,6 +229,7 @@ This is the working control sheet for gaps, missing work and suggested improveme
 | 2026-11-29 | First-open login popup fixed; root route now sends guests to `/login` | `9eda313` |
 | 2026-11-29 | Nightly backup now stored off-server as a private GitHub release asset; first 5.02 MB upload verified | `88fadaf` |
 | 2026-11-29 | Administrator password rotated; `.env` exposure checked (403); role counts reviewed | live change |
+| 2026-11-29 | 57 accounts disabled and their password hashes rotated; full recheck matched 0 accounts for shared or old admin passwords | live change |
 | 2026-11-29 | Checklist renamed to `CHECKLIST.MD` and refreshed | this commit |
 
 **Next reviewer:** update this table when the next item is closed.

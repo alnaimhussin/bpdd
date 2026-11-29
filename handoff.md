@@ -83,7 +83,7 @@ A data-table question can be linked to an indicator. When the table is published
 | Maps with uploaded image | about 10; most still missing |
 | Geographic units | 269 |
 | Units with boundaries drawn | 268 of 269 |
-| User accounts | 59 |
+| User accounts | 59 total; 57 disabled after shared-password cleanup |
 
 Verify these counts on the **Dashboard**, **Data register report** and **Geography map** before quoting them in an official report; users may add records after this handoff.
 
@@ -122,8 +122,9 @@ Verify these counts on the **Dashboard**, **Data register report** and **Geograp
 
 1. **Credential hygiene**
    - The administrator password was rotated on 29 Nov 2026; the old password is refused and the new one works.
-   - 58 migrated accounts were created with the shared temporary password `password`; they are forced to change it at first sign-in, but the shared password remains valid for any account that has not yet signed in.
-   - Replace or disable every account that has not completed its first sign-in; do not leave shared temporary passwords active.
+   - 57 accounts still accepted the shared temporary password `password`; all 57 were disabled and their password hashes were replaced on 29 Nov 2026.
+   - A full post-cleanup run matched **0** accounts for either the shared password or the old administrator password.
+   - Two accounts remain active: `administrator` and the PPDO administrator; reactivate others only with a unique temporary password and forced change.
    - Store the live admin password in the approved password manager, not in the repository or chat.
 
 2. **Backup restore is not yet proven**
