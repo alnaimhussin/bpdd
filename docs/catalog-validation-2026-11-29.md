@@ -35,7 +35,7 @@ Codes: `SOC`, `ECO`, `INF`, `INS`, `ENV`, `PET`.
 | Active | 20 |
 | Duplicate codes | None |
 | Indicators without a sub-sector | **0** — all 29 assigned provisionally |
-| Only indicator with a sub-sector | `NOSY` — Education |
+| Sub-sector coverage | All 29 assigned provisionally; confirm against the PDPFP/PDIP |
 
 This is the largest catalog gap: the sub-sector catalog exists but is almost entirely unassigned. Sub-sector assignment should be completed together with the PDPFP/PDIP review.
 
