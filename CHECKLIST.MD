@@ -4,7 +4,7 @@
 **Status date:** 29 November 2026
 **Live site:** https://bpdd.basilan.gov.ph/
 **Repository:** private `alnaimhussin/bpdd`, branch `main`
-**Latest deployed commit:** `7290934` at the time of this update
+**Latest deployed commit:** `40c69e3` at the time of this update
 
 This is the working control sheet for gaps, missing work and suggested improvements. It is also the go-live checklist.
 
@@ -113,14 +113,18 @@ Validation report: [docs/catalog-validation-2026-11-29.md](docs/catalog-validati
 
 ### 2.2 Data tables
 
-- [ ] Review all 55 table templates, headings, units and sources against the source document.
-- [ ] Replace remaining La Union-derived table wording and sample figures.
-- [ ] Confirm every table has the correct supplying office.
-- [ ] Make City/Municipality questions **Geography**, not Text.
-- [ ] Link table questions to indicators where the table supplies indicator data.
-- [ ] Publish the first official table end to end.
-- [ ] Test **Sync linked values** on a published table.
-- [ ] Decide whether sample submissions/rows stay or are replaced.
+Report: [docs/table-register-validation-2026-11-29.md](docs/table-register-validation-2026-11-29.md)
+
+- [x] Inventoried all 55 templates; added the table-register validation report.
+- [ ] Validate every heading and unit against the approved Basilan PDPFP/PDIP — blocked because that document is not available.
+- [x] Removed the last explicit La Union wording (`PDPFP-T-03`) and the La Union note on the population table.
+- [x] Confirmed every table has an assigned supplying office from the ownership pass.
+- [x] Converted **25** City/Municipality/Barangay text questions to **GEOGRAPHY**.
+- [x] Linked **14** obvious table questions to indicators; tables without a matching indicator were left unlinked.
+- [x] Published `PDPFP-DF-01` as the first official population table with a PSA census source.
+- [x] Tested **Sync linked values** on submission 20: 0 new observations, 56 values skipped as expected.
+- [x] Decided to keep `SOC-DF-001` and `SOC-DF-003` as explicitly labelled demo data; no rows deleted.
+- [ ] Confirm the new GEOGRAPHY types and remaining demo labels with PPDO.
 
 ### 2.3 Indicator observations
 
@@ -249,6 +253,7 @@ Validation report: [docs/catalog-validation-2026-11-29.md](docs/catalog-validati
 | 2026-11-29 | Added backup failure alerts, daily backup monitor and monthly restore-drill issue; monitor/reminder workflows tested | `e8bbace` |
 | 2026-11-29 | Applied ownership matrix: 29 indicators, 55 tables, 63 maps; OSY/NOSY set to PSWDO; PPDO sign-off still required | `ca290e7` |
 | 2026-11-29 | Filled computations, ranges and sub-sectors for all 29 indicators; normalized BAS-NOSY; moved BAS-TOUR to PET; set 2026 Annual due date | `7290934` |
+| 2026-11-29 | Normalized 25 geography questions, applied 14 indicator links, labelled demo submissions and tested linked sync | `40c69e3` |
 | 2026-11-29 | Checklist renamed to `CHECKLIST.MD` and refreshed | this commit |
 
 **Next reviewer:** update this table when the next item is closed.

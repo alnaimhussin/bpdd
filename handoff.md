@@ -161,8 +161,12 @@ Verify these counts on the **Dashboard**, **Data register report** and **Geograp
    - The approved Basilan PDPFP/PDIP was not available for line-by-line validation; the only PDPFP PDF present is La Union. PPDO must approve the provisional formulas and mappings.
    - See `docs/catalog-validation-2026-11-29.md`.
 
-7. **Table content needs an official PDPFP/PDIP review**
-   - Headings were corrected from the source document, but many templates still contain La Union-derived structure and sample figures.
+7. **Table register is normalized; source validation still pending**
+   - All 55 tables have a supplying office; 25 City/Municipality/Barangay questions were converted to GEOGRAPHY; 14 obvious questions were linked to indicators.
+   - `PDPFP-DF-01` is the first official population table, sourced to PSA 2015/2020.
+   - `SOC-DF-001` and `SOC-DF-003` remain explicitly labelled demo data; no rows were deleted.
+   - Headings and units still require line-by-line verification against the approved Basilan PDPFP/PDIP.
+   - See `docs/table-register-validation-2026-11-29.md`.
    - Verify each table’s title, headings, units, geography and source against the approved Basilan PDPFP/PDIP.
    - The Out of School Youth table is a useful test case: its City column should be a **Geography** question, not Text, and its supplying office should be clarified.
 
