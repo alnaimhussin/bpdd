@@ -19,7 +19,7 @@ class RetireSharedPasswords extends BaseCommand
 
     public function run(array $params)
     {
-        $apply = in_array('--apply', $params, true);
+        $apply = in_array('--apply', $params, true) || env('BPDD_RETIRE_APPLY') === '1';
         $shared = (string) env('BPDD_SHARED_PASSWORD', 'password');
         $oldAdmin = (string) env('BPDD_OLD_ADMIN_PASSWORD', 'administrator');
         $db = db_connect();
