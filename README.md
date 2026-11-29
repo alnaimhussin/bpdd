@@ -7,7 +7,8 @@ BPDD is a planning data repository for validated, source-attributed provincial d
 ## Operating documents
 
 - [Handoff](handoff.md) — current state, ownership, known gaps and runbook
-- [Live checklist](CHECKLIST.MD) — prioritised go-live and operations checks
+- [Live checklist](CHECKLIST.MD) — completed work separated from open work
+- [Open gaps](GAPS.MD) — prioritised gap register with owners and next actions
 - [Hostinger deployment guide](docs/deploy-hostinger.md)
 
 ## Current implementation

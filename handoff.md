@@ -1,13 +1,15 @@
 # BPDD Handoff
 
 **Project:** Basilan Provincial Development Data Bank (BPDD)  
-**Handoff date:** 28 November 2026  
+**Handoff date:** 29 November 2026  
 **Live site:** https://bpdd.basilan.gov.ph/  
 **Repository:** private GitHub repository `alnaimhussin/bpdd`, branch `main`  
 **Stack:** CodeIgniter 4.7.4, PHP 8.3/8.4, MySQL 8, Bootstrap/AdminLTE, Leaflet, Chart.js  
 **Database prefix:** `bpdd_`
 
 This handoff records the current state, the operational setup, the known gaps, and the work the next owner should do first. It is not a substitute for the formal data-protection and records-retention approvals of the Provincial Government of Basilan.
+
+**Companion documents:** [CHECKLIST.MD](CHECKLIST.MD) separates DONE from UNDONE; [GAPS.MD](GAPS.MD) is the open-gap register.
 
 ---
 
@@ -63,7 +65,7 @@ A data-table question can be linked to an indicator. When the table is published
 
 ---
 
-## 3. Current inventory (live snapshot, 28 Nov 2026)
+## 3. Current inventory (live snapshot, 29 Nov 2026)
 
 | Item | Count |
 |---|---:|
@@ -187,10 +189,9 @@ Verify these counts on the **Dashboard**, **Data register report** and **Geograp
    - The Summary report has a global tag filter; table metrics and indicator metrics filter, maps stay unfiltered.
    - The Data dashboard’s table charts filter by tag; maps stay unfiltered.
 
-11. **Backup/restore and monitoring**
-    - No confirmed alert when backup or deploy fails.
-    - No routine restore drill.
-    - No off-server storage outside GitHub artifacts.
+11. **External alerting and Hostinger panel backups**
+    - GitHub issue alerts, a daily backup monitor and a monthly restore-drill workflow are in place.
+    - Restore has been proven; the remaining backup gaps are the three missing map files, Hostinger account-level backups, and an external alert destination if GitHub issues are not monitored.
 
 12. **Email and scheduled reminders**
     - SMTP settings and cron for `bpdd:remind` / `bpdd:mail` must be confirmed on Hostinger.
@@ -203,16 +204,18 @@ Verify these counts on the **Dashboard**, **Data register report** and **Geograp
 
 ### P2 — quality, accessibility and product depth
 
-13. No formal accessibility audit; color/contrast and keyboard behavior should be tested.
-14. English only; no Filipino/local-language labels.
-15. No staging environment; changes go from local to live.
-16. No browser/E2E test suite; tests are PHPUnit and CI-based.
-17. One reporting period only; no trend/historical comparison views.
-18. Projects are not migrated and project data is minimal.
-19. Map code numbering is manual; adding a map in the middle of the sequence requires a controlled renumber.
-20. Uploaded files need a malware-scanning policy; MIME/type checks exist, but that is not antivirus.
-21. Data retention, records disposal and restricted-data custody require formal approval.
-22. Public pages have no rate limiting or CDN/WAF beyond Hostinger.
+14. No formal accessibility audit; color/contrast and keyboard behavior should be tested.
+15. English only; no Filipino/local-language labels.
+16. No staging environment; changes go from local to live.
+17. No browser/E2E test suite; tests are PHPUnit and CI-based.
+18. One reporting period only; no trend/historical comparison views.
+19. Official projects are not yet created; the five local `[SAMPLE]` records were deliberately not migrated.
+20. Map code numbering is manual; adding a map in the middle of the sequence requires a controlled renumber.
+21. Uploaded files need a malware-scanning policy; MIME/type checks exist, but that is not antivirus.
+22. Data retention, records disposal and restricted-data custody require formal approval.
+23. Public pages have no rate limiting or CDN/WAF beyond Hostinger.
+24. The OSY demo observation remains an unpublished draft.
+25. Two published table submissions (`SOC-DF-001`, `SOC-DF-003`) are labelled demo data.
 
 ---
 
@@ -220,25 +223,24 @@ Verify these counts on the **Dashboard**, **Data register report** and **Geograp
 
 ### First 72 hours
 
-1. Rotate admin and all temporary passwords; record who has which role.
-2. Fix the backup artifact failure and prove a restore.
-3. Confirm Hostinger cron/SMTP; send a test mail.
-4. Review the applied ownership matrix with PPDO; resolve any specialist-office exceptions.
-5. Decide whether sample observations/submissions stay or are replaced with official Basilan data.
+1. Obtain the approved Basilan PDPFP/PDIP; without it catalog and table validation cannot close.
+2. Confirm Hostinger account backups in hPanel.
+3. Obtain formal HR/PPDO authorization for the two system administrators.
+4. Confirm SMTP/cron and send a test mail.
+5. Review the applied ownership matrix with PPDO.
 
 ### First two weeks
 
 1. Validate the 55 table templates against the official PDPFP/PDIP.
-2. Define the responsible office for each of the 63 maps and upload the images.
-3. Complete the missing 269th geography boundary.
-4. Publish or discard the 57 draft observations with the responsible offices. **Done: 56 published, 1 demo draft withheld.**
-5. Add a tag filter to the summary report and dashboard charts. **Done.**
-6. Decide whether to migrate the 5 sample projects or create official project records. **Decided: do not migrate samples; live remains 0.**
+2. Upload the missing map images and complete the 269th boundary.
+3. Review the two demo submissions and the OSY demo observation.
+4. Create official project records with funding, schedule, accomplishment and source documents.
+5. Test the restricted vault with a non-production record if restricted data will be collected.
 
 ### Next quarter
 
 1. Weighted percentage support is deferred; add only if PPDO requires it.
-2. Add staging, browser tests and restore drills.
+2. Add staging, browser tests and repeat restore drills.
 3. Extend tags to projects/maps only if cross-cutting reporting requires it.
 4. Add historical reporting periods and trend views.
 5. Formalize data protection, retention and access-review procedures.
