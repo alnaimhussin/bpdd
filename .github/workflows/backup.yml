@@ -1,13 +1,16 @@
 name: Backup
 
+permissions:
+  contents: write
+
 # Runs BPDD's backup command on the live server every night and copies the
-# newest backup off the server as a run artifact.
+# newest backup off the server as a private GitHub release asset.
 #
 # Uses the same SSH secrets as deploy.yml:
 #   SSH_HOST, SSH_USERNAME, SSH_PRIVATE_KEY, SSH_PORT (optional), SSH_HOST_KEY
 #
-# This artifact contains database data and uploaded files, so the repository
-# and its Actions artifacts must remain private.
+# The release asset contains database data and uploaded files. Keep the
+# repository private and limit write access to trusted maintainers.
 
 on:
   schedule:
@@ -68,12 +71,19 @@ jobs:
           mkdir -p offsite
           scp -i ~/.ssh/deploy_key -P "${SSH_PORT:-65002}" -o BatchMode=yes \
             "$SSH_USERNAME@$SSH_HOST:$latest" offsite/
+          cp "offsite/$(basename "$latest")" offsite/bpdd-latest-backup.zip
           echo "name=$(basename "$latest")" >> "$GITHUB_OUTPUT"
 
-      - name: Upload the backup artifact
+      - name: Publish the latest backup as a private release asset
         if: vars.OFFSITE_BACKUP != 'off' && steps.offsite.outputs.name != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: bpdd-backup-${{ steps.offsite.outputs.name }}
-          path: offsite/
-          retention-days: 30
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view bpdd-backup-latest >/dev/null 2>&1; then
+            gh release upload bpdd-backup-latest offsite/bpdd-latest-backup.zip --clobber
+          else
+            gh release create bpdd-backup-latest offsite/bpdd-latest-backup.zip \
+              --title "BPDD latest backup" \
+              --notes "Private off-server copy of the latest BPDD backup. Contains database data and uploads; do not redistribute." \
+              --prerelease
+          fi
