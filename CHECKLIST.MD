@@ -4,7 +4,7 @@
 **Status date:** 29 November 2026
 **Live site:** https://bpdd.basilan.gov.ph/
 **Repository:** private `alnaimhussin/bpdd`, branch `main`
-**Latest deployed commit:** `88fadaf` at the time of this update
+**Latest deployed commit:** `e8bbace` at the time of this update
 
 This is the working control sheet for gaps, missing work and suggested improvements. It is also the go-live checklist.
 
@@ -67,16 +67,22 @@ This is the working control sheet for gaps, missing work and suggested improveme
 - [ ] Test an export approval for a confidential/restricted file.
 - [ ] Decide whether administrator MFA or IP allow-listing is required.
 
-### 1.2 Backups — off-site copy fixed, restore still to prove
+### 1.2 Backups — restored and monitored; Hostinger backups unconfirmed
 
 - [x] Replaced the failing Actions artifact upload with a private GitHub release asset (`bpdd-backup-latest`).
 - [x] Confirmed a 5.02 MB `bpdd-latest-backup.zip` was uploaded successfully (29 Nov 2026).
 - [x] Confirmed the server ZIP exists under `writable/backups/`.
 - [x] Confirmed the latest backup is available off-server.
-- [ ] Restore a backup into a test database and verify tables and uploaded files.
-- [ ] Confirm Hostinger account backups are enabled.
-- [ ] Add monitoring/alerting for failed backup runs.
-- [ ] Add a monthly restore drill to the operations calendar.
+- [x] Restored the 29 Nov backup into a test database: **32 tables and 1,195 rows**, matching `meta.json`.
+- [x] Verified the restored schema and key data: 59 users, 29 indicators, 55 data forms, 3 submissions, 28 rows, 63 maps, 57 observations.
+- [x] Verified **6 uploaded map images** were present and readable after extraction.
+- [!] Three map image paths in the restored database had no file in the backup (`1795566957...`, `1795566973...`, `1795567023...`). The database restored, but those map files were already missing from the backup source.
+- [x] Dropped the temporary restore database after verification.
+- [ ] Confirm Hostinger account backups are enabled. **Not verifiable from SSH; the hPanel owner must check.**
+- [x] Added an issue alert on backup failure in `.github/workflows/backup.yml`.
+- [x] Added a daily `Backup monitor` workflow that checks the latest backup and opens/updates an issue on failure or no success in 26 hours.
+- [x] Added a monthly `Monthly restore drill` workflow that opens an issue on the 1st of each month; first issue created (#1).
+- [ ] Close the monthly drill issue after each completed restore.
 
 ### 1.3 Data ownership
 
@@ -179,8 +185,8 @@ This is the working control sheet for gaps, missing work and suggested improveme
 
 - [x] Rotate the administrator password (done 29 Nov 2026).
 - [x] Replace/disable accounts still using the shared temporary password — 57 disabled 29 Nov 2026.
-- [x] Fix off-site backup storage (private release asset); restore still to prove.
-- [ ] Prove a restore from the latest release asset.
+- [x] Fix off-site backup storage (private release asset).
+- [x] Prove a restore from the latest release asset: 32 tables, 1,195 rows, 6 uploaded files; 3 referenced map files missing.
 - [ ] Confirm SMTP and cron.
 - [ ] Resolve indicator/table office ownership.
 - [ ] Decide the fate of the sample data.
@@ -199,7 +205,7 @@ This is the working control sheet for gaps, missing work and suggested improveme
 - [ ] Weighted percentage totals and export totals.
 - [ ] Staging environment and browser tests.
 - [ ] Formal data-retention and access-review procedure.
-- [ ] Restore drills and off-site backup monitoring.
+- [x] Add monthly restore-drill reminders and backup monitoring; run the first drill (29 Nov 2026).
 - [ ] Historical reporting periods and trend views.
 
 ---
@@ -232,6 +238,8 @@ This is the working control sheet for gaps, missing work and suggested improveme
 | 2026-11-29 | Administrator password rotated; `.env` exposure checked (403); role counts reviewed | live change |
 | 2026-11-29 | 57 accounts disabled and their password hashes rotated; full recheck matched 0 accounts for shared or old admin passwords | live change |
 | 2026-11-29 | 57 accounts reactivated with unique temporary passwords; all 59 reviewed; formal HR/system-admin sign-off remains open | live change |
+| 2026-11-29 | Restored backup to test DB: 32 tables / 1,195 rows exact; 6 files verified; 3 map files missing; test DB dropped | local restore |
+| 2026-11-29 | Added backup failure alerts, daily backup monitor and monthly restore-drill issue; monitor/reminder workflows tested | `e8bbace` |
 | 2026-11-29 | Checklist renamed to `CHECKLIST.MD` and refreshed | this commit |
 
 **Next reviewer:** update this table when the next item is closed.

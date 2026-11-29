@@ -128,11 +128,13 @@ Verify these counts on the **Dashboard**, **Data register report** and **Geograp
    - PPDO/HR still must confirm which accounts are needed and formally authorise the two `system_administrator` holders.
    - Store the live admin password in the approved password manager, not in the repository or chat.
 
-2. **Backup restore is not yet proven**
-   - The nightly `bpdd:backup` command creates the ZIP on the server.
-   - The latest ZIP is now stored off-server as the private GitHub release asset `bpdd-backup-latest`; the first 5.02 MB upload succeeded on 29 Nov 2026.
-   - This replaced the failing GitHub Actions artifact upload (`Artifact storage quota has been hit`).
-   - Remaining work: restore a ZIP into a test database, verify uploads, enable Hostinger account backups and add failure monitoring.
+2. **Backup restore tested; three map files are missing**
+   - The latest ZIP is stored off-server as the private GitHub release asset `bpdd-backup-latest`.
+   - A restore drill on 29 Nov 2026 recreated **32 tables and 1,195 rows**, exactly matching `meta.json`, in a temporary test database.
+   - Six uploaded map images were present and readable. Three map paths referenced by the database had no file in the backup.
+   - The temporary test database was dropped after verification.
+   - Backup failure alerts, a daily backup monitor and a monthly restore-drill issue workflow are in place.
+   - Still open: obtain the missing map files, confirm Hostinger account backups in hPanel, and add an external alert destination if GitHub issues are not monitored.
 
 3. **Data ownership and office assignments**
    - Indicator-to-office assignments must match the office that actually supplies the data. The Out of School Youth indicator is assigned to PSWDO while its table is supplied by PVO; the system now attributes linked values to the indicator’s assigned office, but the business ownership should be agreed and documented.
