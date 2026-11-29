@@ -125,11 +125,11 @@ Verify these counts on the **Dashboard**, **Data register report** and **Geograp
    - Force a password change for every account; verify no account still uses `password` or `administrator`.
    - Store the live admin password in the approved password manager, not in the repository or chat.
 
-2. **Backups are only half working**
-   - The nightly `bpdd:backup` command **does create** a ZIP on the server.
-   - The GitHub Actions step **“Upload the backup artifact” fails** with `Artifact storage quota has been hit` (27 Nov 2026). There is currently no confirmed off-server copy from the workflow.
-   - Free/raise the GitHub artifact quota or send the ZIP to a separate approved storage location. Confirm Hostinger’s own backups are enabled.
-   - Restore a ZIP into a test database before relying on it.
+2. **Backup restore is not yet proven**
+   - The nightly `bpdd:backup` command creates the ZIP on the server.
+   - The latest ZIP is now stored off-server as the private GitHub release asset `bpdd-backup-latest`; the first 5.02 MB upload succeeded on 29 Nov 2026.
+   - This replaced the failing GitHub Actions artifact upload (`Artifact storage quota has been hit`).
+   - Remaining work: restore a ZIP into a test database, verify uploads, enable Hostinger account backups and add failure monitoring.
 
 3. **Data ownership and office assignments**
    - Indicator-to-office assignments must match the office that actually supplies the data. The Out of School Youth indicator is assigned to PSWDO while its table is supplied by PVO; the system now attributes linked values to the indicator’s assigned office, but the business ownership should be agreed and documented.

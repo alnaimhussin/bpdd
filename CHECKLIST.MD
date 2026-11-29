@@ -4,7 +4,7 @@
 **Status date:** 29 November 2026
 **Live site:** https://bpdd.basilan.gov.ph/
 **Repository:** private `alnaimhussin/bpdd`, branch `main`
-**Latest deployed commit:** `9eda313` at the time of this update
+**Latest deployed commit:** `88fadaf` at the time of this update
 
 This is the working control sheet for gaps, missing work and suggested improvements. It is also the go-live checklist.
 
@@ -44,7 +44,7 @@ This is the working control sheet for gaps, missing work and suggested improveme
 | CI | passing |
 | Deploy | passing |
 | Nightly backup ZIP | created on server |
-| Off-site backup artifact | `[!]` failing |
+| Off-site backup | `[x]` latest ZIP stored as a private GitHub release asset |
 
 ---
 
@@ -64,12 +64,12 @@ This is the working control sheet for gaps, missing work and suggested improveme
 - [ ] Test an export approval for a confidential/restricted file.
 - [ ] Decide whether administrator MFA or IP allow-listing is required.
 
-### 1.2 Backups — known failure
+### 1.2 Backups — off-site copy fixed, restore still to prove
 
-- [!] GitHub Actions **“Upload the backup artifact”** fails: `Artifact storage quota has been hit`.
-- [ ] Confirm the server ZIP still exists under `writable/backups/`.
-- [ ] Free/raise GitHub artifact storage or move the off-site copy to approved storage.
-- [ ] Copy one backup ZIP to a separate machine/account.
+- [x] Replaced the failing Actions artifact upload with a private GitHub release asset (`bpdd-backup-latest`).
+- [x] Confirmed a 5.02 MB `bpdd-latest-backup.zip` was uploaded successfully (29 Nov 2026).
+- [x] Confirmed the server ZIP exists under `writable/backups/`.
+- [x] Confirmed the latest backup is available off-server.
 - [ ] Restore a backup into a test database and verify tables and uploaded files.
 - [ ] Confirm Hostinger account backups are enabled.
 - [ ] Add monitoring/alerting for failed backup runs.
@@ -175,7 +175,8 @@ This is the working control sheet for gaps, missing work and suggested improveme
 ### First 72 hours
 
 - [ ] Rotate administrator and temporary passwords.
-- [ ] Fix off-site backup storage and prove a restore.
+- [x] Fix off-site backup storage (private release asset); restore still to prove.
+- [ ] Prove a restore from the latest release asset.
 - [ ] Confirm SMTP and cron.
 - [ ] Resolve indicator/table office ownership.
 - [ ] Decide the fate of the sample data.
@@ -223,6 +224,7 @@ This is the working control sheet for gaps, missing work and suggested improveme
 | 2026-11-26 | Number/currency formatting and percentage display | `9b6fd07` |
 | 2026-11-26 | Linked indicator sync and admin indicator visibility | `eb96d14`, `175b692` |
 | 2026-11-29 | First-open login popup fixed; root route now sends guests to `/login` | `9eda313` |
+| 2026-11-29 | Nightly backup now stored off-server as a private GitHub release asset; first 5.02 MB upload verified | `88fadaf` |
 | 2026-11-29 | Checklist renamed to `CHECKLIST.MD` and refreshed | this commit |
 
 **Next reviewer:** update this table when the next item is closed.
