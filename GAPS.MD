@@ -33,6 +33,7 @@ This is the open-gap register. Closed work is recorded in **CHECKLIST.MD → DON
 | G-17 | P2 | No accessibility audit, browser/E2E suite, staging environment or load test. | Quality and scale risks are unmeasured. | ICT: schedule accessibility, E2E, staging and load testing. | Open |
 | G-18 | P2 | Uploaded files have MIME/type checks but no malware scanning. | A malicious upload could be stored and served. | ICT: add antivirus scanning or a documented compensating control. | Open |
 | G-19 | P2 | Public pages have no application-level rate limiting or WAF beyond Hostinger. | Public endpoints are exposed to scraping/abuse. | ICT: decide on Hostinger WAF/rate limiting. | Open |
+| G-20 | P0 | The live administrator account uses a weak default credential set at the owner's request, with no forced change. | Anyone who learns the default can sign in as system administrator. | Owner: rotate to a strong unique password before wider use or handover. | Open |
 
 ## Closed without a human decision
 

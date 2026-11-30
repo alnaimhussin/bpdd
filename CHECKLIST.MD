@@ -119,6 +119,7 @@ This is the control sheet for completed work and open work. **DONE** and **UNDON
 - [ ] Confirm **Hostinger account-level backups** in hPanel and record schedule/retention.
 - [ ] Obtain formal HR/PPDO authorization for the two `system_administrator` holders.
 - [ ] Obtain the approved **Basilan PDPFP/PDIP** and complete line-by-line validation.
+- [ ] Rotate the live administrator account from the weak default credential before wider use.
 
 ### 2.2 Data, catalog and tables
 
@@ -178,7 +179,8 @@ The service is live and usable, but these must close before it is treated as the
 
 | Date | Change | Reference |
 |---|---|---|
-| 2026-11-29 | Checklist split into DONE and UNDONE; created GAPS.MD; refreshed snapshot | this commit |
+| 2026-12-01 | Set the live administrator credential to the requested default without forced change; added rotation as a P0 item. Password is not recorded. | live change |
+| 2026-11-29 | Checklist split into DONE and UNDONE; created GAPS.MD; refreshed snapshot | `08a4824` |
 | 2026-11-29 | Recovered 3 missing map images, verified 9-file backup restore, rebuilt Basilan province boundary (269/269) | `595a4c8` |
 | 2026-11-29 | Added Summary/dashboard tag filters; recorded project/export/tag decisions | `003793c`, `92ad897` |
 | 2026-11-29 | Published 56 official observations; withheld 1 demo OSY draft | live review |
